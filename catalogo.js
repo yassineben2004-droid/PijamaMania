@@ -26,6 +26,7 @@ const CATALOGO = {
       breve: 'Pigiama Barbie Luminoso',
       pagina: 'pigiama-barbie-luminoso.html',
       prezzo: 4490,
+      prezzoPrima: 6490,
       emoji: '💖',
       accento: '#e0287d',
       unita: ['pigiama', 'pigiami'],
