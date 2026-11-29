@@ -46,6 +46,7 @@ const CATALOGO = {
       breve: 'Coperta Squalo',
       pagina: 'coperta-squalo.html',
       prezzo: 3990,
+      prezzoPrima: 5490,
       emoji: '🦈',
       accento: '#3b8fd6',
       unita: ['coperta', 'coperte'],
