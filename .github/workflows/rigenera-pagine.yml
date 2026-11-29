@@ -1,0 +1,32 @@
+name: Rigenera pagine
+# Quando la dashboard Centrale cambia prezzi, prodotti o testi, rifà le pagine HTML
+# e le salva: Vercel ripubblica il sito da solo.
+on:
+  push:
+    branches: [main]
+    paths: ['catalogo.js', 'strumenti/testi-modificati.json', 'strumenti/genera-pagine.js']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rigenera-pagine
+  cancel-in-progress: false
+jobs:
+  pagine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Genera le pagine
+        run: node strumenti/genera-pagine.js
+      - name: Salva
+        run: |
+          git config user.name "centrale-bot"
+          git config user.email "actions@github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Niente da aggiornare"; exit 0; fi
+          git commit -m "Pagine rigenerate dalla Centrale"
+          git pull --rebase -q origin main
+          git push

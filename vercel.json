@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/pigiama-barbie-luminoso",
+      "destination": "/pigiama-barbie-luminoso.html"
+    },
+    {
       "source": "/coperta-squalo",
       "destination": "/coperta-squalo.html"
     },
@@ -15,10 +19,6 @@
     {
       "source": "/pigiama-stitch",
       "destination": "/pigiama-stitch.html"
-    },
-    {
-      "source": "/pigiama-barbie-luminoso",
-      "destination": "/pigiama-barbie-luminoso.html"
     },
     {
       "source": "/pigiama-dragon-trainer",

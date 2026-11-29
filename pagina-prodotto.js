@@ -4,6 +4,8 @@
 const C = window.CATALOGO;
 const ID = document.body.dataset.prodotto;
 const P = C.prodotti[ID];
+// prezzo barrato per n pezzi (prezzoPrima del catalogo), solo se più alto di quello che si paga
+const barrN = (n, ora, pieno) => { if (!(P.prezzoPrima > P.prezzo)) return ''; const prima = (pieno == null ? P.prezzo * n : pieno) + (P.prezzoPrima - P.prezzo) * n; return prima > ora ? '<s class="barrato">' + (prima / 100).toFixed(2).replace('.', ',') + ' €</s>' : ''; };
 const fmt = c => (c / 100).toFixed(2).replace('.', ',') + ' €';
 const [uno, tanti] = P.unita;
 
@@ -31,7 +33,7 @@ boxOff.innerHTML = OFFERTE.map((o, i) => {
       ${risp > 0 ? `<span class="risp">-${C.scontoPer(o.n)}% · risparmi ${fmt(risp)}</span>` : ''}
     </span>
     <span class="prezzi">
-      <span class="p" style="display:block">${fmt(prezzo)}</span>
+      <span class="p" style="display:block">${barrN(o.n, prezzo)}${fmt(prezzo)}</span>
       ${o.n > 1 ? `<span class="cad">${fmt(prezzo / o.n)} cad.</span>` : '<span class="cad">Spedizione gratuita</span>'}
     </span>
   </button>`;
@@ -61,7 +63,7 @@ function aggiorna() {
   disegnaPezzi();
   const t = totaleScelto();
   document.getElementById('compra').textContent = 'Aggiungi al carrello — ' + fmt(t.importo);
-  document.getElementById('prezzoSticky').innerHTML = fmt(t.importo) + '<small>' + off.titolo + '</small>';
+  document.getElementById('prezzoSticky').innerHTML = barrN(off.n, t.importo, t.pieno) + fmt(t.importo) + '<small>' + off.titolo + '</small>';
 }
 
 boxOff.addEventListener('click', e => {

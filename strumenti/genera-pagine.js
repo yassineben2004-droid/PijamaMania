@@ -12,6 +12,9 @@ const C = require('../catalogo.js');
 const RADICE = path.join(__dirname, '..');
 const SITO = 'https://pijamamania.it';
 const fmt = c => (c / 100).toFixed(2).replace('.', ',') + ' €';
+const barr = p => p.prezzoPrima > p.prezzo ? `<s class="barrato">${fmt(p.prezzoPrima)}</s>` : '';
+// testi cambiati dalla dashboard Centrale (sovrascrivono quelli qui sotto)
+const MOD = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'testi-modificati.json'), 'utf8')); } catch (e) { return {}; } })();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
 
 const S2 = C.sconti[2], S3 = C.sconti[3];
@@ -212,7 +215,7 @@ function card(id, etichetta) {
   const p = C.prodotti[id];
   return `<a class="card" href="${p.pagina}">
       <div class="shot">${etichetta ? `<span class="etq">${etichetta}</span>` : ''}<img src="${p.foto[0]}" alt="${esc(p.nome)}" loading="lazy" onerror="pmManca(this)"></div>
-      <div class="info"><span class="nm">${esc(p.nome)}</span><span class="pr">${fmt(p.prezzo)} <small>· 2 pezzi -${S2}%</small></span><span class="vai">Scegli la taglia →</span></div>
+      <div class="info"><span class="nm">${esc(p.nome)}</span><span class="pr">${barr(p)}${fmt(p.prezzo)} <small>· 2 pezzi -${S2}%</small></span><span class="vai">Scegli la taglia →</span></div>
     </a>`;
 }
 
@@ -245,7 +248,7 @@ ${accento ? `<style>:root{--accento:${accento};--accento-chiaro:${chiaro(accento
 
 /* ---------- pagina prodotto ---------- */
 function paginaProdotto(id) {
-  const p = C.prodotti[id], t = T[id];
+  const p = C.prodotti[id], t = Object.assign({}, T[id], MOD[id] || {});
   const url = `${SITO}/${p.pagina}`;
   const faq = [...t.faq, ...FAQ_COMUNI];
   const recensioni = t.recensioni ? `
@@ -292,7 +295,7 @@ ${TOPBAR}
     <div class="info">
       <span class="badge">${t.badge}</span>
       <h1>${esc(p.nome)}</h1>
-      ${t.stelle ? '<a class="stelle" href="#recensioni"><b>★★★★★</b> 4,9 · <u>100+ recensioni</u></a>' : `<div class="prezzo-top">${fmt(p.prezzo)}<small>spedizione gratuita</small></div>`}
+      ${t.stelle ? '<a class="stelle" href="#recensioni"><b>★★★★★</b> 4,9 · <u>100+ recensioni</u></a>' : `<div class="prezzo-top">${barr(p)}${fmt(p.prezzo)}<small>spedizione gratuita</small></div>`}
       <p class="sub">${t.sub}</p>
 
       <div class="chips">
@@ -350,7 +353,7 @@ ${recensioni}
   <div class="wrap">
     <h2>Completa il bundle: 2 pezzi -${S2}%, 3 o più -${S3}%</h2>
     <div class="griglia">
-      ${C.ordine.filter(x => x !== id).map(x => card(x)).join('\n      ')}
+      ${C.visibili.filter(x => x !== id).map(x => card(x)).join('\n      ')}
     </div>
   </div>
 </section>
@@ -364,7 +367,7 @@ ${faq.map(([q, a], i) => `  <details${i ? '' : ' open'}><summary>${q}</summary><
 ${FOOTER}
 
 <div class="sticky" id="sticky">
-  <div class="p" id="prezzoSticky">${fmt(p.prezzo)}<small>1 ${p.unita[0]}</small></div>
+  <div class="p" id="prezzoSticky">${barr(p)}${fmt(p.prezzo)}<small>1 ${p.unita[0]}</small></div>
   <button class="cta" id="compra2" type="button">Aggiungi al carrello</button>
 </div>
 
@@ -381,7 +384,7 @@ ${ANALYTICS}
 
 /* ---------- homepage / catalogo ---------- */
 function homepage() {
-  const min = Math.min(...C.ordine.map(id => C.prodotti[id].prezzo));
+  const min = Math.min(...C.visibili.map(id => C.prodotti[id].prezzo));
   const etichette = { barbie: 'VIRALE 🔥', squalo: 'BEST SELLER', anatra: 'NOVITÀ', stranger: 'NOVITÀ', stitch: 'PREZZO TOP', sdentato: 'NOVITÀ' };
   return `${head({ titolo: 'PijamaMania — Pigiami e coperte indossabili che fanno ridere tutta la casa', meta: `Pigiama Barbie luminoso, coperta squalo, pigiama anatra, Stranger Things, Stitch e Dragon Trainer. Pile morbidissimo, spedizione gratuita in Italia, 2 pezzi -${S2}% e 3 o più -${S3}%.`, url: SITO + '/', og: 'img/anteprima.jpg', emoji: '🦈', tipo: 'website' })}
 <body>
@@ -406,7 +409,7 @@ ${TOPBAR}
 <section class="wrap" id="pigiami">
   <h2>Tutti i pigiami</h2>
   <div class="griglia cinque">
-    ${C.ordine.map(id => card(id, etichette[id])).join('\n    ')}
+    ${C.visibili.map(id => card(id, etichette[id])).join('\n    ')}
   </div>
 </section>
 
@@ -450,3 +453,18 @@ for (const id of C.ordine) {
 fs.writeFileSync(path.join(RADICE, 'index.html'), homepage());
 scritti.push('index.html');
 console.log('Pagine generate:\n  ' + scritti.join('\n  '));
+
+/* vercel.json: prodotti visibili raggiungibili, quelli nascosti rimandano alla home
+   (il file resta, pronto da riattivare). Tutto il resto del file non si tocca. */
+{
+  const vjF = path.join(RADICE, 'vercel.json');
+  const vj = JSON.parse(fs.readFileSync(vjF, 'utf8'));
+  const sorg = new Set(C.ordine.flatMap(id => { const f = C.prodotti[id].pagina; return ['/' + f, '/' + f.replace('.html', '')]; }));
+  if (vj.rewrites) vj.rewrites = C.visibili.map(id => ({ source: '/' + C.prodotti[id].pagina.replace('.html', ''), destination: '/' + C.prodotti[id].pagina }))
+    .concat(vj.rewrites.filter(r => !sorg.has(r.source)));
+  const altri = (vj.redirects || []).filter(r => !(sorg.has(r.source) && r.destination === '/'));
+  const nasc = C.ordine.filter(id => C.prodotti[id].nascosto).flatMap(id => { const f = C.prodotti[id].pagina; return ['/' + f, '/' + f.replace('.html', '')]; })
+    .map(source => ({ source, destination: '/', permanent: false }));
+  if (altri.length || nasc.length) vj.redirects = altri.concat(nasc); else delete vj.redirects;
+  fs.writeFileSync(vjF, JSON.stringify(vj, null, 2) + '\n');
+}

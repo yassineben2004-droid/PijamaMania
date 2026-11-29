@@ -17,7 +17,7 @@ async function datiEventi(da, a, st) {
     count(DISTINCT sid) FILTER (WHERE ev = 'add_payment_info') AS paga,
     count(DISTINCT sid) FILTER (WHERE ev = 'purchase') AS acq`;
   await C.pronto();
-  const [tot, giorni, store, fonti, prodotti, pagine, disp] = await Promise.all([
+  const [tot, giorni, store, fonti, prodotti, pagine, disp, live] = await Promise.all([
     q(`SELECT ${FUNNEL} FROM c_eventi WHERE ${W}`),
     q(`SELECT giorno::text AS g, ${FUNNEL} FROM c_eventi WHERE ${W} GROUP BY 1`),
     q(`SELECT store, ${FUNNEL} FROM c_eventi WHERE ${W} GROUP BY 1`),
@@ -36,7 +36,8 @@ async function datiEventi(da, a, st) {
        GROUP BY p ORDER BY viste DESC LIMIT 40`),
     q(`SELECT store, pagina, count(DISTINCT sid) AS sess FROM c_eventi
        WHERE ${W} AND ev = 'page_view' GROUP BY 1, 2 ORDER BY sess DESC LIMIT 15`),
-    q(`SELECT disp, count(DISTINCT sid) AS sess FROM c_eventi WHERE ${W} GROUP BY 1 ORDER BY sess DESC`)
+    q(`SELECT disp, count(DISTINCT sid) AS sess FROM c_eventi WHERE ${W} GROUP BY 1 ORDER BY sess DESC`),
+    C.db().query(`SELECT count(DISTINCT sid) AS n FROM c_eventi WHERE ts > now() - interval '5 minutes' AND ($1 = '' OR store = $1)`, [st])
   ]);
   const f = r => ({ visitatori: n(r.vis), sessioni: n(r.sess), prodotto: n(r.prod), carrello: n(r.carr),
     checkout: n(r.chk), pagamento: n(r.paga), acquisti: n(r.acq) });
@@ -48,7 +49,8 @@ async function datiEventi(da, a, st) {
       pis: String(r.pis || '').split(',').filter(Boolean) })),
     prodotti: prodotti.map(r => ({ nome: r.p, viste: n(r.viste), carrello: n(r.carr) })),
     pagine: pagine.map(r => ({ store: r.store, pagina: r.pagina || '/', sessioni: n(r.sess) })),
-    dispositivi: disp.map(r => ({ nome: r.disp || '—', sessioni: n(r.sess) }))
+    dispositivi: disp.map(r => ({ nome: r.disp || '—', sessioni: n(r.sess) })),
+    live: n((live[0] || {}).n)
   };
 }
 
@@ -113,7 +115,7 @@ module.exports = async (req, res) => {
     database: !!eventi, stripe: or.status === 'fulfilled',
     store_nomi: Object.fromEntries(Object.entries(C.STORE).map(([k, s]) => [k, s.nome])),
     eventi: eventi && { totale: eventi.totale, giorni: eventi.giorni, store: eventi.store,
-      pagine: eventi.pagine, dispositivi: eventi.dispositivi },
+      pagine: eventi.pagine, dispositivi: eventi.dispositivi, live: eventi.live },
     fonti,
     prodotti: Object.values(prod).sort((x, y) => y.venduti - x.venduti || y.viste - x.viste),
     ordini: ordini.sort((x, y) => y.creato - x.creato)

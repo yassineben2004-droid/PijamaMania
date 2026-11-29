@@ -194,3 +194,6 @@ footer a{display:inline-block;margin:0 16px 10px 0;color:#dfe7f3}
 .vantaggi div{background:var(--bianco);border:1px solid var(--linea);border-radius:14px;padding:16px 14px;font-size:14px;color:var(--grigio)}
 .vantaggi b{display:block;color:var(--notte);font-size:15px;margin:6px 0 3px}
 .vantaggi .em{font-size:26px}
+
+/* prezzo di confronto (barrato) */
+.barrato{text-decoration:line-through;opacity:.5;font-weight:500;font-size:.72em;margin-right:6px;white-space:nowrap}

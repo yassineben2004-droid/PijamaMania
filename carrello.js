@@ -146,7 +146,7 @@ function disegna() {
 }
 
 function suggerimenti(presenti) {
-  const altri = C.ordine.filter(id => !presenti.includes(id)).slice(0, 4);
+  const altri = C.visibili.filter(id => !presenti.includes(id)).slice(0, 4);
   if (!altri.length) return '';
   return `<div class="cart-sugg"><h4>${presenti.length ? 'COMPLETA IL BUNDLE' : 'I NOSTRI PIGIAMI'}</h4><div class="lista">` +
     altri.map(id => { const p = C.prodotti[id];
