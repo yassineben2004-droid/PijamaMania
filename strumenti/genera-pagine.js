@@ -133,7 +133,7 @@ const T = {
       ['img/bluey-1.jpg', '', 'Bluey e Bingo, la coppia perfetta', "Prendi Bluey per te e Bingo per tua sorella, l'amica o il fidanzato: con 2 pezzi lo sconto bundle si applica da solo."]
     ],
     tabella: { col: ['TAGLIA', 'ALTEZZA'], righe: [
-      ['S', '148-158 cm'], ['M', '158-168 cm'], ['L', '168-178 cm'], ['XL', '178-188 cm']] },
+      ['S', '147-157 cm'], ['M', '157-165 cm'], ['L', '166-175 cm'], ['XL', '175-188 cm']] },
     notaTaglie: "Scegli in base alla tua <b>altezza</b>: il kigurumi è largo, quindi la corporatura conta poco. Se sei a cavallo fra due taglie, prendi la più grande.",
     faq: [
       ['Veste largo?', "Sì, è un kigurumi: modello ampio, si sceglie in base all'altezza."],

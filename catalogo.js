@@ -110,10 +110,10 @@ const CATALOGO = {
       foto: [1, 2].map(n => 'img/bluey-' + n + '.jpg'),
       opzioni: [
         { id: 'taglia', nome: 'Taglia', valori: [
-          { id: 'S',  nome: 'S',  sub: '148-158 cm' },
-          { id: 'M',  nome: 'M',  sub: '158-168 cm' },
-          { id: 'L',  nome: 'L',  sub: '168-178 cm' },
-          { id: 'XL', nome: 'XL', sub: '178-188 cm' }
+          { id: 'S',  nome: 'S',  sub: '147-157 cm' },
+          { id: 'M',  nome: 'M',  sub: '157-165 cm' },
+          { id: 'L',  nome: 'L',  sub: '166-175 cm' },
+          { id: 'XL', nome: 'XL', sub: '175-188 cm' }
         ], predef: 'M' }
       ]
     },
