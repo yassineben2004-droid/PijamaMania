@@ -9,6 +9,26 @@
       "destination": "/coperta-squalo.html"
     },
     {
+      "source": "/pigiama-pinguino",
+      "destination": "/pigiama-pinguino.html"
+    },
+    {
+      "source": "/pigiama-mucca",
+      "destination": "/pigiama-mucca.html"
+    },
+    {
+      "source": "/pigiama-bluey",
+      "destination": "/pigiama-bluey.html"
+    },
+    {
+      "source": "/pigiama-bingo",
+      "destination": "/pigiama-bingo.html"
+    },
+    {
+      "source": "/pantaloni-hello-kitty",
+      "destination": "/pantaloni-hello-kitty.html"
+    },
+    {
       "source": "/pigiama-anatra",
       "destination": "/pigiama-anatra.html"
     },

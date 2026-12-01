@@ -76,6 +76,116 @@ const T = {
     ]
   },
 
+  pinguino: {
+    titolo: 'Pigiama Pinguino kigurumi — PijamaMania',
+    meta: "Il pigiama intero a pinguino con cappuccio, occhioni e becco giallo. Pile morbido e caldo, taglie dalla S alla XL. Spedizione gratuita in Italia.",
+    badge: 'NOVITÀ INVERNO 🐧',
+    sub: "Pancia bianca, cappuccio con occhioni e becco giallo: è il pigiama per chi a dicembre esce dal letto solo per il panettone. Da solo fa ridere, in coppia ancora di più.",
+    chips: ['☁️ Pile morbido', '🐧 Becco sul cappuccio', '📏 Dalla S alla XL'],
+    blocchi: [
+      ['img/pinguino-2.jpg', '', 'Tiri su il cappuccio e sei un pinguino', "Occhioni, becco giallo e pancia bianca: basta alzare il cappuccio e in casa arriva il Polo Sud. È il pigiama che fa ridere chiunque ti veda sul divano."],
+      ['img/pinguino-1.jpg', '', 'Caldo come serve a dicembre', "Tutina intera in pile morbido: copre dalla testa alle caviglie, non lascia spifferi e non pizzica. Lo metti dopo cena e non lo togli più."],
+      ['img/pinguino-3.jpg', '', 'Taglio largo, comodo davvero', "Il kigurumi è ampio per costruzione: ti siedi a gambe incrociate, ti stendi, ti muovi. Scegli in base all'altezza e sei a posto."],
+      ['img/pinguino-2.jpg', '', 'In coppia è un\'altra storia', "Uno per te e uno per lei (o lui): serata film, foto di Natale, pigiama party. Con 2 pezzi nel carrello lo sconto bundle si applica da solo."]
+    ],
+    tabella: { col: ['TAGLIA', 'ALTEZZA'], righe: [
+      ['S', '148-158 cm'], ['M', '158-168 cm'], ['L', '168-178 cm'], ['XL', '178-188 cm']] },
+    notaTaglie: "Scegli in base alla tua <b>altezza</b>: il kigurumi è largo, quindi la corporatura conta poco. Se sei a cavallo fra due taglie, prendi la più grande.",
+    faq: [
+      ['Veste largo?', "Sì, è un kigurumi: modello ampio, si sceglie in base all'altezza."],
+      ['Di che materiale è?', 'Pile morbido in poliestere, caldo e piacevole sulla pelle.'],
+      ['Si può lavare?', 'Sì, in lavatrice a ciclo delicato con acqua fredda. Evita candeggina e ferro da stiro.']
+    ]
+  },
+
+  mucca: {
+    titolo: 'Pigiama Mucca kigurumi — PijamaMania',
+    meta: "Il pigiama intero a mucca: macchie nere, pancia rosa, musetto, cornini e codina. Pile morbido, zip frontale, taglie dalla S alla XL. Spedizione gratuita.",
+    badge: 'DA METTERE IN COPPIA 🐮',
+    sub: "Bianca a macchie nere, pancia e musetto rosa, cornini gialli e pure la codina. Muuuuolto più comoda di quanto sembri.",
+    chips: ['☁️ Pile morbido', '🤐 Zip frontale', '📏 Dalla S alla XL'],
+    blocchi: [
+      ['img/mucca-1.jpg', '', 'Musetto, orecchie e cornini', "Il cappuccio ha il musetto rosa, gli occhioni, le orecchie e i cornini gialli. Lo tiri su e diventi la mucca più simpatica della casa."],
+      ['img/mucca-2.jpg', '', 'Zip davanti, codina dietro', "Si chiude con la zip frontale, quindi si mette e si toglie in un attimo. Dietro c'è la codina con il ciuffo nero: dettaglio che fa sempre ridere."],
+      ['img/mucca-3.jpg', '', 'Pile caldo e morbido', "Tutina intera in pile morbido: calda, leggera e piacevole sulla pelle. Perfetta per il divano, la serata film o il pigiama party."],
+      ['img/mucca-1.jpg', '', 'Con le amiche è ancora meglio', "Mucca per te, pinguino per lei, Bingo per tua sorella: mischia come vuoi e lo sconto bundle vale su tutto il carrello."]
+    ],
+    tabella: { col: ['TAGLIA', 'ALTEZZA'], righe: [
+      ['S', '148-158 cm'], ['M', '158-168 cm'], ['L', '168-178 cm'], ['XL', '178-188 cm']] },
+    notaTaglie: "Scegli in base alla tua <b>altezza</b>: il kigurumi è largo, quindi la corporatura conta poco. Se sei a cavallo fra due taglie, prendi la più grande.",
+    faq: [
+      ['Veste largo?', "Sì, è un kigurumi: modello ampio, si sceglie in base all'altezza."],
+      ['Di che materiale è?', 'Pile morbido in poliestere, caldo e piacevole sulla pelle.'],
+      ['Si può lavare?', 'Sì, in lavatrice a ciclo delicato con acqua fredda. Evita candeggina e ferro da stiro.']
+    ]
+  },
+
+  bluey: {
+    titolo: 'Pigiama Bluey kigurumi adulto — PijamaMania',
+    meta: "Il pigiama intero di Bluey per adulti: azzurro, pancia gialla, cappuccio con faccia e orecchie, macchie e codina. Taglie dalla S alla XL. Spedizione gratuita.",
+    badge: 'PER I FAN ADULTI DI BLUEY 💙',
+    sub: "Per chi è cresciuto ma non ha mai smesso di guardare Bluey. Azzurro, pancia gialla, cappuccio con la faccia e la codina dietro.",
+    chips: ['☁️ Pile morbido', '🐶 Cappuccio di Bluey', '📏 Dalla S alla XL'],
+    blocchi: [
+      ['img/bluey-2.jpg', '', 'Bluey, ma in taglia adulto', "Azzurro con pancia gialla e polsini turchesi: è Bluey dalla testa ai piedi. Finalmente un pigiama dei cartoni fatto per i grandi."],
+      ['img/bluey-1.jpg', '', 'Faccia, orecchie, macchie e codina', "Il cappuccio ha la faccia di Bluey con le orecchie, sulla schiena ci sono le macchie scure e dietro spunta la codina."],
+      ['img/bluey-2.jpg', '', 'Taglio largo, comodo davvero', "Il kigurumi è ampio per costruzione: ti siedi a gambe incrociate, ti stendi, ti muovi. Scegli in base all'altezza e sei a posto."],
+      ['img/bluey-1.jpg', '', 'Bluey e Bingo, la coppia perfetta', "Prendi Bluey per te e Bingo per tua sorella, l'amica o il fidanzato: con 2 pezzi lo sconto bundle si applica da solo."]
+    ],
+    tabella: { col: ['TAGLIA', 'ALTEZZA'], righe: [
+      ['S', '148-158 cm'], ['M', '158-168 cm'], ['L', '168-178 cm'], ['XL', '178-188 cm']] },
+    notaTaglie: "Scegli in base alla tua <b>altezza</b>: il kigurumi è largo, quindi la corporatura conta poco. Se sei a cavallo fra due taglie, prendi la più grande.",
+    faq: [
+      ['Veste largo?', "Sì, è un kigurumi: modello ampio, si sceglie in base all'altezza."],
+      ['Di che materiale è?', 'Pile morbido in poliestere, caldo e piacevole sulla pelle.'],
+      ['Si può lavare?', 'Sì, in lavatrice a ciclo delicato con acqua fredda. Evita candeggina e ferro da stiro.']
+    ]
+  },
+
+  bingo: {
+    titolo: 'Pigiama Bingo kigurumi adulto — PijamaMania',
+    meta: "Il pigiama intero di Bingo, la sorella di Bluey, per adulti: arancione, pancia crema, cappuccio con faccia e orecchie, macchie e codina. Taglie S-XL. Spedizione gratuita.",
+    badge: 'LA SORELLA DI BLUEY 🧡',
+    sub: "Arancione, pancia color crema, cappuccio con la faccia di Bingo e la codina dietro. Il pigiama per chi in famiglia è la piccola di casa.",
+    chips: ['☁️ Pile morbido', '🐶 Cappuccio di Bingo', '📏 Dalla S alla XL'],
+    blocchi: [
+      ['img/bingo-1.jpg', '', 'Bingo, ma in taglia adulto', "Arancione con pancia e polsini color crema: è Bingo dalla testa ai piedi, in versione per i grandi."],
+      ['img/bingo-2.jpg', '', 'Macchie e codina sul retro', "Sulla schiena ci sono le macchie nere e dietro spunta la codina: dettagli che fanno la differenza nelle foto."],
+      ['img/bingo-3.jpg', '', 'Zip davanti, comodo davvero', "Si chiude con la zip frontale e il taglio è largo: ti siedi, ti stendi, ti muovi senza sentirti stretto."],
+      ['img/bingo-1.jpg', '', 'Bingo e Bluey, la coppia perfetta', "Bingo per te e Bluey per tua sorella, l'amica o il fidanzato: con 2 pezzi lo sconto bundle si applica da solo."]
+    ],
+    tabella: { col: ['TAGLIA', 'ALTEZZA'], righe: [
+      ['S', '148-158 cm'], ['M', '158-168 cm'], ['L', '168-178 cm'], ['XL', '178-188 cm']] },
+    notaTaglie: "Scegli in base alla tua <b>altezza</b>: il kigurumi è largo, quindi la corporatura conta poco. Se sei a cavallo fra due taglie, prendi la più grande.",
+    faq: [
+      ['Veste largo?', "Sì, è un kigurumi: modello ampio, si sceglie in base all'altezza."],
+      ['Di che materiale è?', 'Pile morbido in poliestere, caldo e piacevole sulla pelle.'],
+      ['Si può lavare?', 'Sì, in lavatrice a ciclo delicato con acqua fredda. Evita candeggina e ferro da stiro.']
+    ]
+  },
+
+  hellokitty: {
+    titolo: 'Pantaloni pigiama Hello Kitty in pile — PijamaMania',
+    meta: "Pantaloni del pigiama in pile con Hello Kitty stampata ovunque e vita elastica. 4 colori: rosa acceso, nero, rosa pesca e bianco. Taglie M-XXL. Spedizione gratuita.",
+    badge: 'UNO PER OGNI AMICA 🎀',
+    sub: "Pantaloni in pile morbidissimo con Hello Kitty dappertutto e vita elastica. In 4 colori: uno per te, uno per ogni amica.",
+    chips: ['☁️ Pile morbido', '🎀 4 colori', '📏 Dalla M alla XXL'],
+    blocchi: [
+      ['img/hellokitty-1.jpg', '', '4 colori, uno per ogni amica', "Rosa acceso, nero, rosa pesca e bianco: ognuna prende il suo e al pigiama party siete coordinate. Con 3 pezzi nel carrello lo sconto sale al 15%."],
+      ['img/hellokitty-2.jpg', '', 'Pile morbido, vita elastica', "Pile caldo e morbidissimo con elastico in vita: comodi sul divano, a letto e per girare per casa tutto il giorno."],
+      ['img/hellokitty-1.jpg', '', 'Hello Kitty dappertutto', "Stampa all-over con il fiocco rosso e la scritta Hello Kitty su tutta la gamba. Carini da soli, perfetti con una felpa oversize."],
+      ['img/hellokitty-2.jpg', '', 'Il regalo che piace sempre', "Secret Santa, compleanno, pensierino per l'amica: costano poco, si regalano facile e vengono usati davvero."]
+    ],
+    tabella: { col: ['TAGLIA', 'TAGLIA ITALIANA'], righe: [
+      ['M', '42'], ['L', '44'], ['XL', '46'], ['XXL', '48']] },
+    notaTaglie: "Vestibilità comoda con elastico in vita. Se sei a cavallo fra due taglie o li vuoi più larghi, prendi la più grande.",
+    faq: [
+      ['Sono solo i pantaloni?', 'Sì, sono i pantaloni del pigiama. Stanno benissimo con una felpa o una maglia oversize.'],
+      ['Di che materiale sono?', 'Pile morbido in poliestere, caldo e piacevole sulla pelle.'],
+      ['Si possono lavare?', 'Sì, in lavatrice a ciclo delicato con acqua fredda, al rovescio. Evita candeggina e ferro da stiro sulla stampa.']
+    ]
+  },
+
   anatra: {
     titolo: 'Pigiama Anatra con cappuccio e ali — PijamaMania',
     meta: "Il pigiama anatra oversize: cappuccio gigante con occhi e becco giallo, maniche ad ala. Pile morbidissimo, bianco o nero, con ciabatte abbinate. Spedizione gratuita.",
@@ -385,8 +495,8 @@ ${ANALYTICS}
 /* ---------- homepage / catalogo ---------- */
 function homepage() {
   const min = Math.min(...C.visibili.map(id => C.prodotti[id].prezzo));
-  const etichette = { barbie: 'VIRALE 🔥', squalo: 'BEST SELLER', anatra: 'NOVITÀ', stranger: 'NOVITÀ', stitch: 'PREZZO TOP', sdentato: 'NOVITÀ' };
-  return `${head({ titolo: 'PijamaMania — Pigiami e coperte indossabili che fanno ridere tutta la casa', meta: `Pigiama Barbie luminoso, coperta squalo, pigiama anatra, Stranger Things, Stitch e Dragon Trainer. Pile morbidissimo, spedizione gratuita in Italia, 2 pezzi -${S2}% e 3 o più -${S3}%.`, url: SITO + '/', og: 'img/anteprima.jpg', emoji: '🦈', tipo: 'website' })}
+  const etichette = { pinguino: 'NOVITÀ', mucca: 'NOVITÀ', bluey: 'NOVITÀ', bingo: 'NOVITÀ', hellokitty: 'NOVITÀ', barbie: 'VIRALE 🔥', squalo: 'BEST SELLER', anatra: 'NOVITÀ', stranger: 'NOVITÀ', stitch: 'PREZZO TOP', sdentato: 'NOVITÀ' };
+  return `${head({ titolo: 'PijamaMania — Pigiami e coperte indossabili che fanno ridere tutta la casa', meta: `Pigiama Barbie luminoso, coperta squalo, pigiami pinguino, mucca, Bluey e Bingo, pantaloni Hello Kitty, pigiama anatra, Stranger Things, Stitch e Dragon Trainer. Pile morbidissimo, spedizione gratuita in Italia, 2 pezzi -${S2}% e 3 o più -${S3}%.`, url: SITO + '/', og: 'img/anteprima.jpg', emoji: '🦈', tipo: 'website' })}
 <body>
 
 ${TOPBAR}

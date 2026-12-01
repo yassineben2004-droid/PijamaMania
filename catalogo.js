@@ -17,7 +17,7 @@ const CATALOGO = {
   sconti: { 2: 10, 3: 15 },        // 2 pezzi -10%, 3 o più -15%
   maxPezzi: 10,                      // pezzi massimi per ordine
 
-  ordine: ['barbie', 'squalo', 'anatra', 'stranger', 'stitch', 'sdentato'],
+  ordine: ['barbie', 'squalo', 'pinguino', 'mucca', 'bluey', 'bingo', 'hellokitty', 'anatra', 'stranger', 'stitch', 'sdentato'],
 
   prodotti: {
 
@@ -58,6 +58,107 @@ const CATALOGO = {
           { id: 'XL',  nome: 'XL',  sub: '70-80 kg' },
           { id: 'XXL', nome: 'XXL', sub: '80-100 kg' }
         ], predef: 'L' }
+      ]
+    },
+
+    pinguino: {
+      nome: 'Pigiama Pinguino',
+      breve: 'Pigiama Pinguino',
+      pagina: 'pigiama-pinguino.html',
+      prezzo: 3990,
+      emoji: '🐧',
+      accento: '#1f2a36',
+      unita: ['pigiama', 'pigiami'],
+      foto: [1, 2, 3].map(n => 'img/pinguino-' + n + '.jpg'),
+      opzioni: [
+        { id: 'taglia', nome: 'Taglia', valori: [
+          { id: 'S',  nome: 'S',  sub: '148-158 cm' },
+          { id: 'M',  nome: 'M',  sub: '158-168 cm' },
+          { id: 'L',  nome: 'L',  sub: '168-178 cm' },
+          { id: 'XL', nome: 'XL', sub: '178-188 cm' }
+        ], predef: 'M' }
+      ]
+    },
+
+    mucca: {
+      nome: 'Pigiama Mucca',
+      breve: 'Pigiama Mucca',
+      pagina: 'pigiama-mucca.html',
+      prezzo: 3990,
+      emoji: '🐮',
+      accento: '#e07aa0',
+      unita: ['pigiama', 'pigiami'],
+      foto: [1, 2, 3].map(n => 'img/mucca-' + n + '.jpg'),
+      opzioni: [
+        { id: 'taglia', nome: 'Taglia', valori: [
+          { id: 'S',  nome: 'S',  sub: '148-158 cm' },
+          { id: 'M',  nome: 'M',  sub: '158-168 cm' },
+          { id: 'L',  nome: 'L',  sub: '168-178 cm' },
+          { id: 'XL', nome: 'XL', sub: '178-188 cm' }
+        ], predef: 'M' }
+      ]
+    },
+
+    bluey: {
+      nome: 'Pigiama Bluey',
+      breve: 'Pigiama Bluey',
+      pagina: 'pigiama-bluey.html',
+      prezzo: 3990,
+      emoji: '💙',
+      accento: '#4a90d9',
+      unita: ['pigiama', 'pigiami'],
+      foto: [1, 2].map(n => 'img/bluey-' + n + '.jpg'),
+      opzioni: [
+        { id: 'taglia', nome: 'Taglia', valori: [
+          { id: 'S',  nome: 'S',  sub: '148-158 cm' },
+          { id: 'M',  nome: 'M',  sub: '158-168 cm' },
+          { id: 'L',  nome: 'L',  sub: '168-178 cm' },
+          { id: 'XL', nome: 'XL', sub: '178-188 cm' }
+        ], predef: 'M' }
+      ]
+    },
+
+    bingo: {
+      nome: 'Pigiama Bingo',
+      breve: 'Pigiama Bingo',
+      pagina: 'pigiama-bingo.html',
+      prezzo: 3990,
+      emoji: '🧡',
+      accento: '#f08a1c',
+      unita: ['pigiama', 'pigiami'],
+      foto: [1, 2, 3].map(n => 'img/bingo-' + n + '.jpg'),
+      opzioni: [
+        { id: 'taglia', nome: 'Taglia', valori: [
+          { id: 'S',  nome: 'S',  sub: '148-158 cm' },
+          { id: 'M',  nome: 'M',  sub: '158-168 cm' },
+          { id: 'L',  nome: 'L',  sub: '168-178 cm' },
+          { id: 'XL', nome: 'XL', sub: '178-188 cm' }
+        ], predef: 'M' }
+      ]
+    },
+
+    hellokitty: {
+      nome: 'Pantaloni Pigiama Hello Kitty',
+      breve: 'Pantaloni Hello Kitty',
+      pagina: 'pantaloni-hello-kitty.html',
+      prezzo: 2290,
+      emoji: '🎀',
+      accento: '#e8467c',
+      unita: ['pantalone', 'pantaloni'],
+      foto: [1, 2].map(n => 'img/hellokitty-' + n + '.jpg'),
+      opzioni: [
+        { id: 'colore', nome: 'Colore', valori: [
+          { id: 'rosa',   nome: 'Rosa acceso' },
+          { id: 'nero',   nome: 'Nero' },
+          { id: 'pesca',  nome: 'Rosa pesca' },
+          { id: 'bianco', nome: 'Bianco' }
+        ], predef: 'rosa' },
+        { id: 'taglia', nome: 'Taglia', valori: [
+          { id: 'M',   nome: 'M' },
+          { id: 'L',   nome: 'L' },
+          { id: 'XL',  nome: 'XL' },
+          { id: 'XXL', nome: 'XXL' }
+        ], predef: 'M' }
       ]
     },
 
