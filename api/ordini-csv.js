@@ -12,13 +12,15 @@
 
 const Stripe = require('stripe');
 const O = require('../lib/ordini.js');
+const Cz = require('../lib/centrale.js');   // chi è entrato nella Centrale può scaricare senza chiave
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
 module.exports = async (req, res) => {
   const chiave = process.env.ORDINI_CHIAVE || '';
   const q = req.query || {};
-  if (chiave.length < 12 || q.chiave !== chiave) return res.status(403).send('Accesso negato');
+  const conChiave = chiave.length >= 12 && q.chiave === chiave;
+  if (!conChiave && !Cz.autorizzato(req)) return res.status(403).send('Accesso negato');
 
   const giorni = Math.min(Math.max(parseInt(q.giorni, 10) || 7, 1), 90);
   const daData = /^\d{4}-\d{2}-\d{2}$/.test(q.da || '') ? Date.parse(q.da + 'T00:00:00+01:00') / 1000 : NaN;
