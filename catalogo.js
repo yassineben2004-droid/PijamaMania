@@ -103,7 +103,7 @@ const CATALOGO = {
       nome: 'Pigiama Bluey',
       breve: 'Pigiama Bluey',
       pagina: 'pigiama-bluey.html',
-      prezzo: 3990,
+      prezzo: 4990,
       emoji: '💙',
       accento: '#4a90d9',
       unita: ['pigiama', 'pigiami'],
