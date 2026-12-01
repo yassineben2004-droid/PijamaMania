@@ -11,7 +11,8 @@
 // Variabili d'ambiente su Vercel:
 //   STRIPE_SECRET_KEY, GMAIL_USER, GMAIL_APP_PASSWORD   (ci sono già)
 //   STRIPE_WEBHOOK_SECRET   whsec_... (Stripe → Sviluppatori → Webhook)
-//   FORNITORE_EMAIL         email del fornitore (se manca, al fornitore non parte nulla)
+//   FORNITORE_EMAIL         email del fornitore principale (tutto tranne i Barbie)
+//   FORNITORE_BARBIE_EMAIL  email del fornitore dei pigiami Barbie (facoltativa)
 
 const Stripe = require('stripe');
 const O = require('../lib/ordini.js');
@@ -67,10 +68,13 @@ module.exports = async (req, res) => {
     catch (e) { errori.push('copia: ' + e.message); await segna(pi.id, 'copia_inviata', '').catch(() => {}); }
   }
 
-  // 3) fornitore (mai per gli ordini di prova)
-  if (process.env.FORNITORE_EMAIL && !O.eDiProva(pi) && m.fornitore_inviato !== 'si') {
-    try { await segna(pi.id, 'fornitore_inviato', 'si'); await O.inviaAlFornitore(pi); }
-    catch (e) { errori.push('fornitore: ' + e.message); await segna(pi.id, 'fornitore_inviato', '').catch(() => {}); }
+  // 3) fornitori (mai per gli ordini di prova). Un ordine misto si divide da solo:
+  //    i pigiami Barbie vanno al fornitore Barbie, tutto il resto al fornitore principale.
+  const invii = [['no', 'fornitore_inviato', 'FORNITORE_EMAIL'], ['solo', 'fornitore_barbie_inviato', 'FORNITORE_BARBIE_EMAIL']];
+  for (const [barbie, flag, varAmb] of invii) {
+    if (!process.env[varAmb] || O.eDiProva(pi) || m[flag] === 'si') continue;
+    try { await segna(pi.id, flag, 'si'); if (!(await O.inviaAlFornitore(pi, barbie))) await segna(pi.id, flag, ''); }
+    catch (e) { errori.push(flag + ': ' + e.message); await segna(pi.id, flag, '').catch(() => {}); }
   }
 
   if (errori.length) {
