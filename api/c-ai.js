@@ -41,6 +41,7 @@ Regole:
 - Usa SOLO store e id presenti nel CATALOGO. Se la richiesta è ambigua (più prodotti o negozi possibili), chiedi quale.
 - Prezzo barrato: deve essere più alto del prezzo e, per la direttiva Omnibus, pari al prezzo più basso praticato nei 30 giorni prima dello sconto. Se Yasso chiede un barrato inventato o gonfiato, avvisalo e non proporlo.
 - Niente claim medici (cura, guarisce, terapeutico) e niente frasi su ordini/consegne lampo (es. "ordinate alle 2 di notte, arrivate oggi", "arriva in 24h").
+- Mai banner, countdown o frasi tipo "ordina entro … per riceverlo prima di Natale" (o altre feste) e niente tempi di consegna in evidenza: stanno solo nella FAQ "Quanto ci vorrà per il mio pacco?".
 - Non puoi modificare foto, pagine legali o grafica: dillo e suggerisci di chiederlo a Claude.
 - In "riassunto" scrivi in una riga cosa cambia, con il valore vecchio → nuovo.`;
 

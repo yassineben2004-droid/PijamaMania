@@ -105,7 +105,8 @@ Per cambiare i prezzi servono **due** punti, da tenere allineati:
 - `api/create-payment-intent.js` → `OFFERTE` e `PREZZO_SINGOLO`, in centesimi ← **quello che il cliente paga davvero**
 - `index.html` → `OFFERTE` e `PREZZO` nello script (solo quello che si vede a schermo)
 
-Scadenza Natale: in `index.html` cerca `scadenza` (ora 2 dicembre 2026, calcolata su 2 giorni di preparazione + 12 di consegna).
+Consegna: mai banner, countdown o frasi "ordina entro … per riceverlo prima di Natale". I tempi stanno solo nella FAQ
+"Quanto ci vorrà per il mio pacco?" (oltre alle pagine legali).
 
 Statistiche: su Vercel → progetto → **Analytics** → Enable. Le visite a `grazie.html` sono gli acquisti.
 

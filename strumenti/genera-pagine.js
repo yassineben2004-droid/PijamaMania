@@ -284,7 +284,7 @@ const T = {
 /* domande uguali per tutti i prodotti */
 const FAQ_COMUNI = [
   ['Come funziona lo sconto bundle?', `Più pezzi metti nel carrello, più risparmi su tutto: 2 pezzi -${S2}%, 3 o più -${S3}%. Vale anche mischiando prodotti diversi, per esempio uno squalo e un'anatra.`],
-  ['Quanto ci mette ad arrivare?', 'Preparazione dell\'ordine in 1-2 giorni lavorativi, poi 7-12 giorni lavorativi per la consegna in Italia. Ricevi il codice di tracciamento via email appena il pacco parte.'],
+  ['Quanto ci vorrà per il mio pacco?', 'La consegna richiede indicativamente 7-12 giorni lavorativi, più 1-2 giorni di preparazione dell\'ordine. Ricevi il codice di tracciamento via email appena il pacco parte.'],
   ['Resi e rimborsi', 'Il diritto di recesso si esercita entro 14 giorni dalla consegna. Le spese di restituzione sono a carico del cliente e il rimborso avviene dopo che abbiamo ricevuto e controllato il prodotto. Condizioni complete in <a href="spedizioni.html#recesso">Spedizioni e resi</a>.']
 ];
 
@@ -418,8 +418,6 @@ ${TOPBAR}
       <div class="etichetta">SCEGLI ${p.opzioni.length > 1 ? 'LE OPZIONI' : 'LA TAGLIA'} <a href="#taglie-tabella">Guida alle taglie</a></div>
       <div id="pezzi"></div>
 
-      <div class="natale" id="natale" hidden>🎄 <span>Ordina entro <b id="natale-data"></b> per riceverlo prima di Natale</span></div>
-
       <button class="cta" id="compra" type="button">Aggiungi al carrello</button>
 
       <div class="fiducia">
@@ -471,7 +469,7 @@ ${recensioni}
 <!-- ---------- faq ---------- -->
 <section class="wrap">
   <h2>Domande frequenti</h2>
-${faq.map(([q, a], i) => `  <details${i ? '' : ' open'}><summary>${q}</summary><p>${a}</p></details>`).join('\n')}
+${faq.map(([q, a], i) => `  <details${i || q.startsWith('Quanto ci vorrà') ? '' : ' open'}><summary>${q}</summary><p>${a}</p></details>`).join('\n')}
 </section>
 
 ${FOOTER}
@@ -537,7 +535,7 @@ ${TOPBAR}
 
 <section class="wrap">
   <h2>Domande frequenti</h2>
-${FAQ_COMUNI.map(([q, a], i) => `  <details${i ? '' : ' open'}><summary>${q}</summary><p>${a}</p></details>`).join('\n')}
+${FAQ_COMUNI.map(([q, a], i) => `  <details${i || q.startsWith('Quanto ci vorrà') ? '' : ' open'}><summary>${q}</summary><p>${a}</p></details>`).join('\n')}
   <details><summary>Come scelgo la taglia?</summary><p>Ogni pigiama ha la sua guida alle taglie nella pagina prodotto: per i pigiami si sceglie in base all'altezza, per la coperta squalo in base all'età.</p></details>
 </section>
 

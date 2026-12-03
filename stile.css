@@ -98,8 +98,6 @@ h1{font-size:31px;line-height:1.1;letter-spacing:-1px;font-weight:800;color:var(
 .pill.on{border-color:var(--notte);background:var(--notte)}
 .pill.on b,.pill.on span{color:#fff}
 
-.natale{display:flex;gap:10px;align-items:center;background:#fff4ec;border:1px solid #ffd9c6;border-radius:12px;padding:11px 13px;font-size:13.5px;margin:16px 0 14px;color:#7a3416}
-.natale[hidden]{display:none}
 
 .cta{display:block;width:100%;background:var(--corallo);color:#fff;border:0;border-radius:14px;padding:19px;font-size:17px;font-weight:800;letter-spacing:.2px;cursor:pointer;text-align:center;box-shadow:0 10px 26px rgba(255,106,61,.28);transition:.15s;text-decoration:none}
 .cta:hover{background:var(--corallo-scuro);transform:translateY(-1px)}
