@@ -139,3 +139,6 @@ module.exports = async (req, res) => {
     return res.status(err.stato === 409 ? 409 : 500).json({ errore: err.stato === 409 ? 'Il file è cambiato nel frattempo, riprova' : err.message });
   }
 };
+
+// usato anche dall'assistente AI (api/c-ai.js)
+module.exports.leggi = leggi;

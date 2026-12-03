@@ -187,6 +187,24 @@ nav.barra{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify
 nav.barra button{flex:1;max-width:220px;border:0;background:none;color:var(--t3);border-radius:14px;padding:7px 0 5px;font-size:11.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.barra button b{font-size:20px;line-height:1}
 nav.barra button.on{color:var(--t1);background:var(--s1)}
+/* assistente AI */
+.chat{display:flex;flex-direction:column;gap:10px;padding:6px 0 140px}
+.msg{max-width:88%;padding:11px 14px;border-radius:18px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
+.msg.io{align-self:flex-end;background:linear-gradient(90deg,var(--viola),var(--serie));color:#fff;border-bottom-right-radius:6px}
+.msg.ai{align-self:flex-start;background:var(--s1);border:1px solid var(--bordo);border-bottom-left-radius:6px}
+.msg.ai.pensa{color:var(--t2)}
+.prop{align-self:stretch;background:var(--s2);border:1px solid var(--bordo);border-radius:14px;padding:12px 13px;display:flex;flex-direction:column;gap:8px}
+.prop .chi{font-size:12px;color:var(--t2);font-weight:700;letter-spacing:.3px;text-transform:uppercase}
+.prop .cosa{font-size:14.5px}
+.prop .az{display:flex;gap:8px}
+.prop .az .btn{flex:1}
+.prop.fatto{opacity:.65}
+.esempi{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 8px}
+.scrivi{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:29;padding:8px 12px;background:linear-gradient(transparent,var(--bg) 30%)}
+.scrivi .in{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:flex-end;background:var(--s1);border:1px solid var(--bordo);border-radius:22px;padding:6px 6px 6px 14px}
+.scrivi textarea{flex:1;background:none;border:0;outline:none;resize:none;max-height:120px;padding:7px 0;font-size:15px}
+.scrivi button{border:0;border-radius:50%;width:38px;height:38px;background:var(--t1);color:#0b0d12;font-size:17px;font-weight:800}
+
 
 #toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-160%);z-index:60;background:#f2f4f8;color:#0b0d12;padding:12px 16px;border-radius:16px;font-weight:700;font-size:14.5px;box-shadow:0 14px 40px rgba(0,0,0,.45);transition:transform .35s cubic-bezier(.2,1.4,.4,1);max-width:92vw;display:flex;align-items:center;gap:10px}
 #toast.on{transform:translate(-50%,0)}
@@ -295,6 +313,11 @@ nav.barra button.on{color:var(--t1);background:var(--s1)}
     </div>
   </section>
 
+  <section id="vAi" class="nascosto">
+    <div class="chat" id="chat"></div>
+    <div class="scrivi nascosto" id="scrivi"><div class="in"><textarea id="aiTesto" rows="1" placeholder="Chiedi una modifica…"></textarea><button id="aiInvia" aria-label="Invia">↑</button></div></div>
+  </section>
+
   <section id="vProd" class="nascosto">
     <div class="filtri"><div class="riga" id="pStore"></div></div>
     <div id="pAvvisi"></div>
@@ -305,6 +328,7 @@ nav.barra button.on{color:var(--t1);background:var(--s1)}
 <nav class="barra nascosto" id="barra">
   <button class="on" data-v="vPan"><b>📈</b>Panoramica</button>
   <button data-v="vProd"><b>🛍️</b>Prodotti</button>
+  <button data-v="vAi"><b>✨</b>Assistente</button>
 </nav>
 
 <div class="velo" id="velo"></div>
@@ -435,7 +459,9 @@ function contaSu(el, a, fmt) {
 /* ---------- viste ---------- */
 function vista(v, carica) {
   stato.vista = v; salvaLS('centrale_filtri', stato);
-  ['vPan', 'vProd'].forEach(x => $(x).classList.toggle('nascosto', x !== v));
+  ['vPan', 'vProd', 'vAi'].forEach(x => $(x).classList.toggle('nascosto', x !== v));
+  $('scrivi').classList.toggle('nascosto', v !== 'vAi');
+  if (v === 'vAi') iniziaChat();
   document.querySelectorAll('nav.barra button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'vProd' && carica !== false) caricaProdotti();
   scrollTo({ top: 0 });
@@ -936,8 +962,60 @@ async function apriNotifiche() {
 }
 $('notifiche').onclick = apriNotifiche;
 
+/* ---------- assistente AI ---------- */
+const chatStoria = [];
+const ESEMPI = ['Metti le ciabatte riscaldate a 34,90 €', 'Riscrivi il titolo SEO del massaggiatore piedi', 'Nascondi il pigiama Barbie', 'Quali prodotti ho in Soleo e a che prezzo?'];
+function bolla(ruolo, testo, cls) { const d = document.createElement('div'); d.className = 'msg ' + ruolo + (cls ? ' ' + cls : ''); d.textContent = testo; $('chat').appendChild(d); scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); return d; }
+function iniziaChat() {
+  if ($('chat').childElementCount) return;
+  bolla('ai', 'Ciao! Dimmi cosa vuoi cambiare nei tuoi negozi (prezzi, nomi, testi, prodotti visibili). Ti mostro la modifica e la applico solo quando tocchi "Applica".');
+  const e = document.createElement('div'); e.className = 'esempi';
+  e.innerHTML = ESEMPI.map(x => `<button class="chip" data-es="${esc(x)}">${esc(x)}</button>`).join('');
+  e.onclick = ev => { const b = ev.target.closest('[data-es]'); if (b) { $('aiTesto').value = b.dataset.es; $('aiTesto').focus(); } };
+  $('chat').appendChild(e);
+}
+function proposta(m) {
+  const d = document.createElement('div'); d.className = 'prop';
+  d.innerHTML = `<div class="chi">${esc(m.negozio)} · ${esc(m.id)}</div><div class="cosa">${esc(m.riassunto)}</div><div class="az"><button class="btn primario">Applica</button><button class="btn">Annulla</button></div>`;
+  const [si, no] = d.querySelectorAll('button');
+  no.onclick = () => { d.classList.add('fatto'); d.querySelector('.az').innerHTML = '<span class="sub">Annullata</span>'; chatStoria.push({ ruolo: 'io', testo: '(ho annullato: ' + m.riassunto + ')' }); };
+  si.onclick = async () => {
+    si.disabled = no.disabled = true; si.textContent = 'Salvo…';
+    try {
+      const r = await fetch('/api/c-prodotti', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ store: m.store, id: m.id, campi: m.campi }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.errore) throw new Error(j.messaggio || j.errore || 'Errore ' + r.status);
+      d.classList.add('fatto'); d.querySelector('.az').innerHTML = '<span class="sub">✅ Fatto — il sito si aggiorna in 1-2 minuti</span>';
+      chatStoria.push({ ruolo: 'io', testo: '(applicato: ' + m.riassunto + ')' });
+      delete prodCache[m.store];
+    } catch (e) { si.disabled = no.disabled = false; si.textContent = 'Riprova'; toast('⚠️', 'Non salvato', e.message, 6000); }
+  };
+  $('chat').appendChild(d);
+}
+async function inviaAi() {
+  const t = $('aiTesto').value.trim(); if (!t) return;
+  $('aiTesto').value = ''; $('aiTesto').style.height = '';
+  bolla('io', t);
+  const attesa = bolla('ai', 'Ci penso…', 'pensa');
+  $('aiInvia').disabled = true;
+  try {
+    const r = await fetch('/api/c-ai', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messaggio: t, storia: chatStoria }) });
+    const j = await r.json().catch(() => ({}));
+    attesa.remove();
+    if (!r.ok && !j.risposta) throw new Error(j.errore || 'Errore ' + r.status);
+    bolla('ai', j.risposta || '…');
+    chatStoria.push({ ruolo: 'io', testo: t }, { ruolo: 'ai', testo: j.risposta || '' });
+    (j.modifiche || []).forEach(proposta);
+  } catch (e) { attesa.remove(); bolla('ai', '⚠️ ' + e.message); }
+  $('aiInvia').disabled = false;
+  scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+$('aiInvia').onclick = inviaAi;
+$('aiTesto').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); inviaAi(); } });
+$('aiTesto').addEventListener('input', e => { e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; });
+
 /* ---------- avvio ---------- */
-vista(stato.vista === 'vProd' ? 'vProd' : 'vPan', false);
+vista(['vProd', 'vAi'].includes(stato.vista) ? stato.vista : 'vPan', false);
 carica();
 if (stato.vista === 'vProd') caricaProdotti();
 })();
