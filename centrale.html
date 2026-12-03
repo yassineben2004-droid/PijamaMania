@@ -745,7 +745,7 @@ let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() 
 /* =========================================================
    PRODOTTI: prezzi, prezzo barrato, visibilità, testi
    ========================================================= */
-const GESTIBILI = { pijamamania: 'PijamaMania', donidinatale: 'Doni di Natale', aftershift: 'AfterShift', soleo: 'Soleo', lanella: 'Lanella' };
+const GESTIBILI = { pijamamania: 'PijamaMania', donidinatale: 'Doni di Natale', aftershift: 'AfterShift', soleo: 'Soleo', lanella: 'Lanella', lucedifede: 'Luce di Fede' };
 let prodCache = {};
 const centesimi = v => { const s = String(v || '').replace(/[€\s]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); const n = parseFloat(s); return isFinite(n) && n > 0 ? Math.round(n * 100) : null; };
 const inEuro = c => c ? (c / 100).toFixed(2).replace('.', ',') : '';
@@ -783,7 +783,7 @@ function guidaToken() {
   <ol>
   <li>Su GitHub: foto profilo → <b>Settings</b> → <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
   <li>Nome <code>centrale</code>, scadenza <b>No expiration</b> (o 1 anno).</li>
-  <li><b>Repository access</b> → <b>Only select repositories</b> → scegli <b>PijamaMania</b>, <b>donidinatale</b>, <b>aftershift</b>, <b>SoleoStore</b> e <b>LanellaStore</b>.</li>
+  <li><b>Repository access</b> → <b>Only select repositories</b> → scegli <b>PijamaMania</b>, <b>donidinatale</b>, <b>aftershift</b>, <b>SoleoStore</b>, <b>LanellaStore</b> e <b>lucedifede</b>.</li>
   <li><b>Permissions</b> → <b>Contents</b> → <b>Read and write</b>. Poi <b>Generate token</b> e copialo.</li>
   <li>Su Vercel: progetto <b>pijamamania</b> → <b>Settings</b> → <b>Environment Variables</b> → nome <code>GITHUB_TOKEN</code>, valore il token → <b>Save</b>.</li>
   <li><b>Deployments</b> → ultimo deploy → <b>Redeploy</b>. Fatto!</li>
