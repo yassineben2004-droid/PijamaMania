@@ -89,6 +89,7 @@ module.exports = async (req, res) => {
     // 2) il cliente ha cliccato "Paga": ora si crea il pagamento
     const prodottiDiversi = [...new Set(conto.righe.map(r => r.breve))];
     const metadata = {
+      negozio: 'pijamamania',                 // serve alla Centrale per sapere da che sito arriva il pagamento
       prodotto: prodottiDiversi.length === 1 ? conto.righe[0].nome : 'PijamaMania — ' + qta + ' articoli',
       taglia_nome: nomeVariante.slice(0, 490),
       qta: String(qta),
