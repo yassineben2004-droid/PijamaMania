@@ -6,6 +6,7 @@
   "dependencies": {
     "nodemailer": "^6.9.0",
     "stripe": "^17.0.0",
-    "@neondatabase/serverless": "^1.0.0"
+    "@neondatabase/serverless": "^1.0.0",
+    "web-push": "^3.6.7"
   }
 }

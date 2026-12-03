@@ -1,6 +1,7 @@
 // Webhook Stripe: parte da solo a ogni pagamento riuscito, anche se il cliente
 // chiude la pagina prima di arrivare su grazie.html.
 //
+// Per OGNI store: notifica push sul telefono (Centrale).
 // Per ogni ordine PijamaMania:
 //   1) email di conferma al cliente (se la pagina "grazie" non l'ha già mandata)
 //   2) copia a te con il CSV allegato
@@ -16,6 +17,7 @@
 
 const Stripe = require('stripe');
 const O = require('../lib/ordini.js');
+const P = require('../lib/push.js');
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
 
@@ -51,6 +53,12 @@ module.exports = async (req, res) => {
 
   // rileggo il pagamento da Stripe: i flag nei metadata devono essere quelli aggiornati
   const pi = await stripe.paymentIntents.retrieve(evento.data.object.id);
+  // 0) notifica sul telefono per OGNI store (una volta sola, mai per gli ordini di prova)
+  if (!O.eDiProva(pi) && (pi.metadata || {}).push_inviata !== 'si') {
+    try { await segna(pi.id, 'push_inviata', 'si'); await P.inviaATutti(P.notificaOrdine(pi)); }
+    catch (e) { console.error('Notifica ' + pi.id + ':', e.message); }
+  }
+
   if (!O.eDiPijamaMania(pi)) return res.status(200).json({ ignorato: 'altro negozio' });
 
   const m = pi.metadata || {};

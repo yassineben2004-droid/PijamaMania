@@ -8,6 +8,9 @@
 <meta name="theme-color" content="#0b0d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Centrale">
+<link rel="manifest" href="/centrale.webmanifest">
+<link rel="apple-touch-icon" href="/img/centrale/icona-180.png">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💸</text></svg>">
 <style>
 :root{color-scheme:dark;--bg:#0b0d12;--s1:#141821;--s2:#1b2030;--s3:#232a3d;--bordo:#242b3b;--t1:#f2f4f8;--t2:#9aa3b2;--t3:#6f7888;
@@ -218,6 +221,7 @@ nav.barra button.on{color:var(--t1);background:var(--s1)}
     <span class="logo">Centrale</span>
     <span class="live zero" id="live"><i></i><span>0 online</span></span>
     <span class="sp"></span>
+    <button class="icona" id="notifiche" aria-label="Notifiche ordini sul telefono">📲</button>
     <button class="icona" id="suono" aria-label="Suono nuovi ordini">🔔</button>
     <button class="icona" id="ricarica" aria-label="Aggiorna">↻</button>
   </header>
@@ -876,6 +880,61 @@ function editor(p) {
     if (ok) chiudiFoglio(); else { $('eSalva').disabled = false; $('eSalva').textContent = 'Salva'; }
   };
 }
+
+/* ---------- app sul telefono + notifiche ordini (Web Push) ---------- */
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const installata = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let regSW = null;
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/centrale-sw.js', { scope: '/centrale' }).then(r => { regSW = r; statoNotifiche(); }).catch(() => {});
+  navigator.serviceWorker.addEventListener('message', ev => { if (ev.data && ev.data.tipo === 'nuovo-ordine') carica(); });
+}
+const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+async function statoNotifiche() {
+  let attive = false;
+  try { attive = !!(regSW && regSW.pushManager && await regSW.pushManager.getSubscription()) && Notification.permission === 'granted'; } catch (e) {}
+  $('notifiche').style.opacity = attive ? '1' : '.55';
+  return attive;
+}
+async function attivaNotifiche() {
+  const b = $('nAttiva'); if (b) { b.disabled = true; b.textContent = 'Attivo…'; }
+  try {
+    if (!regSW) regSW = await navigator.serviceWorker.ready;
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') throw new Error('Permesso negato: riattivalo dalle impostazioni del telefono');
+    const k = await (await fetch('/api/c-push', { credentials: 'same-origin' })).json();
+    if (!k.chiave) throw new Error(k.errore || 'Chiave non disponibile');
+    let sub = await regSW.pushManager.getSubscription();
+    if (!sub) sub = await regSW.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(k.chiave) });
+    const r = await fetch('/api/c-push', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'iscrivi', sub: sub.toJSON() }) });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).errore || 'Errore ' + r.status);
+    await statoNotifiche(); apriNotifiche(); toast('📲', 'Notifiche attive', 'Ti arriva un avviso a ogni ordine');
+  } catch (e) { toast('⚠️', 'Notifiche non attivate', e.message, 6000); if (b) { b.disabled = false; b.textContent = 'Attiva notifiche'; } }
+}
+async function apriNotifiche() {
+  const supporta = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  const attive = await statoNotifiche();
+  let corpo;
+  if (isIOS && !installata) corpo = `<p class="sub">Su iPhone le notifiche funzionano solo dall'app sulla schermata Home:</p>
+    <ol style="margin:0 0 14px 18px;padding:0;line-height:1.7"><li>Apri questa pagina in <b>Safari</b></li><li>Tocca <b>Condividi</b> (il quadrato con la freccia)</li><li>Scegli <b>Aggiungi alla schermata Home</b></li><li>Apri <b>Centrale</b> dall'icona e torna qui</li></ol>`;
+  else if (!supporta) corpo = `<p class="sub">Questo browser non supporta le notifiche. Su Android usa Chrome, su iPhone Safari (iOS 16.4 o più recente).</p>`;
+  else if (attive) corpo = `<p class="sub">✅ Notifiche attive su questo telefono: ti arriva un avviso a ogni ordine di tutti gli store.</p>
+    <div class="salva"><button class="btn" id="nProva">Manda una prova</button><button class="btn" id="nEsci">Disattiva</button></div>`;
+  else corpo = `<p class="sub">Ricevi un avviso sul telefono a ogni ordine pagato, di tutti gli store, anche con l'app chiusa.${!installata ? ' Consiglio: prima installa Centrale sulla schermata Home (menu del browser → Aggiungi a schermata Home).' : ''}</p>
+    <div class="salva"><button class="btn primario" id="nAttiva">Attiva notifiche</button></div>`;
+  apriFoglio(`<div class="maniglia"></div><h3>📲 Notifiche ordini</h3>${corpo}`);
+  if ($('nAttiva')) $('nAttiva').onclick = attivaNotifiche;
+  if ($('nProva')) $('nProva').onclick = async () => {
+    const r = await (await fetch('/api/c-push', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'prova' }) })).json().catch(() => ({}));
+    toast('📲', 'Prova inviata', r.iscritti != null ? r.inviati + ' su ' + r.iscritti + ' telefoni' : (r.errore || ''));
+  };
+  if ($('nEsci')) $('nEsci').onclick = async () => {
+    const sub = regSW && await regSW.pushManager.getSubscription();
+    if (sub) { await fetch('/api/c-push', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'esci', endpoint: sub.endpoint }) }).catch(() => {}); await sub.unsubscribe().catch(() => {}); }
+    await statoNotifiche(); chiudiFoglio(); toast('🔕', 'Notifiche disattivate');
+  };
+}
+$('notifiche').onclick = apriNotifiche;
 
 /* ---------- avvio ---------- */
 vista(stato.vista === 'vProd' ? 'vProd' : 'vPan', false);
