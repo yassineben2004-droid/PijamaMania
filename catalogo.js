@@ -22,6 +22,7 @@ const CATALOGO = {
   prodotti: {
 
     barbie: {
+      nascosto: true,   // 3/12/2026: in attesa della conferma di produzione del fornitore
       nome: 'Pigiama Barbie Girl Luminoso',
       breve: 'Pigiama Barbie Luminoso',
       pagina: 'pigiama-barbie-luminoso.html',

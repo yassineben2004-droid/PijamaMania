@@ -494,7 +494,7 @@ ${ANALYTICS}
 function homepage() {
   const min = Math.min(...C.visibili.map(id => C.prodotti[id].prezzo));
   const etichette = { pinguino: 'NOVITÀ', mucca: 'NOVITÀ', bluey: 'NOVITÀ', bingo: 'NOVITÀ', hellokitty: 'NOVITÀ', barbie: 'VIRALE 🔥', squalo: 'BEST SELLER', anatra: 'NOVITÀ', stranger: 'NOVITÀ', stitch: 'PREZZO TOP', sdentato: 'NOVITÀ' };
-  return `${head({ titolo: 'PijamaMania — Pigiami e coperte indossabili che fanno ridere tutta la casa', meta: `Pigiama Barbie luminoso, coperta squalo, pigiami pinguino, mucca, Bluey e Bingo, pantaloni Hello Kitty, pigiama anatra, Stranger Things, Stitch e Dragon Trainer. Pile morbidissimo, spedizione gratuita in Italia, 2 pezzi -${S2}% e 3 o più -${S3}%.`, url: SITO + '/', og: 'img/anteprima.jpg', emoji: '🦈', tipo: 'website' })}
+  return `${head({ titolo: 'PijamaMania — Pigiami e coperte indossabili che fanno ridere tutta la casa', meta: `Coperta squalo, pigiami pinguino, mucca, Bluey e Bingo, pantaloni Hello Kitty, pigiama anatra, Stranger Things, Stitch e Dragon Trainer. Pile morbidissimo, spedizione gratuita in Italia, 2 pezzi -${S2}% e 3 o più -${S3}%.`, url: SITO + '/', og: 'img/anteprima.jpg', emoji: '🦈', tipo: 'website' })}
 <body>
 
 ${TOPBAR}

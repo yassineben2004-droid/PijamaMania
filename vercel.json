@@ -1,10 +1,6 @@
 {
   "rewrites": [
     {
-      "source": "/pigiama-barbie-luminoso",
-      "destination": "/pigiama-barbie-luminoso.html"
-    },
-    {
       "source": "/coperta-squalo",
       "destination": "/coperta-squalo.html"
     },
@@ -75,6 +71,18 @@
           "value": "no-store"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/pigiama-barbie-luminoso.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/pigiama-barbie-luminoso",
+      "destination": "/",
+      "permanent": false
     }
   ]
 }
