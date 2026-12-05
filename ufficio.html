@@ -109,6 +109,7 @@ a{color:var(--blu);text-decoration:none}
 #chiamata.ascolta .avatar{box-shadow:0 0 0 6px #1fa97188}
 @keyframes onda{50%{box-shadow:0 0 0 16px #ffffff14}}
 #chiamata h2{margin:0;font-size:24px}#chiamata p{margin:0;color:#c7cbd4;font-size:14px;text-align:center;max-width:320px;min-height:40px}
+#chiamata .ordini button{background:#ffffff14;color:#fff;border-color:#ffffff33}#chiamata .ordini button small{color:#c7cbd4}
 #chiamata .giu{width:66px;height:66px;border-radius:50%;background:var(--rosso);color:#fff;font-size:26px;margin-top:20px}
 .ordini button small{display:block;font-weight:500;color:var(--t3);font-size:11.5px}
 .presto{font-size:12.5px;color:var(--t3);margin-top:8px}
@@ -141,7 +142,7 @@ a{color:var(--blu);text-decoration:none}
 <section id="live" class="vetro"><header id="liveTesta"><span class="rec"></span>Dal vivo<span class="fr">⌄</span></header><ol id="liveLista"></ol></section>
 <section id="foglio"></section>
 <div id="velo"></div>
-<div id="chiamata" class="nascosto"><div id="chAv"></div><h2 id="chNome"></h2><p id="chStato">Ti ascolto…</p><button class="giu" id="chGiu" aria-label="Chiudi la chiamata">✕</button></div>
+<div id="chiamata" class="nascosto"><div id="chAv"></div><h2 id="chNome"></h2><p id="chStato">Ti ascolto…</p><div id="chOrdini" class="ordini" style="grid-template-columns:1fr;max-width:320px;width:100%"></div><button class="giu" id="chGiu" aria-label="Chiudi la chiamata">✕</button></div>
 <div id="login" class="nascosto"><form id="fLogin"><h3>Ufficio</h3><p>Stessa password della Centrale.</p>
   <input type="password" id="pw" autocomplete="current-password" placeholder="Password" required><div class="err" id="errLogin"></div><button type="submit">Entra</button></form></div>
 
@@ -580,7 +581,93 @@ async function registra(A) {
   invia(A, '', { mime: blob.type, dati: await aBase64(blob) });
 }
 let agenteChiamata = 0;
+/* chiamata DAL VIVO con Gemini Live: voce naturale, lo puoi interrompere, propone ordini mentre parlate */
+let live = null;
+const LIVE_WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=';
+const WORKLET = `class M extends AudioWorkletProcessor{constructor(){super();this.b=[];this.r=sampleRate/16000;this.p=0}
+process(i){const x=i[0]&&i[0][0];if(!x)return true;for(;this.p<x.length;this.p+=this.r){const s=Math.max(-1,Math.min(1,x[Math.floor(this.p)]));this.b.push(s<0?s*32768:s*32767)}this.p-=x.length;
+if(this.b.length>=640){this.port.postMessage(Int16Array.from(this.b).buffer,[]);this.b=[]}return true}}registerProcessor('m16',M)`;
+const b64 = buf => { let s = '', u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
+function fineLive() {
+  if (!live) return; const L = live; live = null;
+  try { L.ws && L.ws.close(); } catch (e) { } try { L.stream && L.stream.getTracks().forEach(t => t.stop()); } catch (e) { }
+  try { L.ctxIn && L.ctxIn.close(); } catch (e) { } try { L.ctxOut && L.ctxOut.close(); } catch (e) { }
+}
+async function chiamaLive(A) {
+  const stato = t => { $('chStato').textContent = t; };
+  // i due AudioContext vanno creati SUBITO, dentro il tocco (iPhone)
+  const ctxIn = new (window.AudioContext || window.webkitAudioContext)(), ctxOut = new (window.AudioContext || window.webkitAudioContext)();
+  const L = live = { ctxIn, ctxOut, fonti: [], t: 0, ws: null, stream: null, mio: '', suo: '' };
+  stato('Chiamo ' + A.pers.nome + '…'); $('chOrdini').innerHTML = '';
+  const femm = /a$|e$/i.test(A.pers.nome) && !/^(Andrea|Simone|Gabriele|Emanuele|Samuele|Davide)$/.test(A.pers.nome);
+  const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
+    body: JSON.stringify({ azione: 'live', piano: pianoAperto.id, agente: A.a.nome, nome: A.pers.nome, femm }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.token) throw new Error(j.errore || 'token non disponibile');
+  if (live !== L) return true;
+  L.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+  await ctxIn.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })));
+  const ws = L.ws = new WebSocket(LIVE_WS + encodeURIComponent(j.token));
+  await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = () => ko(new Error('connessione a Gemini Live fallita')); setTimeout(() => ko(new Error('Gemini Live non risponde')), 12000); });
+  ws.send(JSON.stringify({ setup: { model: 'models/' + j.modello } }));
+  const nodo = new AudioWorkletNode(ctxIn, 'm16'); ctxIn.createMediaStreamSource(L.stream).connect(nodo);
+  let pronto = false;
+  nodo.port.onmessage = e => { if (pronto && ws.readyState === 1) ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(e.data), mimeType: 'audio/pcm;rate=16000' } } })); };
+  const ferma = () => { L.fonti.forEach(f => { try { f.stop(); } catch (x) { } }); L.fonti = []; L.t = 0; $('chiamata').classList.remove('parla'); };
+  const suona = d => {
+    const bin = atob(d), n = bin.length >> 1, buf = ctxOut.createBuffer(1, n, 24000), ch = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) { const v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); ch[i] = (v > 32767 ? v - 65536 : v) / 32768; }
+    const f = ctxOut.createBufferSource(); f.buffer = buf; f.connect(ctxOut.destination);
+    const ora = ctxOut.currentTime; if (L.t < ora + .03) L.t = ora + .03;
+    f.start(L.t); L.t += buf.duration; L.fonti.push(f); $('chiamata').classList.add('parla');
+    f.onended = () => { L.fonti = L.fonti.filter(x => x !== f); if (!L.fonti.length) $('chiamata').classList.remove('parla'); };
+  };
+  const salvaBattute = () => {
+    if (L.mio.trim()) aggiungiMsg(A, 'io', '📞 ' + L.mio.trim()); if (L.suo.trim()) aggiungiMsg(A, 'ai', L.suo.trim());
+    L.mio = ''; L.suo = '';
+  };
+  ws.onmessage = async ev => {
+    const m = JSON.parse(typeof ev.data === 'string' ? ev.data : await ev.data.text());
+    if (m.setupComplete) { pronto = true; stato('In linea · parla pure, puoi interromperlo'); $('chiamata').classList.add('ascolta');
+      ws.send(JSON.stringify({ realtimeInput: { text: 'Yasso ti ha appena chiamato: salutalo.' } })); }
+    const sc = m.serverContent;
+    if (sc) {
+      if (sc.interrupted) ferma();
+      (sc.modelTurn?.parts || []).forEach(p => p.inlineData?.data && suona(p.inlineData.data));
+      if (sc.inputTranscription?.text) { L.mio += sc.inputTranscription.text; stato('🗣️ ' + L.mio.slice(-140)); }
+      if (sc.outputTranscription?.text) { L.suo += sc.outputTranscription.text; stato(L.suo.slice(-160)); }
+      if (sc.turnComplete) salvaBattute();
+    }
+    if (m.toolCall) {
+      const risposte = (m.toolCall.functionCalls || []).map(fc => {
+        const a = fc.args || {}, o = (j.ordini || []).find(x => x.id === a.id);
+        if (o) {
+          const par = Object.fromEntries(['link', 'profilo', 'prefisso'].filter(k => a[k]).map(k => [k, a[k]]));
+          const b = document.createElement('button'); b.innerHTML = `▶ ${esc(o.titolo)}<small>${esc(a.perche || 'tocca per farlo partire')}</small>`;
+          b.onclick = () => { b.disabled = true; b.innerHTML = '✓ Inviato'; ordina(A, pianoAperto, o.id, par); };
+          $('chOrdini').prepend(b);
+          aggiungiMsg(A, 'ai', a.perche || o.titolo, { ordine: { id: o.id, titolo: o.titolo, perche: a.perche, parametri: par } });
+        }
+        return { id: fc.id, name: fc.name, response: { result: o ? 'Bottone mostrato a Yasso: parte solo se lo tocca.' : 'Ordine non disponibile su questo piano.' } };
+      });
+      ws.send(JSON.stringify({ toolResponse: { functionResponses: risposte } }));
+    }
+    if (m.goAway) stato('La chiamata sta per finire (limite di tempo)');
+  };
+  ws.onclose = e => { if (live === L) { salvaBattute(); stato(e.code === 1000 ? 'Chiamata terminata' : 'Linea caduta: ' + (e.reason || e.code)); $('chiamata').classList.remove('ascolta', 'parla'); fineLive(); } };
+  return true;
+}
 async function chiama(A) {
+  inChiamata = true; agenteChiamata = A.k; chiudiFoglio();
+  $('chAv').innerHTML = avatarCss(A.pers); $('chNome').textContent = A.pers.nome; $('chiamata').classList.remove('nascosto');
+  try { await chiamaLive(A); }
+  catch (e) {   // Live non disponibile → chiamata classica (registra → risponde → legge)
+    fineLive(); if (!inChiamata) return;
+    $('chStato').textContent = 'Linea dal vivo non disponibile (' + e.message + '), passo alla chiamata classica';
+    await new Promise(r => setTimeout(r, 1800)); if (inChiamata) chiamaClassica(A);
+  }
+}
+async function chiamaClassica(A) {
   inChiamata = true; agenteChiamata = A.k; chiudiFoglio();
   $('chAv').innerHTML = avatarCss(A.pers); $('chNome').textContent = A.pers.nome; $('chiamata').classList.remove('nascosto');
   const stato = t => { $('chStato').textContent = t; };
@@ -598,7 +685,7 @@ async function chiama(A) {
     if (r) stato(r.slice(0, 160));
   }
 }
-$('chGiu').onclick = () => { inChiamata = false; rec?.stop(); speechSynthesis.cancel(); $('chiamata').classList.add('nascosto'); schedaAgente(agenteChiamata); };
+$('chGiu').onclick = () => { inChiamata = false; fineLive(); rec?.stop(); speechSynthesis.cancel(); $('chiamata').classList.add('nascosto'); schedaAgente(agenteChiamata); };
 if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
 function schedaAgente(k) {
   const A = agenti[k]; if (!A) return;

@@ -6,6 +6,7 @@
 //     POST {azione:'stato', id, stato}      → sposta un prodotto (idea, in_test, validato, store, scala, kill)
 //     GET ?ordini=1                         → catalogo ordini per piano + ultimi ordini dati
 //     POST {azione:'chat', piano, agente, nome, messaggio, storia}  → risposta dell'agente (Gemini) + ordine proposto
+//     POST {azione:'live', piano, agente, nome, femm}  → token Gemini Live per la chiamata dal vivo (30 min)
 //     POST {azione:'ordina', piano, agente, ordine, parametri}       → fa partire il bot su GitHub (serve GITHUB_AZIONI)
 //   Agenti (header x-ufficio-chiave):
 //     POST {azione:'proponi', tipo, titolo, testo, dati, prodotto, chiave, agente}  → notifica sul telefono
@@ -71,6 +72,7 @@ module.exports = async (req, res) => {
       return res.status(200).json(await U.cambiaStato(b.id, b.stato, 'spostato a mano: ' + b.stato));
     }
     if (io && b.azione === 'chat') return res.status(200).json(await CH.chat(b));
+    if (io && b.azione === 'live') return res.status(200).json(await CH.live(b));
     if (io && b.azione === 'ordina') {
       const d = await CH.datiUfficio(), piano = d.piani.find(p => p.id === b.piano);
       if (!piano) return res.status(400).json({ errore: 'Piano sconosciuto' });
