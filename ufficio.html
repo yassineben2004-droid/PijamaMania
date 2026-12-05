@@ -655,7 +655,7 @@ async function chiamaLive(A) {
   const stato = t => { $('chStato').textContent = t; };
   // i due AudioContext vanno creati SUBITO, dentro il tocco (iPhone)
   const ctxIn = new (window.AudioContext || window.webkitAudioContext)(), ctxOut = new (window.AudioContext || window.webkitAudioContext)();
-  const L = live = { ctxIn, ctxOut, fonti: [], t: 0, ws: null, stream: null, mio: '', suo: '' };
+  const L = live = { ctxIn, ctxOut, fonti: [], t: 0, ws: null, stream: null, mio: '', suo: '', piano: pianoAperto.id };
   stato('Chiamo ' + A.pers.nome + '…'); $('chOrdini').innerHTML = '';
   const femm = /a$|e$/i.test(A.pers.nome) && !/^(Andrea|Simone|Gabriele|Emanuele|Samuele|Davide)$/.test(A.pers.nome);
   const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
@@ -681,6 +681,9 @@ async function chiamaLive(A) {
     f.onended = () => { L.fonti = L.fonti.filter(x => x !== f); if (!L.fonti.length) $('chiamata').classList.remove('parla'); };
   };
   const salvaBattute = () => {
+    const righe = [L.mio.trim() && { ruolo: 'io', testo: '📞 ' + L.mio.trim() }, L.suo.trim() && { ruolo: 'ai', testo: L.suo.trim() }].filter(Boolean);
+    if (righe.length) fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ azione: 'chat_salva', piano: L.piano, agente: A.a.nome, righe }) }).catch(() => {});
     if (L.mio.trim()) aggiungiMsg(A, 'io', '📞 ' + L.mio.trim()); if (L.suo.trim()) aggiungiMsg(A, 'ai', L.suo.trim());
     L.mio = ''; L.suo = '';
   };
@@ -793,6 +796,10 @@ function schedaAgente(k) {
   $('voceBtn').onclick = e => { voceOn = !voceOn; e.target.classList.toggle('on', voceOn); try { localStorage.setItem('uff_voce', voceOn ? '1' : '0'); } catch (x) { } if (!voceOn) speechSynthesis.cancel(); };
   $('chiamaBtn').onclick = () => chiama(A);
   disegnaChat(A);
+  if (!conversazioni[chiaveChat(A)]) {   // memoria: ricarica la chat salvata con questo agente
+    fetch(`/api/c-ufficio?chat=1&piano=${encodeURIComponent(p.id)}&agente=${encodeURIComponent(a.nome)}`, { credentials: 'same-origin' })
+      .then(r => r.ok ? r.json() : null).then(j => { if (j && j.storia && !conversazioni[chiaveChat(A)]) { conversazioni[chiaveChat(A)] = j.storia; if ($('chatBox')?.dataset.k == k) disegnaChat(A); } }).catch(() => {});
+  }
   $('fChat').onsubmit = e => { e.preventDefault(); const v = $('chatIn').value; $('chatIn').value = ''; invia(A, v); };
   $('foglio').querySelectorAll('[data-ord]').forEach(b => b.onclick = () => {
     const o = ord.find(x => x.id === b.dataset.ord);

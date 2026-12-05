@@ -18,6 +18,8 @@
 //     POST {azione:'costo', prodotto, store, stimato|definitivo|spedizione, link, nota}
 //     POST {azione:'stima_costo', prodotto, store, link, prezzo}   → stima con Gemini + ricerca Google
 //     POST {azione:'spesa', giorno, store, voce, importo, nota} · {azione:'elimina_spesa', id}
+//   Memoria: GET ?chat=1&piano=&agente= → chat salvata · POST {azione:'chat_salva', piano, agente, righe} (turni della chiamata dal vivo)
+//   Agenti: POST {azione:'allarmi', lista:[{piano, nome, testo}]} → notifica (stesso allarme al massimo ogni 12 ore)
 //   Boss: GET ?boss=1 → ultimo briefing · POST {azione:'boss', momento:'mattina'|'sera'} → briefing adesso + notifica
 //   Cron Vercel: GET ?cron=mattina (08:20) e ?cron=report (21:30) → briefing del Boss (la sera con i conti) + notifica
 const C = require('../lib/centrale.js');
@@ -27,6 +29,7 @@ const O = require('../lib/ordini-ufficio.js');
 const CH = require('../lib/chat-ufficio.js');
 const F = require('../lib/finanza.js');
 const B = require('../lib/boss.js');
+const MEM = require('../lib/memoria.js');
 
 const ICONE = { prodotto: '🔎', crediti: '💳', kill: '🪦', store: '🛒', scala: '🚀', contenuti: '🎬', esperimento: '🧪', altro: '🧠' };
 
@@ -65,6 +68,7 @@ module.exports = async (req, res) => {
       if (q.chiave) return res.status(200).json({ chiave: U.chiaveAgenti() });
       if (q.ordini) return res.status(200).json({ catalogo: O.ORDINI && Object.fromEntries(Object.entries(O.ORDINI).map(([k, o]) => [k, { titolo: o.titolo, per: o.per, tipo: o.tipo, spiega: o.spiega, campi: o.campi || [] }])),
         fatti: await U.ordini(), github: !!process.env.GITHUB_AZIONI, gemini: !!process.env.GEMINI_API_KEY });
+      if (q.chat) return res.status(200).json({ storia: await MEM.storia(q.piano, q.agente, 40) });
       if (q.boss) return res.status(200).json({ briefing: await B.ultimo(), manager: B.MANAGER });
       if (q.finanza) {
         const oggi = C.giornoRoma(), da = C.giornoValido(q.da) ? q.da : C.giornoRoma(new Date(Date.now() - 29 * 86400e3)), a = C.giornoValido(q.a) ? q.a : oggi;
@@ -82,7 +86,24 @@ module.exports = async (req, res) => {
       if (!U.STATI.includes(b.stato)) return res.status(400).json({ errore: 'Stato non valido' });
       return res.status(200).json(await U.cambiaStato(b.id, b.stato, 'spostato a mano: ' + b.stato));
     }
-    if (io && b.azione === 'chat') return res.status(200).json(await CH.chat(b));
+    if (io && b.azione === 'chat') {
+      // la memoria vera è nel database: l'agente si ricorda le chat anche dopo aver chiuso l'app
+      const prima = await MEM.storia(b.piano, b.agente, 12).catch(() => null);
+      if (prima) b.storia = prima.map(m => ({ ruolo: m.ruolo, testo: m.testo }));
+      const r = await CH.chat(b);
+      await MEM.salva(b.piano, b.agente, [{ ruolo: 'io', testo: b.audio ? '🎤 ' + (r.trascrizione || '(vocale)') : b.messaggio },
+        { ruolo: 'ai', testo: r.risposta, ordine: r.ordine, inoltra: r.inoltra }]).catch(e => console.error('memoria:', e.message));
+      return res.status(200).json(r);
+    }
+    if (io && b.azione === 'chat_salva') { await MEM.salva(b.piano, b.agente, b.righe); return res.status(200).json({ ok: true }); }
+    if (agente && b.azione === 'allarmi') {
+      const nuovi = await MEM.allarmi(b.lista);
+      if (nuovi.length) await P.inviaATutti(nuovi.length === 1
+        ? { title: '🚨 ' + (nuovi[0].nome || 'Allarme'), body: nuovi[0].testo, url: '/ufficio#' + nuovi[0].piano, tag: 'allarme-' + nuovi[0].piano }
+        : { title: `🚨 ${nuovi.length} allarmi nell'Ufficio`, body: nuovi.slice(0, 5).map(a => `${a.nome}: ${a.testo}`).join('\n'), url: '/ufficio', tag: 'allarmi' })
+        .catch(e => console.error('push allarmi:', e.message));
+      return res.status(200).json({ inviati: nuovi.length });
+    }
     if (io && b.azione === 'live') return res.status(200).json(await CH.live(b));
     if (io && b.azione === 'ordina') {
       const d = await CH.datiUfficio(), piano = d.piani.find(p => p.id === b.piano);
