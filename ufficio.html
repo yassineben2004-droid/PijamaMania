@@ -560,7 +560,7 @@ function aggiungiMsg(A, chi, testo, extra) {
 function disegnaChat(A) {
   const box = $('chatBox'); if (!box || +box.dataset.k !== A.k) return;
   const c = conversazioni[chiaveChat(A)] || [];
-  box.innerHTML = c.map((m, i) => `<div class="msg ${m.ruolo}${m.pensa ? ' pensa' : ''}">${esc(m.testo)}${m.ordine ? `<button class="proposta" data-proposta="${i}">▶ ${esc(m.ordine.titolo)}<small>${esc(m.ordine.perche || 'tocca per farlo partire')}</small></button>` : ''}${m.claude ? `<button class="proposta" data-claude="${i}">✦ Apri questo lavoro in Claude<small>prompt già pronto col contesto</small></button>` : ''}</div>`).join('')
+  box.innerHTML = c.map((m, i) => `<div class="msg ${m.ruolo}${m.pensa ? ' pensa' : ''}">${esc(m.testo)}${m.ordine ? `<button class="proposta" data-proposta="${i}">▶ ${esc(m.ordine.titolo)}<small>${esc(m.ordine.perche || 'tocca per farlo partire')}</small></button>` : ''}${m.inoltra ? `<button class="proposta" data-inoltra="${i}">➡️ Vai da: ${esc(m.inoltra.agente)}<small>${esc((dati.piani.find(x => x.id === m.inoltra.piano) || {}).nome || m.inoltra.piano)}</small></button>` : ''}${m.claude ? `<button class="proposta" data-claude="${i}">✦ Apri questo lavoro in Claude<small>prompt già pronto col contesto</small></button>` : ''}</div>`).join('')
     || `<div class="msg ai">Ciao, sono ${esc(A.pers.nome)} 👋 Chiedimi come va ${esc(pianoAperto.nome)} o dimmi cosa fare.</div>`;
   const f = $('foglio'); f.scrollTop = f.scrollHeight;
 }
@@ -576,7 +576,7 @@ async function invia(A, testo, audio) {
     conversazioni[chiaveChat(A)].pop();
     if (audio && j.trascrizione) conversazioni[chiaveChat(A)][mio].testo = '🎤 ' + j.trascrizione;
     const risposta = j.risposta || ('⚠️ ' + (j.errore || 'nessuna risposta'));
-    aggiungiMsg(A, 'ai', risposta, { ordine: j.ordine, claude: j.claude });
+    aggiungiMsg(A, 'ai', risposta, { ordine: j.ordine, claude: j.claude, inoltra: j.inoltra });
     if (voceOn || inChiamata) await parla(A, risposta);
     return risposta;
   } catch (e) { conversazioni[chiaveChat(A)].pop(); const m = e?.name === 'TimeoutError' ? '⚠️ Ci ho messo troppo, riprova.' : '⚠️ Senza rete, riprova.'; aggiungiMsg(A, 'ai', m); return m; }
@@ -698,7 +698,17 @@ async function chiamaLive(A) {
     }
     if (m.toolCall) {
       const risposte = (m.toolCall.functionCalls || []).map(fc => {
-        const a = fc.args || {}, o = (j.ordini || []).find(x => x.id === a.id);
+        const a = fc.args || {};
+        if (fc.name === 'passa_chiamata') {
+          const q = dati.piani.find(x => x.id === a.piano);
+          if (!q) return { id: fc.id, name: fc.name, response: { result: 'Piano non trovato: usa un id dell\'organigramma.' } };
+          stato(`Ti passo a ${a.agente} (${q.nome})…`); $('chOrdini').innerHTML = '';
+          const aspetta = () => { if (live !== L) return; if (L.fonti.length) return setTimeout(aspetta, 400);
+            salvaBattute(); fineLive(); inChiamata = false; $('chiamata').classList.add('nascosto'); vaiDaAgente(a.piano, a.agente, true); };
+          setTimeout(aspetta, 1500);
+          return { id: fc.id, name: fc.name, response: { result: 'Ok, saluta Yasso in una frase: la chiamata passa al collega tra un attimo.' } };
+        }
+        const o = (j.ordini || []).find(x => x.id === a.id);
         if (o) {
           const par = Object.fromEntries(['link', 'profilo', 'prefisso'].filter(k => a[k]).map(k => [k, a[k]]));
           const b = document.createElement('button'); b.innerHTML = `▶ ${esc(o.titolo)}<small>${esc(a.perche || 'tocca per farlo partire')}</small>`;
@@ -714,6 +724,14 @@ async function chiamaLive(A) {
   };
   ws.onclose = e => { if (live === L) { salvaBattute(); stato(e.code === 1000 ? 'Chiamata terminata' : 'Linea caduta: ' + (e.reason || e.code)); $('chiamata').classList.remove('ascolta', 'parla'); fineLive(); } };
   return true;
+}
+async function vaiDaAgente(piano, ruolo, chiamalo) {
+  if (!dati.piani.some(p => p.id === piano)) return;
+  if (!pianoAperto || pianoAperto.id !== piano) { await vai('piano', piano); await new Promise(r => setTimeout(r, 500)); }
+  const norm = x => String(x || '').toLowerCase().trim();
+  const A = agenti.find(x => norm(x.a.nome) === norm(ruolo)) || agenti.find(x => norm(x.a.nome).includes(norm(ruolo)) || norm(ruolo).includes(norm(x.a.nome)));
+  if (!A) return schedaPiano();
+  if (chiamalo) chiama(A); else schedaAgente(A.k);
 }
 async function chiama(A) {
   inChiamata = true; agenteChiamata = A.k; chiudiFoglio();
@@ -789,6 +807,7 @@ function schedaAgente(k) {
     const c = conversazioni[chiaveChat(A)] || [];
     const pr = e.target.closest('[data-proposta]'); if (pr) { const m = c[+pr.dataset.proposta]; pr.disabled = true; ordina(A, p, m.ordine.id, m.ordine.parametri); }
     const cl = e.target.closest('[data-claude]'); if (cl) apriClaude(c[+cl.dataset.claude].claude);
+    const inl = e.target.closest('[data-inoltra]'); if (inl) { const m = c[+inl.dataset.inoltra].inoltra; vaiDaAgente(m.piano, m.agente); }
   });
 }
 
