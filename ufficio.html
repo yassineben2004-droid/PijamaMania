@@ -367,7 +367,7 @@ function costruisciPiano(p) {
   const lista = p.tipo === 'lobby' ? [{ nome: 'Reception', compito: 'Le approvazioni che aspettano te', stato: 'verde', righe: [] }] : (p.agenti || []);
   const n = lista.length;
   lista.forEach((a, k) => {
-    const col = k % 2, rig = Math.floor(k / 2), x = n === 1 ? 0 : col ? 2.6 : -1.4, z = -1.2 + rig * 2.6;
+    const nc = n > 4 ? 3 : 2, col = k % nc, rig = Math.floor(k / nc), x = n === 1 ? 0 : nc === 3 ? -3.3 + col * 3.3 : (col ? 2.6 : -1.4), z = (nc === 3 ? -1.7 : -1.2) + rig * (nc === 3 ? 2.35 : 2.6);
     const scr = scrivania(x, z, a.stato === 'rosso' ? '#ffd4d4' : a.stato === 'giallo' ? '#ffe9b8' : '#cfe3ff');
     const pers = persona(p.id + '|' + a.nome);
     const o = omino(pers, a.stato);
