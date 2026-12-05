@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Ufficio</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f3f4f6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ufficio">
+<link rel="manifest" href="/ufficio.webmanifest">
+<link rel="apple-touch-icon" href="/img/ufficio/icona-180.png">
+<link rel="icon" href="/img/ufficio/icona-192.png">
+<style>
+:root{--bg:#f3f4f6;--card:#ffffffee;--ink:#0f1115;--t2:#5b616e;--t3:#9aa0ab;--linea:#e4e6ea;--verde:#1fa971;--giallo:#e0a100;--rosso:#e5484d;--grigio:#b8bdc6;--blu:#2f6fed;
+  --r:18px;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.4 var(--font);-webkit-font-smoothing:antialiased}
+canvas{display:block;position:fixed;inset:0;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:var(--blu);text-decoration:none}
+.nascosto{display:none!important}
+
+/* barra in alto */
+#top{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(env(safe-area-inset-top) + 14px) 18px 10px;display:flex;align-items:flex-start;gap:12px;pointer-events:none}
+#top>*{pointer-events:auto}
+#marchio{flex:1}
+#marchio b{display:block;font-size:22px;font-weight:650;letter-spacing:-.5px}
+#marchio span{font-size:12.5px;color:var(--t2)}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--linea);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;box-shadow:0 1px 2px #0000000a}
+.pill .n{background:var(--ink);color:#fff;border-radius:999px;min-width:19px;height:19px;display:grid;place-items:center;font-size:11.5px;padding:0 5px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--grigio)}
+.dot.verde{background:var(--verde)}.dot.giallo{background:var(--giallo)}.dot.rosso{background:var(--rosso);box-shadow:0 0 0 3px #e5484d22}
+
+/* riepilogo */
+#riep{position:fixed;left:18px;top:calc(env(safe-area-inset-top) + 74px);z-index:4;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 110px)}
+#riep .pill{font-weight:500;color:var(--t2);padding:6px 11px;font-size:12px}
+#riep .pill b{color:var(--ink);font-weight:650}
+
+/* ascensore: elenco piani */
+#asc{position:fixed;right:10px;top:calc(env(safe-area-inset-top) + 74px);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:4;display:flex;flex-direction:column;justify-content:center;gap:3px;overflow-y:auto;scrollbar-width:none;padding:4px}
+#asc::-webkit-scrollbar{display:none}
+#asc button{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:5px 6px 5px 10px;border-radius:12px;font-size:12px;color:var(--t2);text-align:right;white-space:nowrap}
+#asc button .num{font-variant-numeric:tabular-nums;font-weight:650;color:var(--ink);min-width:18px;text-align:right}
+#asc button .nm{max-width:0;overflow:hidden;opacity:0;transition:.25s}
+#asc button.on{background:var(--card);border:1px solid var(--linea);box-shadow:0 1px 2px #0000000a}
+#asc button.on .nm,#asc:hover .nm{max-width:150px;opacity:1}
+
+
+/* foglio del piano */
+#foglio{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fffffff5;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top-left-radius:24px;border-top-right-radius:24px;border:1px solid var(--linea);box-shadow:0 -10px 40px #0000000f;max-height:64vh;overflow-y:auto;padding:8px 18px calc(env(safe-area-inset-bottom) + 22px);transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+#foglio.aperto{transform:none}
+@media(min-width:900px){#foglio{left:auto;right:96px;top:90px;bottom:20px;width:420px;max-height:none;border-radius:24px;transform:translateX(130%)}#foglio.aperto{transform:none}}
+.maniglia{width:38px;height:5px;border-radius:3px;background:#d7dae0;margin:4px auto 12px}
+.testa{display:flex;align-items:flex-start;gap:10px}
+.testa .piano{font-size:12px;color:var(--t3);font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+.testa h2{margin:2px 0 2px;font-size:22px;letter-spacing:-.4px;font-weight:650}
+.testa .sub{color:var(--t2);font-size:13.5px}
+.testa .chiudi{margin-left:auto;width:32px;height:32px;border-radius:50%;background:#f0f1f3;display:grid;place-items:center;font-size:15px;color:var(--t2);flex:none}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--linea);border:1px solid var(--linea);border-radius:14px;overflow:hidden;margin:16px 0 6px}
+.kpi div{background:#fff;padding:10px 8px}
+.kpi b{display:block;font-size:19px;font-weight:650;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.3px}
+.allarmi{margin:12px 0 4px;display:flex;flex-direction:column;gap:6px}
+.allarmi div{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;padding:9px 11px;border-radius:12px;background:#fdf6e7;color:#6b4e00}
+.allarmi div.rosso{background:#fdecec;color:#8c1d20}
+.allarmi .dot{margin-top:6px}
+.sez{font-size:11.5px;font-weight:650;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin:20px 0 8px}
+.ag{border:1px solid var(--linea);border-radius:16px;padding:12px 13px;margin-bottom:8px;background:#fff}
+.ag .riga1{display:flex;align-items:center;gap:8px}
+.ag .riga1 b{font-weight:620;font-size:14.5px}
+.ag .tipo{margin-left:auto;font-size:11px;color:var(--t3);border:1px solid var(--linea);border-radius:999px;padding:2px 8px}
+.ag .compito{color:var(--t3);font-size:12.5px;margin:3px 0 0 16px}
+.ag ul{margin:8px 0 0;padding:0 0 0 16px;list-style:none}
+.ag li{font-size:13.5px;color:var(--t2);padding:3px 0;border-top:1px dashed #eef0f2}
+.ag li:first-child{border-top:0}
+.ag .link{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 16px}
+.ag .link a{font-size:12.5px;background:#f0f4fe;border-radius:999px;padding:4px 10px}
+.vuoto{color:var(--t3);font-size:13.5px;padding:6px 0}
+.cta{display:block;text-align:center;background:var(--ink);color:#fff;border-radius:14px;padding:13px;font-weight:600;margin-top:14px}
+.cantiere{border:1.5px dashed #cfd3da;border-radius:16px;padding:14px;color:var(--t2);font-size:13.5px;margin-top:14px}
+
+/* login */
+#login{position:fixed;inset:0;z-index:9;background:#f3f4f6f2;backdrop-filter:blur(10px);display:grid;place-items:center;padding:24px}
+#login form{width:100%;max-width:340px;background:#fff;border:1px solid var(--linea);border-radius:22px;padding:22px}
+#login h3{margin:0 0 4px;font-size:19px}#login p{margin:0 0 14px;color:var(--t2);font-size:13.5px}
+#login input{width:100%;font:inherit;font-size:16px;padding:12px 13px;border:1px solid var(--linea);border-radius:12px;margin-bottom:10px;outline:none}
+#login button{width:100%;background:var(--ink);color:#fff;border-radius:12px;padding:12px;font-weight:600}
+#login .err{color:var(--rosso);font-size:13px;min-height:18px}
+#etichette{position:fixed;inset:0;pointer-events:none;z-index:3}
+#etichette div{position:absolute;transform:translate(10px,-50%);font-size:11px;color:var(--t2);white-space:nowrap;display:flex;align-items:center;gap:5px;transition:opacity .2s}
+#etichette div b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+#carica{position:fixed;inset:0;display:grid;place-items:center;color:var(--t3);font-size:13px;z-index:2}
+</style>
+</head>
+<body>
+<div id="carica">Carico l'ufficio…</div>
+<div id="etichette"></div>
+<header id="top">
+  <div id="marchio"><b>Ufficio</b><span id="agg">—</span></div>
+  <a class="pill" id="appr" href="/centrale#ufficio"><span>Da approvare</span><span class="n" id="nAppr">0</span></a>
+</header>
+<div id="riep"></div>
+<nav id="asc" aria-label="Piani"></nav>
+<section id="foglio" aria-live="polite"></section>
+<div id="login" class="nascosto">
+  <form id="fLogin"><h3>Ufficio</h3><p>Stessa password della Centrale.</p>
+    <input type="password" id="pw" autocomplete="current-password" placeholder="Password" required>
+    <div class="err" id="errLogin"></div><button type="submit">Entra</button></form>
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const DATI = 'https://raw.githubusercontent.com/yassineben2004-droid/auto-edit-post/main/pagine/_ufficio/dati.json';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const COL = { verde: '#1fa971', giallo: '#e0a100', rosso: '#e5484d', grigio: '#b8bdc6' };
+let dati = null, piani = [], sel = -1;
+
+/* ---------- scena ---------- */
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
+document.body.prepend(R.domElement);
+const S = new THREE.Scene();
+S.environment = new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(), .04).texture;
+const C = new THREE.PerspectiveCamera(32, 1, .1, 500);
+S.add(new THREE.HemisphereLight('#ffffff', '#c9ced8', 1.1));
+const sole = new THREE.DirectionalLight('#ffffff', 1.4); sole.position.set(18, 30, 14); S.add(sole);
+// cielo: sfumatura molto leggera
+const cielo = new THREE.Mesh(new THREE.SphereGeometry(200, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
+  vertexShader: 'varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
+  fragmentShader: 'varying vec3 p;void main(){float h=clamp(normalize(p).y*1.4+.25,0.,1.);gl_FragColor=vec4(mix(vec3(.957,.961,.969),vec3(.86,.90,.96),h),1.);}' }));
+S.add(cielo);
+// suolo: piazza con ombra morbida
+const ombra = new THREE.Mesh(new THREE.CircleGeometry(14, 64), new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
+  vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: 'varying vec2 u;void main(){float d=distance(u,vec2(.5));gl_FragColor=vec4(.06,.07,.09,smoothstep(.5,.0,d)*.16);}' }));
+ombra.rotation.x = -Math.PI / 2; ombra.position.y = .01; S.add(ombra);
+const anello = new THREE.Mesh(new THREE.RingGeometry(6.2, 6.24, 128), new THREE.MeshBasicMaterial({ color: '#d5d9e0', transparent: true, opacity: .9 }));
+anello.rotation.x = -Math.PI / 2; anello.position.y = .02; S.add(anello);
+
+const torre = new THREE.Group(); S.add(torre);
+const H = 1.15;                       // altezza di un piano
+const mat = {
+  vetro: new THREE.MeshPhysicalMaterial({ color: '#cfe0ef', metalness: .15, roughness: .06, transparent: true, opacity: .2, envMapIntensity: 1.3, side: THREE.DoubleSide, depthWrite: false }),
+  solaio: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .55, metalness: 0 }),
+  linea: new THREE.LineBasicMaterial({ color: '#8b93a1', transparent: true, opacity: .55 }),
+  montante: new THREE.LineBasicMaterial({ color: '#9aa3b2', transparent: true, opacity: .28 }),
+  tratt: new THREE.LineDashedMaterial({ color: '#9aa3b2', dashSize: .18, gapSize: .14, transparent: true, opacity: .8 }),
+};
+// pianta a tre lobi (come il Burj Khalifa), raggio r
+function pianta(r) {
+  const s = new THREE.Shape(), n = 96;
+  for (let i = 0; i <= n; i++) {
+    const a = i / n * Math.PI * 2, k = r * (.78 + .22 * Math.cos(3 * a)) ;
+    const x = Math.cos(a) * k, y = Math.sin(a) * k;
+    i ? s.lineTo(x, y) : s.moveTo(x, y);
+  }
+  return s;
+}
+function costruisci() {
+  torre.clear(); piani = [];
+  const N = dati.piani.length;              // dall'alto in basso nel JSON
+  const ordine = [...dati.piani].reverse(); // dal basso
+  const rMax = 3.4, rMin = 1.05;
+  ordine.forEach((p, i) => {
+    const t = i / Math.max(1, N - 1), gradino = Math.floor(t * 6) / 6;       // arretramenti a scalini
+    const r = rMax - (rMax - rMin) * Math.pow(gradino, .9) - (i === 0 ? -.5 : 0);
+    const g = new THREE.Group(); g.position.y = i * H; torre.add(g);
+    const sh = pianta(r), cantiere = p.tipo === 'cantiere';
+    const sol = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: .07, bevelEnabled: false, curveSegments: 4 }), mat.solaio);
+    sol.rotation.x = -Math.PI / 2; sol.position.y = 0; sol.userData.i = i; g.add(sol);
+    const pts = sh.getPoints(96).map(v => new THREE.Vector3(v.x, 0, -v.y));
+    const bordo = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), cantiere ? mat.tratt : mat.linea);
+    bordo.position.y = .072; if (cantiere) bordo.computeLineDistances(); g.add(bordo);
+    let vetro = null;
+    if (!cantiere) {
+      const geo = new THREE.ExtrudeGeometry(pianta(r * .985), { depth: H - .07, bevelEnabled: false, curveSegments: 4 });
+      vetro = new THREE.Mesh(geo, mat.vetro.clone()); vetro.rotation.x = -Math.PI / 2; vetro.position.y = .07; vetro.userData.i = i; g.add(vetro);
+      // montanti verticali
+      const mv = [];
+      for (let k = 0; k < 96; k += 4) { const a = pts[k]; mv.push(a.x * .985, .07, a.z * .985, a.x * .985, H, a.z * .985); }
+      const gm = new THREE.BufferGeometry(); gm.setAttribute('position', new THREE.Float32BufferAttribute(mv, 3));
+      g.add(new THREE.LineSegments(gm, mat.montante));
+    } else {
+      const mv = [];
+      for (let k = 0; k < 96; k += 12) { const a = pts[k]; mv.push(a.x, .07, a.z, a.x, H, a.z); }
+      const gm = new THREE.BufferGeometry(); gm.setAttribute('position', new THREE.Float32BufferAttribute(mv, 3));
+      const l = new THREE.LineSegments(gm, mat.tratt); l.computeLineDistances(); g.add(l);
+    }
+    // persone: una capsula per agente, colore dello stato
+    const ag = (p.agenti || []).length || (p.tipo === 'lobby' ? 3 : 0), persone = [];
+    for (let k = 0; k < ag; k++) {
+      const a = k / ag * Math.PI * 2 + i, d = r * .42 + (k % 2) * r * .15;
+      const c = new THREE.Group(); c.position.set(Math.cos(a) * d, .07, Math.sin(a) * d);
+      const st = (p.agenti?.[k]?.stato) || 'verde';
+      const m = new THREE.MeshStandardMaterial({ color: st === 'rosso' ? '#e5484d' : st === 'giallo' ? '#e8b02a' : '#3a3f4a', roughness: .5 });
+      const corpo = new THREE.Mesh(new THREE.CapsuleGeometry(.075, .2, 4, 10), m); corpo.position.y = .2; c.add(corpo);
+      const testa = new THREE.Mesh(new THREE.SphereGeometry(.065, 12, 10), m); testa.position.y = .42; c.add(testa);
+      const scr = new THREE.Mesh(new THREE.BoxGeometry(.22, .14, .01), new THREE.MeshBasicMaterial({ color: '#dfe8f6' }));
+      scr.position.set(-Math.cos(a) * .2, .36, -Math.sin(a) * .2); scr.lookAt(new THREE.Vector3(0, .36, 0).sub(c.position).add(scr.position).add(c.position)); c.add(scr);
+      g.add(c); persone.push(c);
+    }
+    // anello di stato sul bordo del piano
+    const statoCol = COL[p.stato] || COL.grigio;
+    const luce = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(v => v.clone().multiplyScalar(1.006))),
+      new THREE.LineBasicMaterial({ color: statoCol, transparent: true, opacity: p.stato === 'verde' ? 0 : .9 }));
+    luce.position.y = .075; g.add(luce);
+    piani.push({ p, g, vetro, luce, persone, r, i });
+  });
+  // guglia
+  const top = ordine.length * H;
+  const guglia = new THREE.Mesh(new THREE.CylinderGeometry(.03, .16, 6, 12), new THREE.MeshStandardMaterial({ color: '#dfe3ea', metalness: .6, roughness: .25 }));
+  guglia.position.y = top + 3; torre.add(guglia);
+  const tetto = new THREE.Mesh(new THREE.ExtrudeGeometry(pianta(rMin * .95), { depth: .07, bevelEnabled: false }), mat.solaio);
+  tetto.rotation.x = -Math.PI / 2; tetto.position.y = top; torre.add(tetto);
+  altezza = top + 6;
+}
+let altezza = 20;
+
+/* ---------- camera ---------- */
+const meta = { y: 8, d: 40, rot: .6 }, cam = { y: 8, d: 40, rot: .6 };
+let auto = true, ultimoTocco = 0;
+function inquadraTutto() {
+  const tg = Math.tan(THREE.MathUtils.degToRad(C.fov / 2));
+  const perAltezza = altezza * .5 / tg, perLarghezza = 4.6 / (tg * C.aspect);
+  meta.y = altezza * .4; meta.d = Math.max(perAltezza, perLarghezza) * (innerWidth < 700 ? 1.02 : 1.08);
+}
+function inquadra(i) { const P = piani[i]; meta.y = P.i * H + H * .55; meta.d = Math.max(9, P.r * 3.6) * (C.aspect < .8 ? 1.35 : 1); }
+
+/* ---------- interfaccia ---------- */
+function tempo(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso.length <= 16 ? iso + ':00' : iso), m = Math.round((Date.now() - d) / 60000);
+  return m < 2 ? 'adesso' : m < 60 ? `${m} min fa` : m < 1440 ? `${Math.round(m / 60)} h fa` : d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+}
+const numPiano = i => i === 0 ? 'L' : String(i);
+function interfaccia() {
+  $('agg').textContent = `${dati.piani.filter(p => p.tipo === 'store').length} store · aggiornato ${tempo(dati.generato)}`;
+  const dir = dati.piani.find(p => p.id === 'direzione');
+  const k = Object.fromEntries((dir?.kpi || []).map(x => [x.l, x.v]));
+  $('riep').innerHTML = [['Video pronti', k['Video pronti']], ['Reel 7 gg', k['Reel 7 gg']], ['Allarmi', k['Allarmi']]]
+    .filter(x => x[1] != null).map(([l, v]) => `<span class="pill">${l} <b>${v}</b></span>`).join('');
+  $('asc').innerHTML = [...piani].reverse().map(P => `<button data-i="${P.i}" class="${P.i === sel ? 'on' : ''}">
+    <span class="nm">${esc(P.p.nome)}</span><span class="dot ${P.p.stato}"></span><span class="num">${numPiano(P.i)}</span></button>`).join('');
+  etichette();
+}
+function etichette() {
+  $('etichette').innerHTML = piani.map(P => `<div data-i="${P.i}"><span class="dot ${P.p.stato}"></span><b>${numPiano(P.i)}</b> ${esc(P.p.nome)}</div>`).join('');
+}
+function foglio(i) {
+  const P = piani[i], p = P.p, F = $('foglio');
+  if (p.tipo === 'lobby') {
+    F.innerHTML = `<div class="maniglia"></div><div class="testa"><div><div class="piano">Piano terra</div><h2>Lobby</h2><div class="sub">Le decisioni che spettano a te</div></div><button class="chiudi" data-chiudi>✕</button></div>
+      <div id="lobbyAppr" class="vuoto" style="margin-top:14px">Carico le approvazioni…</div><a class="cta" href="/centrale#ufficio">Apri le approvazioni nella Centrale</a>`;
+    caricaApprovazioni(true);
+  } else if (p.tipo === 'cantiere') {
+    F.innerHTML = `<div class="maniglia"></div><div class="testa"><div><div class="piano">Piano ${numPiano(i)} · in costruzione</div><h2>${esc(p.nome)}</h2><div class="sub">${esc(p.sottotitolo)}</div></div><button class="chiudi" data-chiudi>✕</button></div>
+      <div class="cantiere">Questo team non è ancora assunto. Quando lo costruiamo, il piano si accende da solo con i suoi agenti e i suoi numeri.</div>`;
+  } else {
+    F.innerHTML = `<div class="maniglia"></div>
+      <div class="testa"><div><div class="piano">Piano ${numPiano(i)} · ${p.tipo === 'store' ? 'Store' : 'Team'}</div><h2>${esc(p.nome)}</h2><div class="sub">${esc(p.sottotitolo || '')}</div></div><button class="chiudi" data-chiudi>✕</button></div>
+      ${p.kpi?.length ? `<div class="kpi">${p.kpi.map(k => `<div><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join('')}</div>` : ''}
+      ${p.allarmi?.length ? `<div class="allarmi">${p.allarmi.map(a => `<div class="${/bloccat|vuota|mancante|Errori|permesso/i.test(a) ? 'rosso' : ''}"><span class="dot ${/bloccat|vuota|mancante|permesso/i.test(a) ? 'rosso' : 'giallo'}"></span><span>${esc(a)}</span></div>`).join('')}</div>` : ''}
+      <div class="sez">Team · ${p.agenti.length} agenti</div>
+      ${p.agenti.map(a => `<div class="ag"><div class="riga1"><span class="dot ${a.stato || 'verde'}"></span><b>${esc(a.nome)}</b><span class="tipo">${a.tipo === 'cervello' ? '✦ cervello' : '⚙︎ operaio'}</span></div>
+        ${a.compito ? `<div class="compito">${esc(a.compito)}</div>` : ''}
+        ${a.righe?.length ? `<ul>${a.righe.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}
+        ${a.link?.length ? `<div class="link">${a.link.filter(l => l.u).map(l => `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)} ↗</a>`).join('')}</div>` : ''}</div>`).join('')}`;
+  }
+  F.scrollTop = 0; F.classList.add('aperto');
+}
+function scegli(i) {
+  sel = i; auto = false; ultimoTocco = performance.now();
+  if (i < 0) { $('foglio').classList.remove('aperto'); inquadraTutto(); }
+  else { inquadra(i); foglio(i); }
+  document.querySelectorAll('#asc button').forEach(b => b.classList.toggle('on', +b.dataset.i === sel));
+  piani.forEach(P => { if (P.vetro) P.vetro.material.opacity = sel < 0 || P.i === sel ? .2 : .07;
+    P.vetro?.material.color.set(P.i === sel ? '#bcd7f3' : '#cfe0ef'); });
+  history.replaceState(null, '', i < 0 ? '/ufficio' : `/ufficio#${piani[i].p.id}`);
+}
+$('asc').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) scegli(+b.dataset.i === sel ? -1 : +b.dataset.i); });
+$('foglio').addEventListener('click', e => { if (e.target.closest('[data-chiudi]')) scegli(-1); });
+
+/* ---------- tocchi: ruota, zoom, scegli un piano ---------- */
+let giu = null, pinza = null;
+const ray = new THREE.Raycaster();
+R.domElement.addEventListener('pointerdown', e => { giu = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }; auto = false; });
+R.domElement.addEventListener('pointermove', e => {
+  if (!giu || pinza) return;
+  meta.rot -= (e.clientX - giu.x) * .006; meta.y = Math.min(altezza, Math.max(0, meta.y + (e.clientY - giu.y) * .03));
+  giu.x = e.clientX; giu.y = e.clientY;
+});
+R.domElement.addEventListener('pointerup', e => {
+  if (giu && Math.hypot(e.clientX - giu.x0, e.clientY - giu.y0) < 8) {
+    ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1), C);
+    const h = ray.intersectObjects(piani.flatMap(P => P.g.children.filter(o => o.userData.i !== undefined)))[0];
+    scegli(h ? h.object.userData.i : -1);
+  }
+  giu = null; ultimoTocco = performance.now();
+});
+R.domElement.addEventListener('touchstart', e => { if (e.touches.length === 2) pinza = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }, { passive: true });
+R.domElement.addEventListener('touchmove', e => { if (e.touches.length === 2 && pinza) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); meta.d = Math.min(120, Math.max(6, meta.d * pinza / d)); pinza = d; } }, { passive: true });
+R.domElement.addEventListener('touchend', () => { pinza = null; });
+R.domElement.addEventListener('wheel', e => { meta.d = Math.min(120, Math.max(6, meta.d * (1 + e.deltaY * .001))); }, { passive: true });
+
+function misura() { R.setSize(innerWidth, innerHeight); C.aspect = innerWidth / innerHeight; C.updateProjectionMatrix(); if (sel < 0 && piani.length) inquadraTutto(); }
+addEventListener('resize', misura);
+
+const v = new THREE.Vector3();
+R.setAnimationLoop(ms => {
+  const t = ms / 1000;
+  if (!auto && sel < 0 && performance.now() - ultimoTocco > 6000) auto = true;
+  if (auto) meta.rot += .0018;
+  for (const k of ['y', 'd', 'rot']) cam[k] += (meta[k] - cam[k]) * .07;
+  // con un piano aperto su telefono, la torre si alza un po' per non finire sotto il foglio
+  const alza = sel >= 0 && innerWidth < 900 ? cam.d * .17 : 0;
+  C.position.set(Math.sin(cam.rot) * cam.d, cam.y + cam.d * .28 - alza, Math.cos(cam.rot) * cam.d);
+  C.lookAt(0, cam.y - alza, 0);
+  piani.forEach(P => {
+    P.persone.forEach((c, k) => { c.children[0].position.y = .2 + Math.sin(t * 2.2 + k * 1.7 + P.i) * .012; c.children[1].position.y = .42 + Math.sin(t * 2.2 + k * 1.7 + P.i + .4) * .014; });
+    if (P.p.stato === 'rosso') P.luce.material.opacity = .55 + .45 * Math.sin(t * 4);
+  });
+  // etichette dei piani a destra della torre (solo quando si vede tutta)
+  const lab = $('etichette').children, mostra = sel < 0 && innerWidth >= 700;
+  for (const el of lab) {
+    const P = piani[+el.dataset.i];
+    v.set(0, P.i * H + H * .5, 0).project(C);
+    const xs = (v.x + 1) / 2 * innerWidth, ys = (1 - v.y) / 2 * innerHeight;
+    el.style.left = (xs + (P.r * 0.9 / cam.d) * innerHeight * 1.05) + 'px'; el.style.top = ys + 'px';
+    el.style.opacity = mostra ? 1 : 0;
+  }
+  R.render(S, C);
+});
+
+/* ---------- dati ---------- */
+async function caricaDati() {
+  const r = await fetch(DATI + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' });
+  if (!r.ok) throw new Error('dati non disponibili');
+  const nuovi = await r.json();
+  if (dati && nuovi.generato === dati.generato) return;
+  const prima = sel >= 0 ? piani[sel].p.id : (location.hash || '').slice(1);
+  dati = nuovi; costruisci(); misura(); interfaccia();
+  $('carica').classList.add('nascosto');
+  const i = piani.findIndex(P => P.p.id === prima);
+  if (i >= 0) scegli(i); else { sel = -1; inquadraTutto(); Object.assign(cam, meta); }
+}
+async function caricaApprovazioni(perLobby) {
+  try {
+    const r = await fetch('/api/c-ufficio', { credentials: 'same-origin' });
+    if (r.status === 401) { $('login').classList.remove('nascosto'); return; }
+    const j = await r.json(), att = (j.approvazioni || []).filter(a => a.stato === 'attesa');
+    $('nAppr').textContent = att.length; $('appr').style.opacity = att.length ? 1 : .55;
+    if (perLobby && $('lobbyAppr')) $('lobbyAppr').innerHTML = att.length ? att.slice(0, 6).map(a => `<div class="ag"><div class="riga1"><span class="dot giallo"></span><b>${esc(a.titolo)}</b></div><div class="compito">${esc(a.agente || '')}</div></div>`).join('') : 'Niente da approvare adesso.';
+  } catch (e) { /* senza rete: resta l'ultimo numero */ }
+}
+$('fLogin').addEventListener('submit', async e => {
+  e.preventDefault();
+  const r = await fetch('/api/c-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) });
+  if (!r.ok) { $('errLogin').textContent = 'Password sbagliata'; return; }
+  $('login').classList.add('nascosto'); caricaApprovazioni();
+});
+function aggiorna() { caricaDati().catch(e => { $('carica').textContent = 'Non riesco a caricare l\'ufficio: ' + e.message; }); caricaApprovazioni(); }
+aggiorna(); setInterval(aggiorna, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) aggiorna(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/ufficio-sw.js', { scope: '/ufficio' }).catch(() => {});
+</script>
+</body>
+</html>

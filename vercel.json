@@ -43,6 +43,10 @@
     {
       "source": "/centrale",
       "destination": "/centrale.html"
+    },
+    {
+      "source": "/ufficio",
+      "destination": "/ufficio.html"
     }
   ],
   "headers": [
@@ -61,6 +65,19 @@
     },
     {
       "source": "/centrale(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/ufficio(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
