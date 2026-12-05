@@ -876,7 +876,20 @@ function schedaFinanza() {
   f.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (confirm('Elimino questa spesa?') && await post({ azione: 'elimina_spesa', id: b.dataset.del })) { await caricaFinanza(); schedaFinanza(); } });
   $('reportOra').onclick = async e => { const j = await post({ azione: 'report', forza: true }, e.target); if (j) { e.target.textContent = '✓ Inviato sul telefono'; await caricaFinanza(); } };
 }
-let bossUltimo = null;
+let bossUltimo = null, linkCondiviso = '';
+const RE_REEL = /https:\/\/(www\.|vm\.|vt\.)?(instagram\.com|tiktok\.com|youtube\.com|youtu\.be)\/[^\s"'<>]+/gi;
+function collegaBurner() {
+  const f = $('fBurner'); if (!f) return;
+  f.onsubmit = async e => {
+    e.preventDefault(); const links = [...new Set((f.link.value.match(RE_REEL) || []).map(x => x.replace(/[).,]+$/, '')))].slice(0, 10);
+    const b = e.submitter; if (!links.length) { b.textContent = 'Nessun link valido'; return; }
+    b.disabled = true; let ok = 0;
+    for (const l of links) { b.textContent = `Invio ${ok + 1}/${links.length}…`;
+      try { const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ azione: 'ordina', piano: 'ricerca', agente: 'Burner', ordine: 'analizza_reel', parametri: { link: l } }) }); if (r.ok) ok++; } catch (x) { } }
+    b.textContent = `✓ ${ok}/${links.length} reel mandati al bot`; f.link.value = ''; linkCondiviso = ''; caricaOrdini();
+  };
+}
 async function caricaBoss() { try { const r = await fetch('/api/c-ufficio?boss=1', { credentials: 'same-origin' }); if (r.ok) bossUltimo = (await r.json()).briefing; } catch (e) { } }
 let approvazioni = [];
 function schedaPiano() {
@@ -886,8 +899,13 @@ function schedaPiano() {
   apriFoglio(`<div class="chi"><div><h2>${esc(p.nome)}</h2><div class="ruolo">${esc(p.sottotitolo || '')}</div></div><button class="x" data-x>✕</button></div>
     ${p.kpi?.length ? `<div class="kpi">${p.kpi.map(k => `<div><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join('')}</div>` : ''}
     ${(p.allarmi || []).map(a => `<div class="allarme ${/(bloccat|vuota|permesso)/i.test(a) ? 'rosso' : ''}"><span class="dot ${/(bloccat|vuota|permesso)/i.test(a) ? 'rosso' : 'giallo'}"></span><span>${esc(a)}</span></div>`).join('')}
+    ${p.id === 'ricerca' ? `<div class="sez">📥 Reel trovati col burner</div>
+      <form class="modulo" id="fBurner"><textarea name="link" rows="3" placeholder="Incolla uno o più link di reel/TikTok (uno per riga)" style="width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid var(--linea);border-radius:10px;outline:none;margin-bottom:8px">${esc(linkCondiviso || '')}</textarea>
+      <button type="submit" class="pill vetro" style="width:100%;justify-content:center">▶ Analizza col bot</button></form>
+      <div class="presto">Dal telefono: nel reel tocca Condividi → Ufficio (Android) oppure Copia link e incollalo qui (iPhone).</div>` : ''}
     ${p.tipo === 'cantiere' ? `<div class="allarme" style="background:#f2f4f7;color:var(--t2)">Questo team non è ancora assunto: quando lo costruiamo il piano si accende con i suoi agenti.</div>` : ''}
     ${agenti.length ? `<div class="sez">Team</div><div class="team">${agenti.map(A => `<button data-ag="${A.k}">${avatarCss(A.pers)}<div><b>${esc(A.pers.nome)}</b><span>${esc(A.a.nome)}</span></div><span class="dot ${A.a.stato || 'verde'}"></span></button>`).join('')}</div>` : ''}`);
+  collegaBurner();
 }
 function schedaLobby() {
   const att = approvazioni.filter(a => a.stato === 'attesa');
@@ -967,6 +985,9 @@ async function caricaDati() {
   const primo = !dati; dati = nuovi;
   $('carica').classList.add('nascosto');
   const h = location.hash.slice(1);
+  if (primo) { const q = new URLSearchParams(location.search), t = [q.get('link'), q.get('testo'), q.get('titolo')].join(' ');
+    const l = t.match(RE_REEL); if (l && dati.piani.some(p => p.id === 'ricerca')) { linkCondiviso = l.join('\n'); history.replaceState(null, '', '/ufficio#ricerca');
+      pianoAperto = dati.piani.find(p => p.id === 'ricerca'); vista = 'piano'; misura(); costruisciPiano(pianoAperto); intestazione(); setTimeout(schedaPiano, 600); return; } }
   if (primo && h && dati.piani.some(p => p.id === h)) { pianoAperto = dati.piani.find(p => p.id === h); vista = 'piano'; misura(); costruisciPiano(pianoAperto); }
   else if (vista === 'palazzo') { misura(); costruisciPalazzo(); }
   else { pianoAperto = dati.piani.find(p => p.id === pianoAperto.id) || pianoAperto; }
