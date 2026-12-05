@@ -183,9 +183,32 @@ details .campo input,details .campo textarea{background:var(--s1)}
 .salva .btn{flex:1;padding:14px;font-size:15.5px}
 .lnk{color:#93c5fd;font-size:13px;text-decoration:none}
 
+/* ufficio */
+.uf-tit{display:flex;align-items:center;gap:8px;margin:6px 0 10px;font-size:13px;color:var(--t2);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.uf-tit .n{background:var(--rosa);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
+.ap{background:var(--s1);border:1px solid var(--bordo);border-radius:var(--r);padding:13px;margin-bottom:10px}
+.ap .chi{font-size:11.5px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.ap h4{margin:3px 0 6px;font-size:15.5px;line-height:1.3}
+.ap .tx{font-size:13.5px;color:var(--t2);white-space:pre-wrap;word-wrap:break-word}
+.ap .tx a{color:#93c5fd}
+.ap .az{display:flex;gap:8px;margin-top:11px}
+.ap .az .btn{flex:1;padding:11px}
+.ap .az .si{background:rgba(63,207,85,.18);color:#8ff0a4}
+.ap .az .no{background:rgba(240,116,116,.16);color:#ffa3a3}
+.ap.deciso{opacity:.6;padding:10px 13px}
+.ap.deciso h4{font-size:14px;margin:2px 0 0}
+.fasi{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+.fasi::-webkit-scrollbar{display:none}
+.fp{display:flex;align-items:center;gap:10px;background:var(--s1);border:1px solid var(--bordo);border-radius:14px;padding:10px 12px;margin-bottom:7px}
+.fp .info{flex:1;min-width:0}
+.fp .nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fp .sb{font-size:12px;color:var(--t2)}
+.voto{min-width:42px;text-align:center;font-weight:800;border-radius:10px;padding:6px 4px;background:var(--s2);font-variant-numeric:tabular-nums}
+.voto.alto{color:#8ff0a4}.voto.medio{color:#ffd77a}.voto.basso{color:#ffa3a3}
 nav.barra{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(11,13,18,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--bordo)}
 nav.barra button{flex:1;max-width:220px;border:0;background:none;color:var(--t3);border-radius:14px;padding:7px 0 5px;font-size:11.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav.barra button b{font-size:20px;line-height:1}
+nav.barra button{position:relative}nav.barra button i{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:var(--rosa);color:#fff;font-size:10.5px;font-style:normal;display:grid;place-items:center;padding:0 4px}
 nav.barra button.on{color:var(--t1);background:var(--s1)}
 /* assistente AI */
 .chat{display:flex;flex-direction:column;gap:10px;padding:6px 0 140px}
@@ -318,6 +341,16 @@ nav.barra button.on{color:var(--t1);background:var(--s1)}
     <div class="scrivi nascosto" id="scrivi"><div class="in"><textarea id="aiTesto" rows="1" placeholder="Chiedi una modifica…"></textarea><button id="aiInvia" aria-label="Invia">↑</button></div></div>
   </section>
 
+  <section id="vUff" class="nascosto">
+    <div id="uAvvisi"></div>
+    <div id="uAppr"></div>
+    <div class="uf-tit" style="margin-top:18px">Percorso prodotti</div>
+    <div class="fasi riga" id="uFasi"></div>
+    <div id="uProd"></div>
+    <div id="uDecise"></div>
+    <div style="text-align:center;margin:18px 0"><button class="btn" id="uChiave">🔑 Chiave per gli agenti</button></div>
+  </section>
+
   <section id="vProd" class="nascosto">
     <div class="filtri"><div class="riga" id="pStore"></div></div>
     <div id="pAvvisi"></div>
@@ -327,6 +360,7 @@ nav.barra button.on{color:var(--t1);background:var(--s1)}
 
 <nav class="barra nascosto" id="barra">
   <button class="on" data-v="vPan"><b>📈</b>Panoramica</button>
+  <button data-v="vUff"><b>🧠</b>Ufficio<i id="uBadge" class="nascosto"></i></button>
   <button data-v="vProd"><b>🛍️</b>Prodotti</button>
   <button data-v="vAi"><b>✨</b>Assistente</button>
 </nav>
@@ -459,11 +493,12 @@ function contaSu(el, a, fmt) {
 /* ---------- viste ---------- */
 function vista(v, carica) {
   stato.vista = v; salvaLS('centrale_filtri', stato);
-  ['vPan', 'vProd', 'vAi'].forEach(x => $(x).classList.toggle('nascosto', x !== v));
+  ['vPan', 'vUff', 'vProd', 'vAi'].forEach(x => $(x).classList.toggle('nascosto', x !== v));
   $('scrivi').classList.toggle('nascosto', v !== 'vAi');
   if (v === 'vAi') iniziaChat();
   document.querySelectorAll('nav.barra button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'vProd' && carica !== false) caricaProdotti();
+  if (v === 'vUff' && carica !== false) caricaUfficio();
   scrollTo({ top: 0 });
 }
 $('barra').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) vista(b.dataset.v); });
@@ -476,7 +511,7 @@ function disegnaFiltri() {
 }
 $('fStore').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { stato.store = b.dataset.s; carica(); } });
 $('fPeriodo').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { stato.periodo = b.dataset.p; carica(); } });
-$('ricarica').addEventListener('click', () => stato.vista === 'vProd' ? caricaProdotti(true) : carica());
+$('ricarica').addEventListener('click', () => stato.vista === 'vProd' ? caricaProdotti(true) : stato.vista === 'vUff' ? caricaUfficio() : carica());
 
 /* ---------- caricamento panoramica ---------- */
 let giro = 0;
@@ -835,6 +870,88 @@ async function salva(p, campi) {
   } catch (e) { toast('⚠️', 'Non salvato', e.message); return false; }
 }
 
+/* ---------- ufficio: approvazioni + percorso prodotti ---------- */
+const FASI = { idea: '💡 Idee', in_test: '🧪 In test', validato: '✅ Validati', store: '🛒 Store', scala: '🚀 Scala', kill: '🪦 Kill' };
+const ICO = { prodotto: '🔎 Nuovo prodotto', crediti: '💳 Crediti', kill: '🪦 Kill', store: '🛒 Apri store', scala: '🚀 Scala', contenuti: '🎬 Contenuti', esperimento: '🧪 Esperimento', altro: '🧠 Proposta' };
+let uff = null; stato.ufase = stato.ufase || 'in_test';
+const link = t => esc(t).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">${u.length > 46 ? u.slice(0, 44) + '…' : u}</a>`);
+const quando = t => new Date(t).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome' });
+async function caricaUfficio(soloBadge) {
+  try {
+    const r = await fetch('/api/c-ufficio', { credentials: 'same-origin' });
+    if (r.status === 401) return soloBadge ? null : mostraLogin();
+    const j = await r.json();
+    if (j.errore) throw new Error(j.errore);
+    uff = j;
+    const n = j.approvazioni.filter(a => a.stato === 'attesa').length;
+    $('uBadge').textContent = n; $('uBadge').classList.toggle('nascosto', !n);
+    if (!soloBadge) disegnaUfficio();
+  } catch (e) {
+    if (!soloBadge) $('uAvvisi').innerHTML = `<div class="avviso"><b>Ufficio non disponibile</b>${esc(e.message)}</div>`;
+  }
+}
+function disegnaUfficio() {
+  $('uAvvisi').innerHTML = '';
+  const att = uff.approvazioni.filter(a => a.stato === 'attesa'), dec = uff.approvazioni.filter(a => a.stato !== 'attesa');
+  $('uAppr').innerHTML = `<div class="uf-tit">Da approvare ${att.length ? `<span class="n">${att.length}</span>` : ''}</div>` + (att.length ? att.map(a => `
+    <div class="ap" data-id="${a.id}">
+      <div class="chi">${ICO[a.tipo] || ICO.altro} · ${esc(a.agente || '')} · ${quando(a.creato)}</div>
+      <h4>${esc(a.titolo)}</h4>
+      ${a.testo ? `<div class="tx">${link(a.testo)}</div>` : ''}
+      <div class="az"><button class="btn no" data-e="no">❌ No</button><button class="btn" data-e="nota">💬</button><button class="btn si" data-e="si">✅ Sì</button></div>
+    </div>`).join('') : '<div class="vuoto">Niente da approvare. Gli agenti ti scrivono qui quando serve una tua decisione.</div>');
+  const conta = Object.fromEntries(Object.keys(FASI).map(k => [k, uff.prodotti.filter(p => p.stato === k).length]));
+  $('uFasi').innerHTML = Object.entries(FASI).map(([k, n]) => `<button class="chip${stato.ufase === k ? ' on' : ''}" data-f="${k}">${n} ${conta[k]}</button>`).join('');
+  const ps = uff.prodotti.filter(p => p.stato === stato.ufase);
+  $('uProd').innerHTML = ps.length ? ps.map(p => {
+    const v = p.punteggio, cl = v == null ? '' : v >= 70 ? 'alto' : v >= 50 ? 'medio' : 'basso', s = p.scheda || {};
+    return `<div class="fp" data-p="${esc(p.id)}"><div class="voto ${cl}">${v == null ? '—' : v}</div>
+      <div class="info"><div class="nm">${esc(p.nome)}</div><div class="sb">${esc([p.brand, s.verdetto, s.mercato].filter(Boolean).join(' · ') || 'aggiornato ' + quando(p.aggiornato))}</div></div><span style="color:var(--t3)">›</span></div>`;
+  }).join('') : '<div class="vuoto">Nessun prodotto in questa fase.</div>';
+  $('uDecise').innerHTML = dec.length ? `<div class="uf-tit" style="margin-top:18px">Decise di recente</div>` + dec.slice(0, 12).map(a =>
+    `<div class="ap deciso"><div class="chi">${a.stato === 'si' ? '✅' : '❌'} ${ICO[a.tipo] || ''} · ${quando(a.deciso)}</div><h4>${esc(a.titolo)}</h4>${a.nota ? `<div class="tx">💬 ${esc(a.nota)}</div>` : ''}</div>`).join('') : '';
+}
+async function decidiUff(id, esito, nota) {
+  const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'decidi', id, esito, nota }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) return toast('⚠️', 'Non salvato', j.errore || '');
+  toast(esito === 'si' ? '✅' : '❌', esito === 'si' ? 'Approvato' : 'Scartato', 'Gli agenti lo vedono al prossimo giro');
+  caricaUfficio();
+}
+$('uAppr').addEventListener('click', e => {
+  const b = e.target.closest('[data-e]'); if (!b) return;
+  const id = +b.closest('[data-id]').dataset.id, a = uff.approvazioni.find(x => +x.id === id);
+  if (b.dataset.e !== 'nota') return decidiUff(id, b.dataset.e);
+  apriFoglio(`<div class="maniglia"></div><h3>Rispondi all'agente</h3><p class="sub">${esc(a.titolo)}</p>
+    <div class="campo"><label>La tua nota (es. "sì ma solo 3 video", "cambia angolo")</label><textarea id="uNota"></textarea></div>
+    <div class="salva"><button class="btn" id="uNo">❌ No</button><button class="btn primario" id="uSi">✅ Sì</button></div>`);
+  $('uSi').onclick = () => { chiudiFoglio(); decidiUff(id, 'si', $('uNota').value); };
+  $('uNo').onclick = () => { chiudiFoglio(); decidiUff(id, 'no', $('uNota').value); };
+});
+$('uFasi').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { stato.ufase = b.dataset.f; salvaLS('centrale_filtri', stato); disegnaUfficio(); } });
+$('uProd').addEventListener('click', e => {
+  const c = e.target.closest('[data-p]'); if (!c) return;
+  const p = uff.prodotti.find(x => x.id === c.dataset.p), s = p.scheda || {};
+  const righe = Object.entries(s).filter(([k, v]) => v !== '' && v != null).map(([k, v]) =>
+    `<div style="margin-bottom:8px"><b style="font-size:12px;color:var(--t2);text-transform:uppercase">${esc(k.replace(/_/g, ' '))}</b><div class="tx" style="font-size:13.5px;white-space:pre-wrap">${link(typeof v === 'object' ? JSON.stringify(v, null, 1) : v)}</div></div>`).join('');
+  apriFoglio(`<div class="maniglia"></div><h3>${esc(p.nome)}</h3><p class="sub">${esc(p.brand || '')} · punteggio ${p.punteggio == null ? '—' : p.punteggio} · ${FASI[p.stato]}</p>
+    ${righe || '<p class="sub">Scheda ancora vuota.</p>'}
+    <details><summary>Storia</summary>${(p.storia || []).slice(-15).reverse().map(x => `<div class="sb" style="font-size:12.5px;color:var(--t2);margin-bottom:5px">${quando(x.t)} · ${esc(x.chi)} · ${esc(x.cosa)}</div>`).join('')}</details>
+    <div class="campo"><label>Sposta in</label><div class="rapidi">${Object.entries(FASI).map(([k, n]) => `<button data-sp="${k}"${k === p.stato ? ' disabled' : ''}>${n}</button>`).join('')}</div></div>`);
+  $('foglio').querySelectorAll('[data-sp]').forEach(b => b.onclick = async () => {
+    const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'stato', id: p.id, stato: b.dataset.sp }) });
+    chiudiFoglio(); if (r.ok) { toast('📦', 'Spostato in ' + FASI[b.dataset.sp]); caricaUfficio(); } else toast('⚠️', 'Non salvato');
+  });
+});
+$('uChiave').onclick = async () => {
+  const j = await (await fetch('/api/c-ufficio?chiave=1', { credentials: 'same-origin' })).json().catch(() => ({}));
+  apriFoglio(`<div class="maniglia"></div><h3>🔑 Chiave per gli agenti</h3><p class="sub">Serve una volta sola: permette agli agenti di mandarti proposte qui.</p>
+    <div class="campo"><input id="uK" readonly value="${esc(j.chiave || 'Imposta prima la password della Centrale')}"></div>
+    <ol style="font-size:13.5px;color:var(--t2);padding-left:18px"><li>Tocca <b>Copia</b>.</li><li>GitHub → repo <b>auto-edit-post</b> → <b>Settings</b> → <b>Secrets and variables</b> → <b>Actions</b> → <b>New repository secret</b>.</li><li>Nome <code>UFFICIO_CHIAVE</code>, valore la chiave → <b>Add secret</b>.</li></ol>
+    <div class="salva"><button class="btn primario" id="uCopia">Copia</button></div>`);
+  $('uCopia').onclick = () => { navigator.clipboard.writeText($('uK').value).then(() => toast('📋', 'Copiata')).catch(() => { $('uK').select(); }); };
+};
+
 function apriFoglio(html) { $('foglio').innerHTML = html; $('velo').classList.add('on'); $('foglio').classList.add('on'); $('foglio').scrollTop = 0; }
 function chiudiFoglio() { $('velo').classList.remove('on'); $('foglio').classList.remove('on'); }
 $('velo').onclick = chiudiFoglio;
@@ -913,7 +1030,7 @@ const installata = matchMedia('(display-mode: standalone)').matches || navigator
 let regSW = null;
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/centrale-sw.js', { scope: '/centrale' }).then(r => { regSW = r; statoNotifiche(); }).catch(() => {});
-  navigator.serviceWorker.addEventListener('message', ev => { if (ev.data && ev.data.tipo === 'nuovo-ordine') carica(); });
+  navigator.serviceWorker.addEventListener('message', ev => { const t = ev.data && ev.data.tipo; if (t === 'nuovo-ordine') carica(); if (t === 'ufficio') vista('vUff'); });
 }
 const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4); const r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
 async function statoNotifiche() {
@@ -1015,7 +1132,9 @@ $('aiTesto').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shif
 $('aiTesto').addEventListener('input', e => { e.target.style.height = ''; e.target.style.height = Math.min(120, e.target.scrollHeight) + 'px'; });
 
 /* ---------- avvio ---------- */
-vista(['vProd', 'vAi'].includes(stato.vista) ? stato.vista : 'vPan', false);
+if (location.hash === '#ufficio') stato.vista = 'vUff';
+vista(['vProd', 'vAi', 'vUff'].includes(stato.vista) ? stato.vista : 'vPan', false);
+if (stato.vista === 'vUff') caricaUfficio(); else caricaUfficio(true);
 carica();
 if (stato.vista === 'vProd') caricaProdotti();
 })();

@@ -1,4 +1,4 @@
-// Service worker della Centrale: serve solo a ricevere le notifiche dei nuovi ordini.
+// Service worker della Centrale: riceve le notifiche dei nuovi ordini e delle approvazioni dell'Ufficio.
 // Non mette in cache niente (i dati devono essere sempre freschi).
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
@@ -21,7 +21,7 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || '/centrale';
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => {
-    for (const c of l) if (c.url.includes('/centrale')) { c.focus(); c.postMessage({ tipo: 'nuovo-ordine' }); return; }
+    for (const c of l) if (c.url.includes('/centrale')) { c.focus(); c.postMessage({ tipo: url.includes('#ufficio') ? 'ufficio' : 'nuovo-ordine' }); return; }
     return self.clients.openWindow(url);
   }));
 });
