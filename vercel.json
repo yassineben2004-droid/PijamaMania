@@ -104,6 +104,10 @@
   ],
   "crons": [
     {
+      "path": "/api/c-ufficio?cron=mattina",
+      "schedule": "20 7 * * *"
+    },
+    {
       "path": "/api/c-ufficio?cron=report",
       "schedule": "30 20 * * *"
     }
