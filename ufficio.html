@@ -76,7 +76,23 @@ a{color:var(--blu);text-decoration:none}
 .allarme{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;padding:9px 11px;border-radius:12px;background:#fdf6e7;color:#6b4e00;margin-top:6px}
 .allarme.rosso{background:#fdecec;color:#8c1d20}.allarme .dot{margin-top:6px}
 .ordini{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ordini button{border:1px solid var(--linea);border-radius:12px;padding:11px 10px;font-size:13px;font-weight:600;text-align:left;background:#fff;opacity:.55}
+.ordini button{border:1px solid var(--linea);border-radius:12px;padding:11px 10px;font-size:13px;font-weight:600;text-align:left;background:#fff}
+.ordini button:active{transform:scale(.98)}.ordini button.claude{background:#faf6ff;border-color:#e6dcfb}
+.modulo{border:1px solid var(--linea);border-radius:14px;padding:12px;margin-top:8px;background:#fafbfc}
+.modulo label{display:block;font-size:12.5px;color:var(--t2);margin:0 0 5px}
+.modulo input{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid var(--linea);border-radius:10px;outline:none;margin-bottom:8px}
+.modulo .az{display:flex;gap:8px}.modulo .az button{flex:1;border-radius:10px;padding:10px;font-weight:600;border:1px solid var(--linea);background:#fff}
+.modulo .az .vai{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chat{display:flex;flex-direction:column;gap:8px;margin-top:4px;padding-bottom:10px}
+.msg{max-width:86%;padding:9px 12px;border-radius:16px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word;user-select:text;-webkit-user-select:text}
+.msg.io{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:5px}
+.msg.ai{align-self:flex-start;background:#f0f2f5;border-bottom-left-radius:5px}
+.msg.ai .proposta{display:block;margin-top:8px;background:#fff;border:1px solid var(--linea);border-radius:12px;padding:9px 11px;font-weight:600;font-size:13px;text-align:left;width:100%}
+.msg.ai .proposta small{display:block;color:var(--t3);font-weight:500}
+.msg.pensa{color:var(--t3)}
+.scrivi{display:flex;gap:8px;margin-top:10px;position:sticky;bottom:0;background:#fffffff7;padding-top:6px}
+.scrivi input{flex:1;font:inherit;font-size:16px;padding:11px 13px;border:1px solid var(--linea);border-radius:999px;outline:none}
+.scrivi button{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;font-size:17px;flex:none}
 .ordini button small{display:block;font-weight:500;color:var(--t3);font-size:11.5px}
 .presto{font-size:12.5px;color:var(--t3);margin-top:8px}
 .team{display:flex;flex-direction:column;gap:8px}
@@ -405,9 +421,13 @@ function tempo(iso) {
   return m < 2 ? 'adesso' : m < 60 ? `${m} min fa` : m < 1440 ? `${Math.round(m / 60)} h fa` : d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
 }
 const ora = iso => (iso || '').slice(11, 16);
-const ICO = { reel: '🎬', errore: '⚠️', analisi: '🔎' };
+const ICO = { reel: '🎬', errore: '⚠️', analisi: '🔎', ordine: '📨' };
 function registro() {
-  const ev = vista === 'piano' ? (pianoAperto.eventi || []) : (dati.eventi || []);
+  const fatti = ordiniFatti.filter(o => vista === 'palazzo' || o.piano === pianoAperto.id).slice(0, 6).map(o => ({
+    t: new Date(o.creato).toLocaleString('sv-SE', { timeZone: 'Europe/Rome' }).replace(' ', 'T').slice(0, 16), tipo: 'ordine',
+    nome_piano: (dati.piani.find(p => p.id === o.piano) || {}).nome || o.piano,
+    testo: (o.esito === 'errore' ? 'Ordine non partito: ' + (o.errore || '') : o.descrizione || o.ordine) }));
+  const ev = [...fatti, ...(vista === 'piano' ? (pianoAperto.eventi || []) : (dati.eventi || []))].sort((a, b) => a.t < b.t ? 1 : -1);
   $('liveLista').innerHTML = ev.length ? ev.slice(0, 20).map(e => `<li><time>${ora(e.t)}</time><span class="ico">${ICO[e.tipo] || '•'}</span><span>${vista === 'palazzo' ? `<b>${esc(e.nome_piano)}</b> · ` : ''}${esc(e.testo)}${e.link ? ` <a href="${esc(e.link)}" target="_blank" rel="noopener">↗</a>` : ''}</span></li>`).join('')
     : '<li><span style="color:var(--t3)">Ancora niente su questo piano.</span></li>';
 }
@@ -427,24 +447,89 @@ function apriFoglio(html) { $('foglio').innerHTML = `<div class="maniglia"></div
 function chiudiFoglio() { $('foglio').classList.remove('aperto'); }
 $('foglio').addEventListener('click', e => { if (e.target.closest('[data-x]')) chiudiFoglio(); const t = e.target.closest('[data-ag]'); if (t) schedaAgente(+t.dataset.ag); });
 
-const ORDINI = {
-  store: [['Fai 10 varianti', 'dai reel migliori'], ['Ricarica la coda', 'dalle clip presenti'], ['Metti in pausa', 'un prodotto'], ['Analizza un reel', 'da link']],
-  ricerca: [['Analizza un profilo', 'Instagram o TikTok'], ['Cerca in una nicchia', 'es. gatti, cucina'], ['Scheda prodotto', 'da link'], ['Nuovo giro adesso', 'ricerca + scout']],
-  validazione: [['Rivaluta adesso', 'tutti i prodotti'], ['Spiega un verdetto', 'prodotto per prodotto']],
-  direzione: [['Report adesso', 'come il briefing'], ['Priorità di oggi', 'cosa fare prima']],
-  studio: [['Reel in codice', 'mascotte 0 crediti'], ['Motore v2', 'da clip vere'], ['Hook nuovi', 'per un prodotto'], ['Genera con Higgsfield', 'con il tuo ok']],
-};
+let catalogo = null, ordiniFatti = [], conversazioni = {};
+async function caricaOrdini() {
+  try { const r = await fetch('/api/c-ufficio?ordini=1', { credentials: 'same-origin' }); if (!r.ok) return; const j = await r.json(); catalogo = j; ordiniFatti = j.fatti || []; registro(); } catch (e) { }
+}
+function ordiniPiano(p) {
+  if (!catalogo) return [];
+  const chiave = p.tipo === 'store' ? 'store' : p.id;
+  return Object.entries(catalogo.catalogo).filter(([, o]) => o.per.includes(chiave)).map(([id, o]) => ({ id, ...o }));
+}
+function promptClaude(A, p, compito) {
+  const righe = (A.a.righe || []).map(r => '- ' + r).join('\n');
+  return `Ufficio Dropshipping AI — piano "${p.nome}" (${p.tipo === 'store' ? 'store, pagina del bot: ' + p.id : 'team'}). Ti scrivo dall'agente ${A.pers.nome} (${A.a.nome}).
+Compito: ${compito}
+Situazione del piano: ${(p.kpi || []).map(k => k.l + ' ' + k.v).join(', ')}.
+Allarmi: ${(p.allarmi || []).join('; ') || 'nessuno'}.
+Cosa vede ${A.pers.nome}:
+${righe || '- niente'}
+Usa la skill metodo-dropshipping-organico e il bot Auto Edit & Post (repo yassineben2004-droid/auto-edit-post). Gratis da solo; crediti Higgsfield, ads e acquisti solo col mio ok.`;
+}
+function apriClaude(testo) { window.open('https://claude.ai/new?q=' + encodeURIComponent(testo.slice(0, 7000)), '_blank', 'noopener'); }
+async function ordina(A, p, id, parametri) {
+  const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ azione: 'ordina', piano: p.id, agente: A?.a.nome, ordine: id, parametri: parametri || {} }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { aggiungiMsg(A, 'ai', '⚠️ Non partito: ' + (j.errore || r.status)); return false; }
+  aggiungiMsg(A, 'ai', j.gia ? '✓ Era già fatto.' : `✓ Ordine partito: ${j.descrizione}. Il bot ci mette qualche minuto, lo vedi nel registro «Dal vivo».`);
+  caricaOrdini(); return true;
+}
+function chiaveChat(A) { return pianoAperto.id + '|' + A.a.nome; }
+function aggiungiMsg(A, chi, testo, extra) {
+  const c = conversazioni[chiaveChat(A)] = conversazioni[chiaveChat(A)] || [];
+  c.push({ ruolo: chi, testo, ...extra }); disegnaChat(A);
+}
+function disegnaChat(A) {
+  const box = $('chatBox'); if (!box || +box.dataset.k !== A.k) return;
+  const c = conversazioni[chiaveChat(A)] || [];
+  box.innerHTML = c.map((m, i) => `<div class="msg ${m.ruolo}${m.pensa ? ' pensa' : ''}">${esc(m.testo)}${m.ordine ? `<button class="proposta" data-proposta="${i}">▶ ${esc(m.ordine.titolo)}<small>${esc(m.ordine.perche || 'tocca per farlo partire')}</small></button>` : ''}${m.claude ? `<button class="proposta" data-claude="${i}">✦ Apri questo lavoro in Claude<small>prompt già pronto col contesto</small></button>` : ''}</div>`).join('')
+    || `<div class="msg ai">Ciao, sono ${esc(A.pers.nome)} 👋 Chiedimi come va ${esc(pianoAperto.nome)} o dimmi cosa fare.</div>`;
+  const f = $('foglio'); f.scrollTop = f.scrollHeight;
+}
+async function invia(A, testo) {
+  testo = testo.trim(); if (!testo) return;
+  const storia = (conversazioni[chiaveChat(A)] || []).filter(m => !m.pensa).map(m => ({ ruolo: m.ruolo === 'io' ? 'io' : 'ai', testo: m.testo }));
+  aggiungiMsg(A, 'io', testo); aggiungiMsg(A, 'ai', `${A.pers.nome} sta scrivendo…`, { pensa: true });
+  try {
+    const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ azione: 'chat', piano: pianoAperto.id, agente: A.a.nome, nome: A.pers.nome, messaggio: testo, storia }) });
+    const j = await r.json().catch(() => ({}));
+    conversazioni[chiaveChat(A)].pop();
+    aggiungiMsg(A, 'ai', j.risposta || ('⚠️ ' + (j.errore || 'nessuna risposta')), { ordine: j.ordine, claude: j.claude });
+  } catch (e) { conversazioni[chiaveChat(A)].pop(); aggiungiMsg(A, 'ai', '⚠️ Senza rete, riprova.'); }
+}
 function schedaAgente(k) {
   const A = agenti[k]; if (!A) return;
-  const a = A.a, p = pianoAperto, ord = ORDINI[p.tipo === 'store' ? 'store' : p.id] || [];
+  const a = A.a, p = pianoAperto, ord = ordiniPiano(p);
   apriFoglio(`<div class="chi">${avatarCss(A.pers)}<div><h2>${esc(A.pers.nome)}</h2><div class="ruolo">${esc(a.nome)} · ${esc(p.nome)}</div></div><button class="x" data-x>✕</button></div>
     <div class="stato"><span class="dot ${a.stato || 'verde'}"></span>${a.stato === 'rosso' ? 'Bloccato' : a.stato === 'giallo' ? 'Serve attenzione' : 'Al lavoro'} · ${a.tipo === 'cervello' ? '✦ ragiona (AI)' : '⚙︎ automatico'}</div>
     ${a.compito ? `<div class="compito">${esc(a.compito)}</div>` : ''}
     <div class="sez">Cosa sta facendo</div>
     <ul class="righe">${(a.righe?.length ? a.righe : ['Niente da segnalare']).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
     ${a.link?.length ? `<div class="link">${a.link.filter(l => l.u).map(l => `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)} ↗</a>`).join('')}</div>` : ''}
-    ${ord.length ? `<div class="sez">Ordini</div><div class="ordini">${ord.map(o => `<button disabled>${esc(o[0])}<small>${esc(o[1])}</small></button>`).join('')}</div>
-    <div class="presto">Chat e ordini arrivano nella prossima fase: qui potrai scrivere a ${esc(A.pers.nome)} e far partire i lavori.</div>` : ''}`);
+    ${ord.length ? `<div class="sez">Ordini</div><div class="ordini">${ord.map(o => `<button data-ord="${o.id}" class="${o.tipo === 'claude' ? 'claude' : ''}">${o.tipo === 'claude' ? '✦ ' : '▶ '}${esc(o.titolo)}<small>${esc(o.spiega)}</small></button>`).join('')}</div><div id="modulo"></div>`
+      : catalogo ? '' : '<div class="presto">Accedi per dare ordini.</div>'}
+    <div class="sez">Chat con ${esc(A.pers.nome)}</div>
+    <div class="chat" id="chatBox" data-k="${k}"></div>
+    <form class="scrivi" id="fChat"><input id="chatIn" placeholder="Scrivi a ${esc(A.pers.nome)}…" autocomplete="off"><button type="submit" aria-label="Invia">↑</button></form>
+    <div class="presto">Risponde con Gemini (gratis). Per i lavori grossi ti propone di aprirli in Claude.</div>`);
+  disegnaChat(A);
+  $('fChat').onsubmit = e => { e.preventDefault(); const v = $('chatIn').value; $('chatIn').value = ''; invia(A, v); };
+  $('foglio').querySelectorAll('[data-ord]').forEach(b => b.onclick = () => {
+    const o = ord.find(x => x.id === b.dataset.ord);
+    if (o.tipo === 'claude') return apriClaude(promptClaude(A, p, `${o.titolo} — ${o.spiega}`));
+    if (!o.campi.length) { b.disabled = true; ordina(A, p, o.id).then(() => { b.disabled = false; }); return; }
+    $('modulo').innerHTML = `<form class="modulo" id="fOrd">${o.campi.map(c => `<label>${esc(c.etichetta)}</label><input name="${c.id}" placeholder="${esc(c.esempio || '')}" required autocomplete="off">`).join('')}
+      <div class="az"><button type="button" id="annOrd">Annulla</button><button class="vai">▶ ${esc(o.titolo)}</button></div></form>`;
+    $('annOrd').onclick = () => { $('modulo').innerHTML = ''; };
+    $('fOrd').onsubmit = e => { e.preventDefault(); const par = Object.fromEntries(new FormData(e.target)); $('modulo').innerHTML = ''; ordina(A, p, o.id, par); };
+  });
+  $('chatBox').addEventListener('click', e => {
+    const c = conversazioni[chiaveChat(A)] || [];
+    const pr = e.target.closest('[data-proposta]'); if (pr) { const m = c[+pr.dataset.proposta]; pr.disabled = true; ordina(A, p, m.ordine.id, m.ordine.parametri); }
+    const cl = e.target.closest('[data-claude]'); if (cl) apriClaude(c[+cl.dataset.claude].claude);
+  });
 }
 let approvazioni = [];
 function schedaPiano() {
@@ -551,9 +636,10 @@ $('fLogin').addEventListener('submit', async e => {
   e.preventDefault();
   const r = await fetch('/api/c-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) });
   if (!r.ok) { $('errLogin').textContent = 'Password sbagliata'; return; }
-  $('login').classList.add('nascosto'); caricaApprovazioni();
+  $('login').classList.add('nascosto'); caricaApprovazioni(); caricaOrdini();
 });
-function aggiorna() { caricaDati().catch(e => { $('carica').textContent = 'Non riesco a caricare l\'ufficio: ' + e.message; }); caricaApprovazioni(); }
+function aggiorna() { caricaDati().catch(e => { $('carica').textContent = 'Non riesco a caricare l\'ufficio: ' + e.message; }); caricaApprovazioni(); caricaOrdini(); }
+window.ufficio = { vai, schedaAgente, schedaPiano };  // comodo per i test
 misura(); aggiorna(); setInterval(aggiorna, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) aggiorna(); });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/ufficio-sw.js', { scope: '/ufficio' }).catch(() => {});
