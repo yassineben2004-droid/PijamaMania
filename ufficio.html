@@ -199,7 +199,7 @@ const emi = new THREE.HemisphereLight('#ffffff', '#cbd3e1', 1.55); S.add(emi);
 const sole = new THREE.DirectionalLight('#fff4e6', 2.1); sole.castShadow = true; sole.shadow.mapSize.set(2048, 2048);
 sole.shadow.bias = -.0004; sole.shadow.normalBias = .02; S.add(sole); S.add(sole.target);
 function applicaCielo() {
-  document.body.classList.toggle('notte', vista === 'palazzo' && NOTTE > .5);
+  document.body.classList.toggle('notte', NOTTE > .5);
   S.background = vista === 'palazzo' ? cieloTex(NOTTE) : new THREE.Color(NOTTE > .5 ? '#1a2133' : '#eef1f6');
   emi.intensity = 1.55 - NOTTE * .95; emi.color.set(NOTTE > .5 ? '#9fb2d9' : '#ffffff');
   sole.intensity = 2.1 - NOTTE * 1.6; sole.color.set(NOTTE > .5 ? '#9db6ff' : NOTTE > .1 ? '#ffc98a' : '#fff4e6');
@@ -516,7 +516,7 @@ function intestazione() {
   } else {
     const p = pianoAperto, i = [...dati.piani].reverse().findIndex(x => x.id === p.id);
     $('tit').textContent = p.nome; $('indietro').classList.remove('nascosto');
-    $('sottotit').textContent = `${i === 0 ? 'Piano terra' : 'Piano ' + i} · ${p.tipo === 'store' ? 'store' : p.tipo === 'cantiere' ? 'in costruzione' : p.tipo === 'finanza' ? 'conti' : 'team'} · ${(p.agenti || []).length} agenti`;
+    $('sottotit').textContent = `${i === 0 ? 'Piano terra' : 'Piano ' + i} · ${p.tipo === 'store' ? 'store' : p.tipo === 'cantiere' ? 'in costruzione' : p.tipo === 'finanza' ? 'conti' : p.tipo === 'ads' ? 'campagne' : 'team'} · ${(p.agenti || []).length} agenti`;
   }
   registro();
 }
@@ -917,11 +917,53 @@ function collegaBurner() {
   };
 }
 async function caricaBoss() { try { const r = await fetch('/api/c-ufficio?boss=1', { credentials: 'same-origin' }); if (r.ok) bossUltimo = (await r.json()).briefing; } catch (e) { } }
+
+/* ---------- piano Ads manager (campagne Meta vere, kill/scala solo col tuo sì) ---------- */
+let adsDati = null;
+async function caricaAds() {
+  try { const r = await fetch('/api/c-ufficio?ads=1', { credentials: 'same-origin' }); if (!r.ok) return; adsDati = await r.json(); } catch (e) { return; }
+  const p = dati?.piani.find(x => x.tipo === 'ads'); if (!p || !adsDati) return;
+  if (!adsDati.disponibile) {
+    p.stato = 'grigio'; p.kpi = []; p.allarmi = [adsDati.manca === 'TOKEN_ADS' ? 'Da collegare: serve TOKEN_ADS su Vercel (ads_read + ads_management)' : 'Meta non risponde: ' + adsDati.errore];
+    (p.agenti || []).forEach(a => a.righe = ['In attesa del collegamento al Business Manager']); return;
+  }
+  const t = adsDati.totale, cs = adsDati.campagne;
+  p.kpi = [{ l: 'Spesa oggi', v: eur(t.spesa_oggi) }, { l: 'Spesa 7 gg', v: eur(t.spesa_7g) }, { l: 'ROAS 7 gg', v: t.roas_7g ?? '—' }, { l: 'Vendite 7 gg', v: String(t.acquisti_7g) }];
+  const k = cs.filter(c => c.verdetto === 'kill'), sc = cs.filter(c => c.verdetto === 'scala');
+  p.allarmi = [...k.map(c => `Da spegnere: ${c.nome} — ${c.perche}`), ...sc.map(c => `Da scalare: ${c.nome} — ${c.perche}`)].slice(0, 6);
+  p.stato = k.length ? 'rosso' : sc.length ? 'giallo' : 'verde';
+  (p.agenti || []).forEach(a => {
+    if (a.nome === 'Media buyer') a.righe = cs.slice(0, 10).map(c => `${c.verdetto.toUpperCase()} · ${c.nome}: ${c.perche || 'ok'}`);
+    if (a.nome === 'Controllo budget') a.righe = cs.filter(c => c.stato === 'ACTIVE').map(c => `${c.nome}: oggi ${eur(c.spesa_oggi)} · 7 gg ${eur(c.spesa_7g)}${c.budget_giorno ? ' · budget ' + eur(c.budget_giorno) + '/g' : ''}`);
+    if (a.nome === 'Analista creatività') a.righe = cs.filter(c => c.ctr != null).map(c => `${c.nome}: CTR ${c.ctr}% · CPC ${eur2(c.cpc)}${c.ctr < 1 ? ' → creatività stanca, cambia hook' : ''}`);
+  });
+}
+function schedaAds() {
+  const p = pianoAperto, a = adsDati;
+  if (!a) { apriFoglio(`<div class="chi"><div><h2>Ads manager</h2><div class="ruolo">Sto leggendo le campagne…</div></div><button class="x" data-x>✕</button></div>`); caricaAds().then(() => adsDati && schedaAds()); return; }
+  const cs = a.campagne || [];
+  apriFoglio(`<div class="chi"><div><h2>Ads manager</h2><div class="ruolo">Campagne Meta · ultimi 7 giorni</div></div><button class="x" data-x>✕</button></div>
+    ${p.kpi?.length ? `<div class="kpi">${p.kpi.map(k => `<div><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join('')}</div>` : ''}
+    ${(p.allarmi || []).map(x => `<div class="allarme ${/spegnere|collegare|risponde/i.test(x) ? 'rosso' : ''}"><span class="dot ${/spegnere|collegare|risponde/i.test(x) ? 'rosso' : 'giallo'}"></span><span>${esc(x)}</span></div>`).join('')}
+    ${cs.length ? `<div class="sez">Campagne</div><table class="fin"><tr><th>Campagna</th><th>Spesa</th><th>ROAS</th><th>Verdetto</th></tr>
+      ${cs.slice(0, 30).map(c => `<tr><td>${esc(c.nome)}<br><small style="color:var(--t3)">${c.stato === 'ACTIVE' ? 'attiva' : 'ferma'} · ${c.acquisti_7g} vendite${c.cpa_7g ? ' · CPA ' + eur2(c.cpa_7g) : ''}</small></td><td>${eur(c.spesa_7g)}</td>
+        <td class="${c.roas_7g != null && c.roas_7g < c.roas_pareggio ? 'neg' : c.roas_7g ? 'pos' : ''}">${c.roas_7g ?? '—'}<br><small style="color:var(--t3)">par. ${c.roas_pareggio}</small></td>
+        <td><b class="${c.verdetto === 'kill' ? 'neg' : c.verdetto === 'scala' ? 'pos' : ''}">${esc(c.verdetto)}</b></td></tr>`).join('')}</table>
+      <button class="pill vetro" id="adsProponi" style="width:100%;justify-content:center;margin-top:10px">📨 Mandami le proposte kill / scala da approvare</button>
+      <div class="presto">Kill = più di ${(a.soglie.kill_spesa_senza_vendite / 100).toFixed(0)} € in 7 giorni senza vendite, o ROAS sotto il ${a.soglie.kill_roas_rel * 100}% del pareggio. Scala = ROAS ${a.soglie.scala_roas_rel}× il pareggio con almeno ${a.soglie.scala_acquisti_min} vendite → budget +${a.soglie.scala_aumento * 100}%. Il pareggio viene dal margine vero della Finanza. Non cambia niente finché non approvi.</div>`
+      : a.disponibile ? '<ul class="righe"><li>Nessuna campagna attiva negli ultimi 7 giorni.</li></ul>' : ''}
+    <div class="sez">Team</div><div class="team">${agenti.map(A => `<button data-ag="${A.k}">${avatarCss(A.pers)}<div><b>${esc(A.pers.nome)}</b><span>${esc(A.a.nome)}</span></div><span class="dot ${A.a.stato || 'verde'}"></span></button>`).join('')}</div>`);
+  if ($('adsProponi')) $('adsProponi').onclick = async e => { const b = e.target; b.disabled = true; b.textContent = '…';
+    try { const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'ads_proponi' }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.errore); b.textContent = j.proposte.length ? `✓ ${j.proposte.length} proposte nella Lobby` : 'Niente di nuovo da proporre'; caricaApprovazioni();
+    } catch (x) { b.textContent = '⚠️ ' + x.message; } };
+}
 let approvazioni = [];
 function schedaPiano() {
   const p = pianoAperto;
   if (p.tipo === 'lobby') return schedaLobby();
   if (p.tipo === 'finanza') return schedaFinanza();
+  if (p.tipo === 'ads') return schedaAds();
   apriFoglio(`<div class="chi"><div><h2>${esc(p.nome)}</h2><div class="ruolo">${esc(p.sottotitolo || '')}</div></div><button class="x" data-x>✕</button></div>
     ${p.kpi?.length ? `<div class="kpi">${p.kpi.map(k => `<div><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join('')}</div>` : ''}
     ${(p.allarmi || []).map(a => `<div class="allarme ${/(bloccat|vuota|permesso)/i.test(a) ? 'rosso' : ''}"><span class="dot ${/(bloccat|vuota|permesso)/i.test(a) ? 'rosso' : 'giallo'}"></span><span>${esc(a)}</span></div>`).join('')}
@@ -1038,7 +1080,7 @@ function aggiornaCielo() {   // ogni minuto: l'ora vera muove il cielo e accende
   const n = notteDi(oraRoma()); if (Math.abs(n - NOTTE) < .02) return; NOTTE = n; applicaCielo();
   mondo.traverse(o => { if (o.material && o.material.emissiveMap) o.material.emissiveIntensity = NOTTE * 1.1; });
 }
-function aggiorna() { aggiornaCielo(); caricaDati().then(() => { caricaFinanza(); caricaBoss(); }).catch(e => { $('carica').textContent = 'Non riesco a caricare l\'ufficio: ' + e.message; }); caricaApprovazioni(); caricaOrdini(); }
+function aggiorna() { aggiornaCielo(); caricaDati().then(() => { caricaFinanza(); caricaBoss(); caricaAds(); }).catch(e => { $('carica').textContent = 'Non riesco a caricare l\'ufficio: ' + e.message; }); caricaApprovazioni(); caricaOrdini(); }
 window.ufficio = { vai, schedaAgente, schedaPiano };  // comodo per i test
 misura(); aggiorna(); setInterval(aggiorna, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) aggiorna(); });

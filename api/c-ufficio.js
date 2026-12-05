@@ -20,6 +20,7 @@
 //     POST {azione:'spesa', giorno, store, voce, importo, nota} · {azione:'elimina_spesa', id}
 //   Memoria: GET ?chat=1&piano=&agente= → chat salvata · POST {azione:'chat_salva', piano, agente, righe} (turni della chiamata dal vivo)
 //   Agenti: POST {azione:'allarmi', lista:[{piano, nome, testo}]} → notifica (stesso allarme al massimo ogni 12 ore)
+//   Ads manager: GET ?ads=1 → campagne + verdetti · POST {azione:'ads_proponi'} → kill/scala nelle approvazioni (eseguiti solo dopo il sì)
 //   Boss: GET ?boss=1 → ultimo briefing · POST {azione:'boss', momento:'mattina'|'sera'} → briefing adesso + notifica
 //   Cron Vercel: GET ?cron=mattina (08:20) e ?cron=report (21:30) → briefing del Boss (la sera con i conti) + notifica
 const C = require('../lib/centrale.js');
@@ -30,6 +31,7 @@ const CH = require('../lib/chat-ufficio.js');
 const F = require('../lib/finanza.js');
 const B = require('../lib/boss.js');
 const MEM = require('../lib/memoria.js');
+const ADS = require('../lib/ads.js');
 
 const ICONE = { prodotto: '🔎', crediti: '💳', kill: '🪦', store: '🛒', scala: '🚀', contenuti: '🎬', esperimento: '🧪', altro: '🧠' };
 
@@ -69,6 +71,7 @@ module.exports = async (req, res) => {
       if (q.ordini) return res.status(200).json({ catalogo: O.ORDINI && Object.fromEntries(Object.entries(O.ORDINI).map(([k, o]) => [k, { titolo: o.titolo, per: o.per, tipo: o.tipo, spiega: o.spiega, campi: o.campi || [] }])),
         fatti: await U.ordini(), github: !!process.env.GITHUB_AZIONI, gemini: !!process.env.GEMINI_API_KEY });
       if (q.chat) return res.status(200).json({ storia: await MEM.storia(q.piano, q.agente, 40) });
+      if (q.ads) { try { return res.status(200).json({ disponibile: true, ...(await ADS.analisi()) }); } catch (e) { return res.status(200).json({ disponibile: false, errore: e.message, manca: e.manca || null }); } }
       if (q.boss) return res.status(200).json({ briefing: await B.ultimo(), manager: B.MANAGER });
       if (q.finanza) {
         const oggi = C.giornoRoma(), da = C.giornoValido(q.da) ? q.da : C.giornoRoma(new Date(Date.now() - 29 * 86400e3)), a = C.giornoValido(q.a) ? q.a : oggi;
@@ -81,7 +84,15 @@ module.exports = async (req, res) => {
     }
     if (req.method !== 'POST') return res.status(405).end();
     const b = req.body || {};
-    if (io && b.azione === 'decidi') return res.status(200).json(await U.decidi(b.id, b.esito, b.nota));
+    if (io && b.azione === 'decidi') {
+      const r = await U.decidi(b.id, b.esito, b.nota);
+      if (b.esito === 'si' && r.dati && r.dati.ads) {   // approvazione dell'Ads manager: ora (e solo ora) si tocca la campagna
+        try { r.ads = await ADS.esegui(r.dati.ads); await U.registraOrdine({ piano: 'ads', agente: 'Ads manager', ordine: 'ads_' + r.dati.ads.azione, descrizione: r.ads, esito: 'inviato' }); }
+        catch (e) { r.errore_ads = e.message; await U.registraOrdine({ piano: 'ads', agente: 'Ads manager', ordine: 'ads_' + r.dati.ads.azione, esito: 'errore', errore: e.message }).catch(() => {}); }
+      }
+      return res.status(200).json(r);
+    }
+    if (io && b.azione === 'ads_proponi') { const a = await ADS.analisi(); return res.status(200).json({ proposte: await ADS.proponi(a) }); }
     if (io && b.azione === 'stato') {
       if (!U.STATI.includes(b.stato)) return res.status(400).json({ errore: 'Stato non valido' });
       return res.status(200).json(await U.cambiaStato(b.id, b.stato, 'spostato a mano: ' + b.stato));
