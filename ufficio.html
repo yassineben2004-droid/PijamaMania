@@ -507,7 +507,7 @@ async function invia(A, testo, audio) {
   aggiungiMsg(A, 'io', testo || '🎤 Vocale…'); const mio = conversazioni[chiaveChat(A)].length - 1;
   aggiungiMsg(A, 'ai', `${A.pers.nome} sta ${audio ? 'ascoltando' : 'scrivendo'}…`, { pensa: true });
   try {
-    const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+    const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined,
       body: JSON.stringify({ azione: 'chat', piano: pianoAperto.id, agente: A.a.nome, nome: A.pers.nome, messaggio: testo, storia, audio, voce: voceOn || inChiamata }) });
     const j = await r.json().catch(() => ({}));
     conversazioni[chiaveChat(A)].pop();
@@ -516,7 +516,7 @@ async function invia(A, testo, audio) {
     aggiungiMsg(A, 'ai', risposta, { ordine: j.ordine, claude: j.claude });
     if (voceOn || inChiamata) await parla(A, risposta);
     return risposta;
-  } catch (e) { conversazioni[chiaveChat(A)].pop(); aggiungiMsg(A, 'ai', '⚠️ Senza rete, riprova.'); }
+  } catch (e) { conversazioni[chiaveChat(A)].pop(); const m = e?.name === 'TimeoutError' ? '⚠️ Ci ho messo troppo, riprova.' : '⚠️ Senza rete, riprova.'; aggiungiMsg(A, 'ai', m); return m; }
 }
 
 /* ---------- voce: vocali, risposte lette, chiamata ---------- */
@@ -534,8 +534,13 @@ function parla(A, testo) {
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(testo.replace(/[*_#`>]/g, '').replace(/https?:\/\/\S+/g, '').slice(0, 900));
     u.lang = 'it-IT'; const v = voceDi(A); if (v) u.voice = v; u.rate = 1.04;
-    u.onend = u.onerror = () => ok();
-    $('chiamata').classList.add('parla'); u.addEventListener('end', () => $('chiamata').classList.remove('parla'));
+    let finito = false; const fine = () => { if (finito) return; finito = true; clearTimeout(t1); clearTimeout(t2); $('chiamata').classList.remove('parla'); ok(); };
+    u.onend = u.onerror = fine;
+    // iPhone: se la voce non parte entro 2,5 s (o non avvisa di aver finito) si va avanti lo stesso
+    let partita = false; u.onstart = () => { partita = true; };
+    const t1 = setTimeout(() => { if (!partita && !speechSynthesis.speaking) fine(); }, 2500);
+    const t2 = setTimeout(fine, 4000 + u.text.length * 90);
+    $('chiamata').classList.add('parla');
     speechSynthesis.speak(u);
   });
 }
@@ -576,6 +581,7 @@ async function chiama(A) {
   $('chAv').innerHTML = avatarCss(A.pers); $('chNome').textContent = A.pers.nome; $('chiamata').classList.remove('nascosto');
   const stato = t => { $('chStato').textContent = t; };
   speechSynthesis.cancel();
+  try { speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch (e) { }   // sblocca la voce su iPhone (serve un tocco)
   await parla(A, `Ciao, sono ${A.pers.nome}. Dimmi pure.`);
   while (inChiamata) {
     stato('Ti ascolto… parla pure'); $('chiamata').classList.add('ascolta');
