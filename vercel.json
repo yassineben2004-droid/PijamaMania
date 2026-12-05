@@ -101,5 +101,11 @@
       "destination": "/",
       "permanent": false
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/c-ufficio?cron=report",
+      "schedule": "30 20 * * *"
+    }
   ]
 }

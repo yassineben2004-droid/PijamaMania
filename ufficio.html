@@ -65,6 +65,10 @@ a{color:var(--blu);text-decoration:none}
 .chi .x{margin-left:auto;width:32px;height:32px;border-radius:50%;background:#f0f1f3;display:grid;place-items:center;color:var(--t2);flex:none;align-self:flex-start}
 .stato{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:#f2f4f7;margin-top:12px}
 .compito{color:var(--t2);font-size:13.5px;margin-top:10px}
+.fin td,.fin th{font-size:12.5px;padding:7px 6px;border-top:1px solid #f0f1f3;text-align:right;font-variant-numeric:tabular-nums}.fin{width:100%;border-collapse:collapse;border:1px solid var(--linea);border-radius:14px;overflow:hidden;background:#fff}
+.fin th{font-size:10.5px;color:var(--t3);text-transform:uppercase;font-weight:600;border-top:0}.fin td:first-child,.fin th:first-child{text-align:left}.fin .neg{color:var(--rosso)}.fin .pos{color:#14804a}
+.fin button{font:inherit;font-size:11.5px;font-weight:600;border:1px solid var(--linea);border-radius:8px;padding:3px 7px;background:#fff}.costo-st{color:#b26b00;font-size:10.5px}.costo-def{color:#14804a;font-size:10.5px}
+.report{background:#f6f8fb;border:1px solid var(--linea);border-radius:14px;padding:12px;font-size:13px;white-space:pre-line}
 .sez{font-size:11.5px;font-weight:650;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin:18px 0 8px}
 .righe{list-style:none;margin:0;padding:0;border:1px solid var(--linea);border-radius:14px;overflow:hidden}
 .righe li{font-size:13.5px;padding:9px 12px;border-top:1px solid #f0f1f3;background:#fff}
@@ -453,11 +457,11 @@ function intestazione() {
   } else {
     const p = pianoAperto, i = [...dati.piani].reverse().findIndex(x => x.id === p.id);
     $('tit').textContent = p.nome; $('indietro').classList.remove('nascosto');
-    $('sottotit').textContent = `${i === 0 ? 'Piano terra' : 'Piano ' + i} · ${p.tipo === 'store' ? 'store' : p.tipo === 'cantiere' ? 'in costruzione' : 'team'} · ${(p.agenti || []).length} agenti`;
+    $('sottotit').textContent = `${i === 0 ? 'Piano terra' : 'Piano ' + i} · ${p.tipo === 'store' ? 'store' : p.tipo === 'cantiere' ? 'in costruzione' : p.tipo === 'finanza' ? 'conti' : 'team'} · ${(p.agenti || []).length} agenti`;
   }
   registro();
 }
-function apriFoglio(html) { $('foglio').innerHTML = `<div class="maniglia"></div>${html}`; $('foglio').scrollTop = 0; $('foglio').classList.add('aperto'); }
+function apriFoglio(html) { delete $('foglio').dataset.fin; $('foglio').innerHTML = `<div class="maniglia"></div>${html}`; $('foglio').scrollTop = 0; $('foglio').classList.add('aperto'); }
 function chiudiFoglio() { $('foglio').classList.remove('aperto'); }
 $('foglio').addEventListener('click', e => { if (e.target.closest('[data-x]')) chiudiFoglio(); const t = e.target.closest('[data-ag]'); if (t) schedaAgente(+t.dataset.ag); });
 
@@ -632,10 +636,96 @@ function schedaAgente(k) {
     const cl = e.target.closest('[data-claude]'); if (cl) apriClaude(c[+cl.dataset.claude].claude);
   });
 }
+
+/* ---------- piano Finanza (numeri veri da Stripe, costi, spese, report) ---------- */
+let fin = null, finPeriodo = 30;
+const eur = c => c == null ? '—' : (c / 100).toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' €';
+const eur2 = c => c == null ? '—' : (c / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+async function caricaFinanza() {
+  const da = new Date(Date.now() - (finPeriodo - 1) * 86400e3).toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' });
+  try { const r = await fetch('/api/c-ufficio?finanza=1&da=' + da, { credentials: 'same-origin' }); if (!r.ok) return; fin = await r.json(); } catch (e) { return; }
+  const p = dati?.piani.find(x => x.tipo === 'finanza'); if (!p) return;
+  const oggi = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' }), g = fin.conto.giorni[oggi] || { profitto: 0, ordini: 0 }, t = fin.conto.totale;
+  p.kpi = [{ l: 'Oggi', v: eur(g.profitto) }, { l: 'Ordini oggi', v: String(g.ordini) }, { l: finPeriodo + ' giorni', v: eur(t.profitto) }, { l: 'Margine', v: (t.margine ?? 0) + '%' }];
+  p.allarmi = [];
+  if (!fin.stripe) p.allarmi.push('Manca STRIPE_SECRET_KEY su Vercel: niente incassi');
+  if (t.pezzi_senza_costo) p.allarmi.push(`${t.pezzi_senza_costo} pezzi venduti senza costo: il profitto è gonfiato`);
+  const inPerdita = fin.conto.prodotti.filter(x => x.costo_unit != null && x.profitto < 0);
+  if (inPerdita.length) p.allarmi.push('In perdita: ' + inPerdita.map(x => x.nome).slice(0, 3).join(', '));
+  p.stato = inPerdita.length || !fin.stripe ? 'rosso' : t.pezzi_senza_costo ? 'giallo' : 'verde';
+  (p.agenti || []).forEach(a => {
+    if (a.nome === 'Contabile') a.righe = Object.entries(fin.conto.store).map(([k, x]) => `${fin.conto.store_nomi[k] || k}: ${x.ordini} ordini · incassato ${eur(x.incassato)} · profitto ${eur(x.profitto)}`);
+    if (a.nome === 'Analista costi') a.righe = fin.costi.slice(0, 8).map(c => `${c.prodotto}: ${c.definitivo != null ? eur2(c.definitivo) + ' definitivo' : c.stimato != null ? eur2(c.stimato) + ' stimato' : '—'}${c.spedizione ? ' + sped. ' + eur2(c.spedizione) : ''}`);
+    if (a.nome === 'Controllo margini') a.righe = fin.conto.prodotti.slice(0, 8).map(x => `${x.nome}: ${x.pezzi} pz · ${x.margine == null || x.costo_unit == null ? 'costo mancante' : 'margine ' + x.margine + '%'}`);
+    if (a.nome === 'Report serale') a.righe = fin.report ? [fin.report.titolo.replace(/^💶 /, '') + ' (' + fin.report.giorno + ')', ...String(fin.report.corpo).split('\n')] : ['Il primo report arriva stasera alle 21:30'];
+  });
+  if (pianoAperto && pianoAperto.tipo === 'finanza' && $('foglio').classList.contains('aperto') && $('foglio').dataset.fin) schedaFinanza();
+}
+function schedaFinanza() {
+  const p = pianoAperto, c = fin?.conto;
+  if (!fin) { apriFoglio(`<div class="chi"><div><h2>Finanza</h2><div class="ruolo">Sto leggendo i conti…</div></div><button class="x" data-x>✕</button></div>`); caricaFinanza().then(() => fin && schedaFinanza()); return; }
+  const t = c.totale, nomi = c.store_nomi;
+  apriFoglio(`<div class="chi"><div><h2>Finanza</h2><div class="ruolo">Ultimi ${finPeriodo} giorni · numeri veri da Stripe</div></div><button class="x" data-x>✕</button></div>
+    <div class="ordini" style="grid-template-columns:repeat(3,1fr);margin-top:12px">${[7, 30, 90].map(n => `<button data-per="${n}" style="text-align:center;${n === finPeriodo ? 'background:var(--ink);color:#fff' : ''}">${n} giorni</button>`).join('')}</div>
+    <div class="kpi"><div><b>${eur(t.incassato)}</b><span>Incassato</span></div><div><b>${eur(t.merce + t.commissioni + t.spese + t.rimborsi)}</b><span>Costi</span></div><div><b class="${t.profitto < 0 ? 'neg' : ''}">${eur(t.profitto)}</b><span>Profitto</span></div><div><b>${t.margine ?? 0}%</b><span>Margine</span></div></div>
+    ${(p.allarmi || []).map(a => `<div class="allarme rosso"><span class="dot rosso"></span><span>${esc(a)}</span></div>`).join('')}
+    <div class="sez">Dove vanno i soldi</div>
+    <table class="fin"><tr><th>Voce</th><th>Importo</th></tr>
+      <tr><td>Incassato (${t.ordini} ordini)</td><td>${eur2(t.incassato)}</td></tr>
+      <tr><td>Rimborsi</td><td class="neg">−${eur2(t.rimborsi)}</td></tr>
+      <tr><td>Commissioni Stripe${c.commissioni_esatte ? '' : ' (in parte stimate)'}</td><td class="neg">−${eur2(t.commissioni)}</td></tr>
+      <tr><td>Merce + spedizione</td><td class="neg">−${eur2(t.merce)}</td></tr>
+      <tr><td>Spese (ads, crediti…)</td><td class="neg">−${eur2(t.spese)}</td></tr>
+      <tr><td><b>Profitto</b></td><td class="${t.profitto < 0 ? 'neg' : 'pos'}"><b>${eur2(t.profitto)}</b></td></tr></table>
+    ${Object.keys(c.store).length ? `<div class="sez">Per store</div><table class="fin"><tr><th>Store</th><th>Ord.</th><th>Incass.</th><th>Profitto</th></tr>
+      ${Object.entries(c.store).sort((a, b) => b[1].incassato - a[1].incassato).map(([k, x]) => `<tr><td>${esc(nomi[k] || k)}</td><td>${x.ordini}</td><td>${eur(x.incassato)}</td><td class="${x.profitto < 0 ? 'neg' : 'pos'}">${eur(x.profitto)}</td></tr>`).join('')}</table>` : ''}
+    <div class="sez">Prodotti venduti · costo unitario</div>
+    ${c.prodotti.length ? `<table class="fin"><tr><th>Prodotto</th><th>Pz</th><th>Costo</th><th>Marg.</th></tr>
+      ${c.prodotti.slice(0, 25).map((x, i) => `<tr><td>${esc(x.nome)}<br><small style="color:var(--t3)">${esc(nomi[x.store] || x.store)}</small></td><td>${x.pezzi}</td>
+        <td>${x.costo_unit != null ? eur2(x.costo_unit) + `<br><span class="costo-${x.costo_tipo === 'definitivo' ? 'def' : 'st'}">${x.costo_tipo}</span>` : `<button data-stima="${i}">✦ Stima</button>`}<br><button data-costo="${i}" style="margin-top:3px">✎</button></td>
+        <td class="${x.margine != null && x.costo_unit != null && x.margine < 0 ? 'neg' : ''}">${x.costo_unit != null ? x.margine + '%' : '—'}</td></tr>`).join('')}</table>`
+      : '<ul class="righe"><li>Nessuna vendita in questo periodo.</li></ul>'}
+    <div id="modFin"></div>
+    <div class="sez">Stima il costo di un prodotto nuovo</div>
+    <form class="modulo" id="fStima"><input name="prodotto" placeholder="Nome prodotto (es. guanto karate per gatti)" required autocomplete="off"><input name="link" placeholder="Link fornitore o competitor (facoltativo)" autocomplete="off"><input name="prezzo" placeholder="Prezzo di vendita € (facoltativo)" inputmode="decimal" autocomplete="off"><button type="submit" class="pill vetro" style="width:100%;justify-content:center">✦ Stima con l'Analista costi</button></form>
+    <div class="sez">Spese · ${eur2(t.spese)}</div>
+    <form class="modulo" id="fSpesa"><select name="voce" style="width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--linea);border-radius:10px;margin-bottom:8px;background:#fff">${fin.voci.map(v => `<option>${esc(v)}</option>`).join('')}</select>
+      <select name="store" style="width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--linea);border-radius:10px;margin-bottom:8px;background:#fff"><option value="">Tutti gli store</option>${Object.entries(nomi).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select>
+      <input name="importo" placeholder="Importo €" inputmode="decimal" required autocomplete="off"><input name="nota" placeholder="Nota (facoltativa)" autocomplete="off"><button type="submit" class="pill vetro" style="width:100%;justify-content:center">+ Aggiungi spesa di oggi</button></form>
+    ${c.spese.length ? `<ul class="righe" style="margin-top:8px">${c.spese.slice(0, 10).map(x => `<li>${esc(String(x.giorno).slice(0, 10))} · ${esc(x.voce)}${x.store ? ' · ' + esc(nomi[x.store] || x.store) : ''} · <b>${eur2(x.importo)}</b>${x.nota ? '<br><small style="color:var(--t3)">' + esc(x.nota) + '</small>' : ''} <button data-del="${x.id}" style="float:right;border:0;background:none;color:var(--t3)">✕</button></li>`).join('')}</ul>` : ''}
+    <div class="sez">Report serale</div>
+    <div class="report">${fin.report ? '<b>' + esc(fin.report.titolo) + '</b> · ' + esc(fin.report.giorno) + '\n' + esc(fin.report.corpo) : 'Il primo report arriva stasera alle 21:30.'}</div>
+    <button class="pill vetro" id="reportOra" style="width:100%;justify-content:center;margin-top:8px">📨 Mandami il report adesso</button>
+    <div class="sez">Team</div><div class="team">${agenti.map(A => `<button data-ag="${A.k}">${avatarCss(A.pers)}<div><b>${esc(A.pers.nome)}</b><span>${esc(A.a.nome)}</span></div><span class="dot ${A.a.stato || 'verde'}"></span></button>`).join('')}</div>`);
+  $('foglio').dataset.fin = '1';
+  const post = async (body, btn) => {
+    if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = '…'; }
+    try { const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.errore || 'errore ' + r.status); return j;
+    } catch (e) { alert('⚠️ ' + e.message); if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t; } return null; }
+  };
+  const f = $('foglio');
+  f.querySelectorAll('[data-per]').forEach(b => b.onclick = async () => { finPeriodo = +b.dataset.per; fin = null; schedaFinanza(); });
+  f.querySelectorAll('[data-stima]').forEach(b => b.onclick = async () => { const x = c.prodotti[+b.dataset.stima];
+    const j = await post({ azione: 'stima_costo', prodotto: x.nome, store: x.store, prezzo: x.pezzi ? (x.ricavi / x.pezzi / 100).toFixed(2) : '' }, b);
+    if (j) { alert(`✦ ${x.nome}: ~${j.stima.costo_eur} € + sped. ${j.stima.spedizione_eur} € (${j.stima.affidabilita})\n${j.stima.spiegazione || ''}`); await caricaFinanza(); schedaFinanza(); } });
+  f.querySelectorAll('[data-costo]').forEach(b => b.onclick = () => { const x = c.prodotti[+b.dataset.costo];
+    $('modFin').innerHTML = `<div class="sez">Costo di ${esc(x.nome)}</div><form class="modulo" id="fCosto"><label>Costo definitivo dal tuo fornitore (€ al pezzo)</label><input name="definitivo" inputmode="decimal" placeholder="es. 7,40" autocomplete="off"><label>Spedizione al pezzo (€)</label><input name="spedizione" inputmode="decimal" placeholder="es. 3,20" autocomplete="off"><button type="submit" class="pill vetro" style="width:100%;justify-content:center">Salva costo</button></form>`;
+    $('modFin').scrollIntoView({ behavior: 'smooth' });
+    $('fCosto').onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); Object.keys(d).forEach(k => d[k] === '' && delete d[k]);
+      if (await post({ azione: 'costo', prodotto: x.nome, store: x.store, fonte: 'fornitore privato', ...d }, e.submitter)) { await caricaFinanza(); schedaFinanza(); } }; });
+  $('fStima').onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target));
+    const j = await post({ azione: 'stima_costo', ...d }, e.submitter);
+    if (j) { alert(`✦ ${d.prodotto}: ~${j.stima.costo_eur} € + sped. ${j.stima.spedizione_eur} € (${j.stima.affidabilita})\n${j.stima.spiegazione || ''}${(j.stima.competitor || []).length ? '\nCompetitor: ' + j.stima.competitor.map(x => x.nome + ' ' + x.prezzo_eur + '€').join(', ') : ''}`); await caricaFinanza(); schedaFinanza(); } };
+  $('fSpesa').onsubmit = async e => { e.preventDefault(); if (await post({ azione: 'spesa', ...Object.fromEntries(new FormData(e.target)) }, e.submitter)) { await caricaFinanza(); schedaFinanza(); } };
+  f.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (confirm('Elimino questa spesa?') && await post({ azione: 'elimina_spesa', id: b.dataset.del })) { await caricaFinanza(); schedaFinanza(); } });
+  $('reportOra').onclick = async e => { const j = await post({ azione: 'report', forza: true }, e.target); if (j) { e.target.textContent = '✓ Inviato sul telefono'; await caricaFinanza(); } };
+}
 let approvazioni = [];
 function schedaPiano() {
   const p = pianoAperto;
   if (p.tipo === 'lobby') return schedaLobby();
+  if (p.tipo === 'finanza') return schedaFinanza();
   apriFoglio(`<div class="chi"><div><h2>${esc(p.nome)}</h2><div class="ruolo">${esc(p.sottotitolo || '')}</div></div><button class="x" data-x>✕</button></div>
     ${p.kpi?.length ? `<div class="kpi">${p.kpi.map(k => `<div><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join('')}</div>` : ''}
     ${(p.allarmi || []).map(a => `<div class="allarme ${/(bloccat|vuota|permesso)/i.test(a) ? 'rosso' : ''}"><span class="dot ${/(bloccat|vuota|permesso)/i.test(a) ? 'rosso' : 'giallo'}"></span><span>${esc(a)}</span></div>`).join('')}
@@ -739,7 +829,7 @@ $('fLogin').addEventListener('submit', async e => {
   if (!r.ok) { $('errLogin').textContent = 'Password sbagliata'; return; }
   $('login').classList.add('nascosto'); caricaApprovazioni(); caricaOrdini();
 });
-function aggiorna() { caricaDati().catch(e => { $('carica').textContent = 'Non riesco a caricare l\'ufficio: ' + e.message; }); caricaApprovazioni(); caricaOrdini(); }
+function aggiorna() { caricaDati().then(caricaFinanza).catch(e => { $('carica').textContent = 'Non riesco a caricare l\'ufficio: ' + e.message; }); caricaApprovazioni(); caricaOrdini(); }
 window.ufficio = { vai, schedaAgente, schedaPiano };  // comodo per i test
 misura(); aggiorna(); setInterval(aggiorna, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) aggiorna(); });
