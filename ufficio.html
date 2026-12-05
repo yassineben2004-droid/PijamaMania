@@ -91,8 +91,21 @@ a{color:var(--blu);text-decoration:none}
 .msg.ai .proposta small{display:block;color:var(--t3);font-weight:500}
 .msg.pensa{color:var(--t3)}
 .scrivi{display:flex;gap:8px;margin-top:10px;position:sticky;bottom:0;background:#fffffff7;padding-top:6px}
-.scrivi input{flex:1;font:inherit;font-size:16px;padding:11px 13px;border:1px solid var(--linea);border-radius:999px;outline:none}
+.scrivi input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 13px;border:1px solid var(--linea);border-radius:999px;outline:none}
 .scrivi button{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;font-size:17px;flex:none}
+.scrivi .mic{background:#eef1f5;color:var(--ink)}
+.scrivi .mic.rec{background:var(--rosso);color:#fff;animation:pulsa 1.2s infinite}
+.vocebar{display:flex;gap:8px;margin-top:8px}
+.vocebar button{flex:1;border:1px solid var(--linea);border-radius:999px;padding:8px 10px;font-size:12.5px;font-weight:600;background:#fff}
+.vocebar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.vocebar button.chiama.on{background:var(--verde);border-color:var(--verde)}
+#chiamata{position:fixed;inset:0;z-index:8;background:linear-gradient(180deg,#141821f2,#1d2333f7);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px}
+#chiamata .avatar{width:120px;height:120px;box-shadow:0 0 0 6px #ffffff22}
+#chiamata.parla .avatar{animation:onda 1s infinite}
+#chiamata.ascolta .avatar{box-shadow:0 0 0 6px #1fa97188}
+@keyframes onda{50%{box-shadow:0 0 0 16px #ffffff14}}
+#chiamata h2{margin:0;font-size:24px}#chiamata p{margin:0;color:#c7cbd4;font-size:14px;text-align:center;max-width:320px;min-height:40px}
+#chiamata .giu{width:66px;height:66px;border-radius:50%;background:var(--rosso);color:#fff;font-size:26px;margin-top:20px}
 .ordini button small{display:block;font-weight:500;color:var(--t3);font-size:11.5px}
 .presto{font-size:12.5px;color:var(--t3);margin-top:8px}
 .team{display:flex;flex-direction:column;gap:8px}
@@ -124,6 +137,7 @@ a{color:var(--blu);text-decoration:none}
 <section id="live" class="vetro"><header id="liveTesta"><span class="rec"></span>Dal vivo<span class="fr">⌄</span></header><ol id="liveLista"></ol></section>
 <section id="foglio"></section>
 <div id="velo"></div>
+<div id="chiamata" class="nascosto"><div id="chAv"></div><h2 id="chNome"></h2><p id="chStato">Ti ascolto…</p><button class="giu" id="chGiu" aria-label="Chiudi la chiamata">✕</button></div>
 <div id="login" class="nascosto"><form id="fLogin"><h3>Ufficio</h3><p>Stessa password della Centrale.</p>
   <input type="password" id="pw" autocomplete="current-password" placeholder="Password" required><div class="err" id="errLogin"></div><button type="submit">Entra</button></form></div>
 
@@ -487,18 +501,95 @@ function disegnaChat(A) {
     || `<div class="msg ai">Ciao, sono ${esc(A.pers.nome)} 👋 Chiedimi come va ${esc(pianoAperto.nome)} o dimmi cosa fare.</div>`;
   const f = $('foglio'); f.scrollTop = f.scrollHeight;
 }
-async function invia(A, testo) {
-  testo = testo.trim(); if (!testo) return;
+async function invia(A, testo, audio) {
+  testo = (testo || '').trim(); if (!testo && !audio) return;
   const storia = (conversazioni[chiaveChat(A)] || []).filter(m => !m.pensa).map(m => ({ ruolo: m.ruolo === 'io' ? 'io' : 'ai', testo: m.testo }));
-  aggiungiMsg(A, 'io', testo); aggiungiMsg(A, 'ai', `${A.pers.nome} sta scrivendo…`, { pensa: true });
+  aggiungiMsg(A, 'io', testo || '🎤 Vocale…'); const mio = conversazioni[chiaveChat(A)].length - 1;
+  aggiungiMsg(A, 'ai', `${A.pers.nome} sta ${audio ? 'ascoltando' : 'scrivendo'}…`, { pensa: true });
   try {
     const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ azione: 'chat', piano: pianoAperto.id, agente: A.a.nome, nome: A.pers.nome, messaggio: testo, storia }) });
+      body: JSON.stringify({ azione: 'chat', piano: pianoAperto.id, agente: A.a.nome, nome: A.pers.nome, messaggio: testo, storia, audio, voce: voceOn || inChiamata }) });
     const j = await r.json().catch(() => ({}));
     conversazioni[chiaveChat(A)].pop();
-    aggiungiMsg(A, 'ai', j.risposta || ('⚠️ ' + (j.errore || 'nessuna risposta')), { ordine: j.ordine, claude: j.claude });
+    if (audio && j.trascrizione) conversazioni[chiaveChat(A)][mio].testo = '🎤 ' + j.trascrizione;
+    const risposta = j.risposta || ('⚠️ ' + (j.errore || 'nessuna risposta'));
+    aggiungiMsg(A, 'ai', risposta, { ordine: j.ordine, claude: j.claude });
+    if (voceOn || inChiamata) await parla(A, risposta);
+    return risposta;
   } catch (e) { conversazioni[chiaveChat(A)].pop(); aggiungiMsg(A, 'ai', '⚠️ Senza rete, riprova.'); }
 }
+
+/* ---------- voce: vocali, risposte lette, chiamata ---------- */
+let voceOn = (() => { try { return localStorage.getItem('uff_voce') === '1'; } catch (e) { return false; } })(), inChiamata = false, rec = null;
+function voceDi(A) {
+  const v = speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang));
+  if (!v.length) return null;
+  const femm = /a$|e$/i.test(A.pers.nome) && !/^(Andrea|Simone|Gabriele|Emanuele|Samuele|Davide)$/.test(A.pers.nome);
+  const pref = v.filter(x => femm ? /alice|federica|elsa|paola|female|donna|google italiano/i.test(x.name) : /luca|diego|cosimo|male|uomo/i.test(x.name));
+  return (pref.length ? pref : v)[hash(A.pers.nome) % (pref.length || v.length)];
+}
+function parla(A, testo) {
+  return new Promise(ok => {
+    if (!('speechSynthesis' in window)) return ok();
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(testo.replace(/[*_#`>]/g, '').replace(/https?:\/\/\S+/g, '').slice(0, 900));
+    u.lang = 'it-IT'; const v = voceDi(A); if (v) u.voice = v; u.rate = 1.04;
+    u.onend = u.onerror = () => ok();
+    $('chiamata').classList.add('parla'); u.addEventListener('end', () => $('chiamata').classList.remove('parla'));
+    speechSynthesis.speak(u);
+  });
+}
+const tipoAudio = () => ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+const aBase64 = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(b); });
+async function avviaRegistrazione({ silenzio } = {}) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  const tipo = tipoAudio(), mr = new MediaRecorder(stream, tipo ? { mimeType: tipo, audioBitsPerSecond: 32000 } : undefined), pezzi = [];
+  mr.ondataavailable = e => e.data.size && pezzi.push(e.data);
+  const fatto = new Promise(ok => { mr.onstop = () => { stream.getTracks().forEach(t => t.stop()); ok(new Blob(pezzi, { type: mr.mimeType || tipo || 'audio/webm' })); }; });
+  mr.start(250);
+  const stop = () => { if (mr.state !== 'inactive') mr.stop(); };
+  const limite = setTimeout(stop, 60000);
+  if (silenzio) {   // chiamata: si ferma da solo dopo 1,4 s di silenzio (quando hai parlato)
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(), an = ctx.createAnalyser(); ctx.createMediaStreamSource(stream).connect(an);
+    const buf = new Uint8Array(an.fftSize); let parlato = false, quiete = 0, ultimo = performance.now();
+    const giro = () => { if (mr.state === 'inactive') { ctx.close(); return; }
+      an.getByteTimeDomainData(buf); let m = 0; for (const x of buf) m = Math.max(m, Math.abs(x - 128));
+      const ora = performance.now(), dt = ora - ultimo; ultimo = ora;
+      if (m > 14) { parlato = true; quiete = 0; } else if (parlato) { quiete += dt; if (quiete > 1400) stop(); }
+      requestAnimationFrame(giro); };
+    giro();
+  }
+  return { stop, fatto: fatto.then(b => { clearTimeout(limite); return b; }) };
+}
+async function registra(A) {
+  const b = $('micBtn');
+  if (rec) { rec.stop(); return; }
+  try { rec = await avviaRegistrazione(); } catch (e) { aggiungiMsg(A, 'ai', '⚠️ Non ho accesso al microfono: consentilo nelle impostazioni del browser.'); return; }
+  b.classList.add('rec'); b.textContent = '■';
+  const blob = await rec.fatto; rec = null; b.classList.remove('rec'); b.textContent = '🎤';
+  if (blob.size < 1500) return;
+  invia(A, '', { mime: blob.type, dati: await aBase64(blob) });
+}
+let agenteChiamata = 0;
+async function chiama(A) {
+  inChiamata = true; agenteChiamata = A.k; chiudiFoglio();
+  $('chAv').innerHTML = avatarCss(A.pers); $('chNome').textContent = A.pers.nome; $('chiamata').classList.remove('nascosto');
+  const stato = t => { $('chStato').textContent = t; };
+  speechSynthesis.cancel();
+  await parla(A, `Ciao, sono ${A.pers.nome}. Dimmi pure.`);
+  while (inChiamata) {
+    stato('Ti ascolto… parla pure'); $('chiamata').classList.add('ascolta');
+    try { rec = await avviaRegistrazione({ silenzio: true }); } catch (e) { stato('Non ho accesso al microfono.'); break; }
+    const blob = await rec.fatto; rec = null; $('chiamata').classList.remove('ascolta');
+    if (!inChiamata) break;
+    if (blob.size < 3000) continue;
+    stato(`${A.pers.nome} ci pensa…`);
+    const r = await invia(A, '', { mime: blob.type, dati: await aBase64(blob) });
+    if (r) stato(r.slice(0, 160));
+  }
+}
+$('chGiu').onclick = () => { inChiamata = false; rec?.stop(); speechSynthesis.cancel(); $('chiamata').classList.add('nascosto'); schedaAgente(agenteChiamata); };
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
 function schedaAgente(k) {
   const A = agenti[k]; if (!A) return;
   const a = A.a, p = pianoAperto, ord = ordiniPiano(p);
@@ -512,8 +603,12 @@ function schedaAgente(k) {
       : catalogo ? '' : '<div class="presto">Accedi per dare ordini.</div>'}
     <div class="sez">Chat con ${esc(A.pers.nome)}</div>
     <div class="chat" id="chatBox" data-k="${k}"></div>
-    <form class="scrivi" id="fChat"><input id="chatIn" placeholder="Scrivi a ${esc(A.pers.nome)}…" autocomplete="off"><button type="submit" aria-label="Invia">↑</button></form>
-    <div class="presto">Risponde con Gemini (gratis). Per i lavori grossi ti propone di aprirli in Claude.</div>`);
+    <form class="scrivi" id="fChat"><input id="chatIn" placeholder="Scrivi a ${esc(A.pers.nome)}…" autocomplete="off"><button type="button" class="mic" id="micBtn" aria-label="Messaggio vocale">🎤</button><button type="submit" aria-label="Invia">↑</button></form>
+    <div class="vocebar"><button id="voceBtn" class="${voceOn ? 'on' : ''}">🔊 Risposte a voce</button><button id="chiamaBtn" class="chiama">📞 Chiama ${esc(A.pers.nome)}</button></div>
+    <div class="presto">Risponde con Gemini (gratis): scrivi o manda un vocale. Per i lavori grossi ti propone di aprirli in Claude.</div>`);
+  $('micBtn').onclick = () => registra(A);
+  $('voceBtn').onclick = e => { voceOn = !voceOn; e.target.classList.toggle('on', voceOn); try { localStorage.setItem('uff_voce', voceOn ? '1' : '0'); } catch (x) { } if (!voceOn) speechSynthesis.cancel(); };
+  $('chiamaBtn').onclick = () => chiama(A);
   disegnaChat(A);
   $('fChat').onsubmit = e => { e.preventDefault(); const v = $('chatIn').value; $('chatIn').value = ''; invia(A, v); };
   $('foglio').querySelectorAll('[data-ord]').forEach(b => b.onclick = () => {
