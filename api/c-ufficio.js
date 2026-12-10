@@ -149,6 +149,11 @@ module.exports = async (req, res) => {
     if (b.azione === 'report') return res.status(200).json(await inviaReport(!!(io && b.forza)));
     if (b.azione === 'prodotto') return res.status(200).json(await U.salvaProdotto(b, agente ? (b.agente || 'agente') : 'Yasso'));
     if (b.azione === 'proponi') {
+      if (agente && b.agente === 'radar' && b.dati) {   // filtro: solo video con un prodotto vero da dropshipping
+        const f = await require('../lib/filtro-prodotti.js').controlla(b.dati);
+        if (f.prodotto === false) return res.status(200).json({ scartata: true, motivo: f.motivo });
+        if (f.cosa) { b.titolo = `🔥 Prodotto caldo: ${f.cosa}${b.dati.punti ? ` (${b.dati.punti} pt)` : ''}`; b.testo = `${f.nicchia ? 'Per: ' + f.nicchia + '\n' : ''}${b.testo || ''}`; }
+      }
       const r = await U.proponi(b, agente ? b.agente : 'Yasso');
       if (r.nuova && b.notifica !== false) {
         await P.inviaATutti({ title: `${ICONE[b.tipo] || '🧠'} Da approvare`, body: String(b.titolo).slice(0, 200),
