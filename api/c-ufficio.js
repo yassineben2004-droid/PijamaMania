@@ -69,7 +69,7 @@ module.exports = async (req, res) => {
       if (agente) return res.status(200).json({ decisioni: await U.decisioniDopo(q.decise_dopo), prodotti: await U.prodotti() });
       if (q.chiave) return res.status(200).json({ chiave: U.chiaveAgenti() });
       if (q.ordini) return res.status(200).json({ catalogo: O.ORDINI && Object.fromEntries(Object.entries(O.ORDINI).map(([k, o]) => [k, { titolo: o.titolo, per: o.per, tipo: o.tipo, spiega: o.spiega, campi: o.campi || [] }])),
-        fatti: await U.ordini(), github: !!process.env.GITHUB_AZIONI, gemini: !!process.env.GEMINI_API_KEY });
+        fatti: await U.ordini(), github: !!(process.env.GITHUB_AZIONI || process.env.UFFICIO_ORDINI), gemini: !!process.env.GEMINI_API_KEY });
       if (q.chat) return res.status(200).json({ storia: await MEM.storia(q.piano, q.agente, 40) });
       if (q.ads) { try { return res.status(200).json({ disponibile: true, ...(await ADS.analisi()) }); } catch (e) { return res.status(200).json({ disponibile: false, errore: e.message, manca: e.manca || null }); } }
       if (q.boss) return res.status(200).json({ briefing: await B.ultimo(), manager: B.MANAGER });
