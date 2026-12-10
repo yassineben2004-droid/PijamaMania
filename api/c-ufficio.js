@@ -21,6 +21,7 @@
 //   Memoria: GET ?chat=1&piano=&agente= → chat salvata · POST {azione:'chat_salva', piano, agente, righe} (turni della chiamata dal vivo)
 //   Agenti: POST {azione:'allarmi', lista:[{piano, nome, testo}]} → notifica (stesso allarme al massimo ogni 12 ore)
 //   Ads manager: GET ?ads=1 → campagne + verdetti · POST {azione:'ads_proponi'} → kill/scala nelle approvazioni (eseguiti solo dopo il sì)
+//   Cacciatore di hook: GET ?creativi=1 → ultime idee · POST {azione:'creativi', store?} → nuove idee adesso (ogni mattina in automatico dopo il Boss)
 //   Boss: GET ?boss=1 → ultimo briefing · POST {azione:'boss', momento:'mattina'|'sera'} → briefing adesso + notifica
 //   Cron Vercel: GET ?cron=mattina (08:20) e ?cron=report (21:30) → briefing del Boss (la sera con i conti) + notifica
 const C = require('../lib/centrale.js');
@@ -32,6 +33,7 @@ const F = require('../lib/finanza.js');
 const B = require('../lib/boss.js');
 const MEM = require('../lib/memoria.js');
 const ADS = require('../lib/ads.js');
+const CR = require('../lib/creativi.js');
 
 const ICONE = { prodotto: '🔎', crediti: '💳', kill: '🪦', store: '🛒', scala: '🚀', contenuti: '🎬', esperimento: '🧪', altro: '🧠' };
 
@@ -56,8 +58,17 @@ const cronOk = req => {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const cron = (req.query || {}).cron;
+  if (req.method === 'GET' && cron === 'creativi') {   // lanciato dal cron del mattino, dopo il Boss
+    if (!cronOk(req)) return res.status(401).json({ errore: 'Solo cron' });
+    try { const r = await CR.genera(); await P.inviaATutti({ title: '💡 Hook e concept del giorno', body: CR.riassunto(r).slice(0, 400), url: '/ufficio#studio', tag: 'creativi-' + r.giorno }).catch(() => {}); return res.status(200).json({ ok: true }); }
+    catch (e) { console.error('cron creativi:', e); return res.status(500).json({ errore: e.message }); }
+  }
   if (req.method === 'GET' && (cron === 'report' || cron === 'mattina')) {
     if (!cronOk(req)) return res.status(401).json({ errore: 'Solo cron' });
+    if (cron === 'mattina' && process.env.CRON_SECRET) {   // il Cacciatore di hook parte in una chiamata a parte (ha bisogno di tempo per cercare sul web)
+      fetch(`https://${req.headers.host}/api/c-ufficio?cron=creativi`, { headers: { authorization: 'Bearer ' + process.env.CRON_SECRET }, signal: AbortSignal.timeout(1500) }).catch(() => {});
+      await new Promise(r => setTimeout(r, 300));
+    }
     try { return res.status(200).json(await inviaBoss(cron === 'mattina' ? 'mattina' : 'sera', false)); }
     catch (e) { console.error('cron boss:', e); return res.status(500).json({ errore: e.message }); }
   }
@@ -72,6 +83,7 @@ module.exports = async (req, res) => {
         fatti: await U.ordini(), github: !!(process.env.GITHUB_AZIONI || process.env.UFFICIO_ORDINI), gemini: !!process.env.GEMINI_API_KEY });
       if (q.chat) return res.status(200).json({ storia: await MEM.storia(q.piano, q.agente, 40) });
       if (q.ads) { try { return res.status(200).json({ disponibile: true, ...(await ADS.analisi()) }); } catch (e) { return res.status(200).json({ disponibile: false, errore: e.message, manca: e.manca || null }); } }
+      if (q.creativi) return res.status(200).json({ creativi: await CR.ultimo() });
       if (q.boss) return res.status(200).json({ briefing: await B.ultimo(), manager: B.MANAGER });
       if (q.finanza) {
         const oggi = C.giornoRoma(), da = C.giornoValido(q.da) ? q.da : C.giornoRoma(new Date(Date.now() - 29 * 86400e3)), a = C.giornoValido(q.a) ? q.a : oggi;
@@ -132,6 +144,7 @@ module.exports = async (req, res) => {
     if (io && b.azione === 'stima_costo') return res.status(200).json(await F.stimaCosto(b));
     if (io && b.azione === 'spesa') return res.status(200).json(await F.salvaSpesa(b));
     if (io && b.azione === 'elimina_spesa') return res.status(200).json(await F.eliminaSpesa(b.id));
+    if (io && b.azione === 'creativi') return res.status(200).json(await CR.genera({ store: b.store }));
     if (io && b.azione === 'boss') return res.status(200).json(await inviaBoss(b.momento, true));
     if (b.azione === 'report') return res.status(200).json(await inviaReport(!!(io && b.forza)));
     if (b.azione === 'prodotto') return res.status(200).json(await U.salvaProdotto(b, agente ? (b.agente || 'agente') : 'Yasso'));

@@ -111,5 +111,10 @@
       "path": "/api/c-ufficio?cron=report",
       "schedule": "30 20 * * *"
     }
-  ]
+  ],
+  "functions": {
+    "api/c-ufficio.js": {
+      "maxDuration": 60
+    }
+  }
 }

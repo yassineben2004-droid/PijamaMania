@@ -775,6 +775,12 @@ function schedaAgente(k) {
     <div class="sez">Cosa sta facendo</div>
     <ul class="righe">${(a.righe?.length ? a.righe : ['Niente da segnalare']).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
     ${a.gestisce?.length ? `<div class="sez">I suoi piani</div><div class="ordini">${a.gestisce.map(id => { const q = dati.piani.find(x => x.id === id); return q ? `<button data-vai="${id}"><span class="dot ${q.stato || 'verde'}"></span> ${esc(q.nome)}<small>${esc((q.allarmi || [])[0] || q.sottotitolo || '')}</small></button>` : ''; }).join('')}</div>` : ''}
+    ${a.nome === 'Cacciatore di hook' ? `<div class="sez">Idee di ${creativi ? esc(creativi.giorno) : 'oggi'}</div>${creativi ? `
+      ${(creativi.store || []).map(st => `<div class="report" style="margin-bottom:8px"><b>${esc(st.nome)}</b>${(st.hook || []).map((h, i) => `\n${i + 1}. «${esc(h.testo)}»\n   ${esc(h.primi_3_secondi || '')}${h.format ? ' · ' + esc(h.format) : ''}${h.perche ? '\n   → ' + esc(h.perche) : ''}`).join('')}${st.concept ? `\n\n💡 ${esc(st.concept.titolo || '')}${(st.concept.scene || []).map(x => '\n   • ' + esc(x)).join('')}${st.concept.audio ? '\n   🎵 ' + esc(st.concept.audio) : ''}` : ''}</div>`).join('')}
+      <div class="sez">Concept virali di qualsiasi nicchia</div>${(creativi.generali || []).map(g => `<div class="report" style="margin-bottom:8px"><b>${esc(g.nicchia)}</b> · ${esc(g.idea)}\n«${esc(g.hook || '')}»${g.prodotto ? '\n🛒 ' + esc(g.prodotto) : ''}${g.perche_adesso ? '\n→ ' + esc(g.perche_adesso) : ''}${g.fonte && /^https?:/.test(g.fonte) ? `\n<a href="${esc(g.fonte)}" target="_blank" rel="noopener">fonte ↗</a>` : ''}</div>`).join('')}`
+      : '<ul class="righe"><li>Le prime idee arrivano domattina dopo il briefing del Boss, oppure chiedile adesso.</li></ul>'}
+      <div class="ordini" style="margin-top:8px"><button data-creativi="">💡 Nuove idee adesso<small>2 store a rotazione + concept di ogni nicchia</small></button>
+      <select id="crStore" style="font:inherit;font-size:15px;padding:10px;border:1px solid var(--linea);border-radius:12px;background:#fff"><option value="">Store a rotazione</option>${dati.piani.filter(x => x.tipo === 'store').map(x => `<option value="${x.id}">Solo ${esc(x.nome)}</option>`).join('')}</select></div>` : ''}
     ${a.tipo === 'boss' ? `<div class="sez">Ultimo briefing</div><div class="report" id="bossBox">${bossUltimo ? '<b>' + esc(bossUltimo.titolo) + '</b> · ' + esc(bossUltimo.giorno) + ' ' + (bossUltimo.momento === 'sera' ? 'sera' : 'mattina') + '\n' + esc(bossUltimo.testo) + '\n' + bossUltimo.priorita.map((x, i) => (i + 1) + '. ' + esc(x)).join('\n') + (bossUltimo.richiami?.length ? '\n\nRichiami:\n' + bossUltimo.richiami.map(r => '• ' + esc(r.piano) + ': ' + esc(r.problema) + ' → ' + esc(r.correzione)).join('\n') : '') + (bossUltimo.lavori?.length ? '\n\nHo fatto partire: ' + bossUltimo.lavori.map(l => esc(l.id.replace('_', ' ')) + ' (' + esc(l.esito) + ')').join(', ') : '') : 'Il primo briefing arriva domattina alle 08:20.'}</div>
       <div class="ordini" style="margin-top:8px"><button data-boss="mattina">☀️ Briefing del mattino adesso<small>priorità + lavori gratis assegnati</small></button><button data-boss="sera">🌙 Chiusura adesso<small>com'è andata + conti</small></button></div>` : ''}
     ${a.link?.length ? `<div class="link">${a.link.filter(l => l.u).map(l => `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)} ↗</a>`).join('')}</div>` : ''}
@@ -786,6 +792,12 @@ function schedaAgente(k) {
     <div class="vocebar"><button id="voceBtn" class="${voceOn ? 'on' : ''}">🔊 Risposte a voce</button><button id="chiamaBtn" class="chiama">📞 Chiama ${esc(A.pers.nome)}</button></div>
     <div class="presto">Risponde con Gemini (gratis): scrivi o manda un vocale. Per i lavori grossi ti propone di aprirli in Claude.</div>`);
   $('foglio').querySelectorAll('[data-vai]').forEach(b => b.onclick = () => vai('piano', b.dataset.vai));
+  $('foglio').querySelectorAll('[data-creativi]').forEach(b => b.onclick = async () => {
+    b.disabled = true; const t = b.innerHTML; b.innerHTML = '💡 Sto cercando sui social e nel radar… (30-40 s)';
+    try { const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'creativi', store: $('crStore')?.value || '' }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.errore || r.status); creativi = j; schedaAgente(k);
+    } catch (e) { b.innerHTML = '⚠️ ' + e.message; setTimeout(() => { b.innerHTML = t; b.disabled = false; }, 4000); }
+  });
   $('foglio').querySelectorAll('[data-boss]').forEach(b => b.onclick = async () => {
     b.disabled = true; const t = b.innerHTML; b.innerHTML = '👑 Il Boss sta scrivendo…';
     try { const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'boss', momento: b.dataset.boss }) });
@@ -902,7 +914,8 @@ function schedaFinanza() {
   f.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (confirm('Elimino questa spesa?') && await post({ azione: 'elimina_spesa', id: b.dataset.del })) { await caricaFinanza(); schedaFinanza(); } });
   $('reportOra').onclick = async e => { const j = await post({ azione: 'report', forza: true }, e.target); if (j) { e.target.textContent = '✓ Inviato sul telefono'; await caricaFinanza(); } };
 }
-let bossUltimo = null, linkCondiviso = '';
+let bossUltimo = null, linkCondiviso = '', creativi = null;
+async function caricaCreativi() { try { const r = await fetch('/api/c-ufficio?creativi=1', { credentials: 'same-origin' }); if (r.ok) creativi = (await r.json()).creativi; } catch (e) { } }
 const RE_REEL = /https:\/\/(www\.|vm\.|vt\.)?(instagram\.com|tiktok\.com|youtube\.com|youtu\.be)\/[^\s"'<>]+/gi;
 function collegaBurner() {
   const f = $('fBurner'); if (!f) return;
@@ -1080,7 +1093,7 @@ function aggiornaCielo() {   // ogni minuto: l'ora vera muove il cielo e accende
   const n = notteDi(oraRoma()); if (Math.abs(n - NOTTE) < .02) return; NOTTE = n; applicaCielo();
   mondo.traverse(o => { if (o.material && o.material.emissiveMap) o.material.emissiveIntensity = NOTTE * 1.1; });
 }
-function aggiorna() { aggiornaCielo(); caricaDati().then(() => { caricaFinanza(); caricaBoss(); caricaAds(); }).catch(e => { $('carica').textContent = 'Non riesco a caricare l\'ufficio: ' + e.message; }); caricaApprovazioni(); caricaOrdini(); }
+function aggiorna() { aggiornaCielo(); caricaDati().then(() => { caricaFinanza(); caricaBoss(); caricaAds(); caricaCreativi(); }).catch(e => { $('carica').textContent = 'Non riesco a caricare l\'ufficio: ' + e.message; }); caricaApprovazioni(); caricaOrdini(); }
 window.ufficio = { vai, schedaAgente, schedaPiano };  // comodo per i test
 misura(); aggiorna(); setInterval(aggiorna, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) aggiorna(); });
