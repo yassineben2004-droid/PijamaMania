@@ -124,6 +124,20 @@ header{display:flex;align-items:center;gap:10px;padding:4px 0 12px}
 .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:5px;vertical-align:1px;background:var(--s2);color:var(--t2)}
 .badge.rimb{color:var(--giu)}.badge.ok{color:var(--su)}
 .altro{display:block;margin:8px auto 0;border:1px solid var(--bordo);background:var(--s2);border-radius:12px;padding:9px 16px;font-size:13px}
+.ord{cursor:pointer;transition:background .12s}.ord:hover,.ord:active{background:var(--s2)}
+.cercaOrd{position:relative;margin:0 0 12px}
+.cercaOrd input{width:100%;box-sizing:border-box;background:var(--s2);border:1px solid var(--bordo);border-radius:12px;color:var(--t1);font-size:14px;padding:10px 38px 10px 34px;-webkit-appearance:none}
+.cercaOrd input::placeholder{color:var(--t3)}
+.cercaOrd input:focus{outline:none;border-color:var(--serie)}
+.cercaOrd .lente{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:14px;pointer-events:none}
+.cercaOrd .x{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--t3);font-size:16px;padding:6px 8px;cursor:pointer}
+.odett{font-size:14px}
+.odett .riga{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--griglia)}
+.odett .riga:last-child{border-bottom:0}
+.odett .k{color:var(--t3);white-space:nowrap}
+.odett .v{text-align:right;font-weight:600;word-break:break-word}
+.odett .v a{color:var(--serie);text-decoration:none}
+.odett .tot{color:var(--soldi);font-weight:800;font-variant-numeric:tabular-nums}
 
 .prod{display:flex;gap:12px;align-items:center;background:var(--s1);border:1px solid var(--bordo);border-radius:var(--r);padding:11px;margin-bottom:8px;transition:opacity .2s}
 .prod.off{opacity:.55}
@@ -327,6 +341,11 @@ nav.barra button.on{color:var(--t1);background:var(--s1)}
     <div class="card">
       <h2>Ordini</h2>
       <p class="sub" id="sOrdini"></p>
+      <div class="cercaOrd">
+        <span class="lente">🔎</span>
+        <input id="qOrd" type="search" enterkeyhint="search" autocomplete="off" placeholder="Cerca per nome, cognome o email…">
+        <button class="x nascosto" id="qOrdX" aria-label="Annulla ricerca">✕</button>
+      </div>
       <div id="lOrdini"></div>
     </div>
 
@@ -509,8 +528,10 @@ function disegnaFiltri() {
   $('fStore').innerHTML = st.map(([k, n]) => `<button class="chip${stato.store === k ? ' on' : ''}" data-s="${k}">${esc(n)}</button>`).join('');
   $('fPeriodo').innerHTML = PERIODI.map(([k, n]) => `<button class="chip${stato.periodo === k ? ' on' : ''}" data-p="${k}">${n}</button>`).join('');
 }
-$('fStore').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { stato.store = b.dataset.s; carica(); } });
-$('fPeriodo').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { stato.periodo = b.dataset.p; carica(); } });
+$('fStore').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { scartaRicerca(); stato.store = b.dataset.s; carica(); } });
+$('fPeriodo').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { scartaRicerca(); stato.periodo = b.dataset.p; carica(); } });
+// azzera lo stato della ricerca senza ridisegnare (ci pensa carica())
+function scartaRicerca() { if (typeof ricercaGiro === 'number') ricercaGiro++; ricercaAttiva = false; clearTimeout(ricercaTimer); const i = $('qOrd'); if (i) { i.value = ''; $('qOrdX').classList.add('nascosto'); } quantiOrdini = 20; }
 $('ricarica').addEventListener('click', () => stato.vista === 'vProd' ? caricaProdotti(true) : stato.vista === 'vUff' ? caricaUfficio() : carica());
 
 /* ---------- caricamento panoramica ---------- */
@@ -555,11 +576,11 @@ function controllaNuovi(ordini) {
   nuovi.forEach(o => { const el = document.querySelector(`[data-ord="${o.id}"]`); if (el) el.classList.add('nuovo'); });
 }
 setInterval(async () => {
-  if (document.visibilityState !== 'visible' || $('app').classList.contains('nascosto')) return;
+  if (document.visibilityState !== 'visible' || $('app').classList.contains('nascosto') || ricercaAttiva) return;
   if (stato.vista === 'vPan' && stato.periodo === 'oggi' && stato.store === 'tutti') return carica();
   try { const d = await api({ da: oggi(), a: oggi(), store: 'tutti' }); nomi = d.store_nomi; controllaNuovi(d.ordini); } catch (e) {}
 }, 45000);
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ultimo && stato.vista === 'vPan') carica(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ultimo && stato.vista === 'vPan' && !ricercaAttiva) carica(); });
 
 /* ---------- calcoli ---------- */
 function riassunto(d) {
@@ -710,15 +731,88 @@ $('gCambia').onclick = () => {
 };
 
 let quantiOrdini = 20;
+let ordiniMap = {};           // id → ordine, per aprire il dettaglio al clic
+let ricercaAttiva = false;    // true mentre mostro risultati di ricerca (blocca i refresh)
+function registra(lista) { (lista || []).forEach(o => { ordiniMap[o.id] = o; }); }
+function rigaOrdine(x) {
+  const n8 = x.id.slice(-8).toUpperCase();
+  const data = x.giorno === oggi() ? 'oggi ' + oraRoma(x.creato) : etG(x.giorno) + ' ' + oraRoma(x.creato);
+  const b = x.rimborsato ? `<span class="badge rimb">${x.rimborsato >= x.importo ? 'rimborsato' : 'rimborso parziale'}</span>` : (x.fornitore ? '<span class="badge ok">al fornitore</span>' : '');
+  return `<div class="ord" data-ord="${esc(x.id)}"><div class="sx"><b>${esc(nomi[x.store] || x.store)}</b> <span style="color:var(--t3);font-size:12px">#${n8}</span>${b}<div class="pr">${esc(x.prodotti.join(' + '))}</div><div class="pr">${esc([x.cliente, x.citta].filter(Boolean).join(' · '))}</div></div><div class="dx">+${eur2(x.importo)}<small>${data}</small></div></div>`;
+}
 function ordini(d) {
+  if (ricercaAttiva) return;   // non sovrascrivere i risultati di ricerca con quelli del periodo
   const o = d.ordini || [];
+  registra(o);
   $('sOrdini').textContent = o.length ? `${num(o.length)} ordini nel periodo, dal più recente` : '';
-  $('lOrdini').innerHTML = o.length ? o.slice(0, quantiOrdini).map(x => {
-    const n8 = x.id.slice(-8).toUpperCase(), data = x.giorno === oggi() ? 'oggi ' + oraRoma(x.creato) : etG(x.giorno) + ' ' + oraRoma(x.creato);
-    const b = x.rimborsato ? `<span class="badge rimb">${x.rimborsato >= x.importo ? 'rimborsato' : 'rimborso parziale'}</span>` : (x.fornitore ? '<span class="badge ok">al fornitore</span>' : '');
-    return `<div class="ord" data-ord="${esc(x.id)}"><div class="sx"><b>${esc(nomi[x.store] || x.store)}</b> <span style="color:var(--t3);font-size:12px">#${n8}</span>${b}<div class="pr">${esc(x.prodotti.join(' + '))}</div><div class="pr">${esc([x.cliente, x.citta].filter(Boolean).join(' · '))}</div></div><div class="dx">+${eur2(x.importo)}<small>${data}</small></div></div>`;
-  }).join('') + (o.length > quantiOrdini ? `<button class="altro" id="altri">Mostra altri ${Math.min(20, o.length - quantiOrdini)}</button>` : '') : '<div class="vuoto">Nessun ordine nel periodo. Il prossimo è dietro l\'angolo 💪</div>';
+  $('lOrdini').innerHTML = o.length ? o.slice(0, quantiOrdini).map(rigaOrdine).join('')
+    + (o.length > quantiOrdini ? `<button class="altro" id="altri">Mostra altri ${Math.min(20, o.length - quantiOrdini)}</button>` : '')
+    : '<div class="vuoto">Nessun ordine nel periodo. Il prossimo è dietro l\'angolo 💪</div>';
   const b = $('altri'); if (b) b.onclick = () => { quantiOrdini += 20; ordini(d); };
+}
+
+/* ---------- ricerca ordini per nome/cognome/email su tutto lo storico ---------- */
+let ricercaGiro = 0, ricercaTimer;
+async function eseguiRicerca(term) {
+  const mio = ++ricercaGiro;
+  ricercaAttiva = true;
+  $('sOrdini').textContent = 'Cerco su tutti gli store, tutto lo storico…';
+  $('lOrdini').innerHTML = '<div class="vuoto">Cerco…</div>';
+  try {
+    const r = await fetch('/api/c-dati?' + new URLSearchParams({ cerca: term, store: stato.store }), { credentials: 'same-origin' });
+    if (mio !== ricercaGiro) return;
+    if (!r.ok) throw new Error('errore ' + r.status);
+    const d = await r.json();
+    if (mio !== ricercaGiro) return;
+    const o = d.risultati || [];
+    registra(o);
+    $('sOrdini').textContent = o.length ? `${num(o.length)} ordini per "${term}" · tutto lo storico` : '';
+    $('lOrdini').innerHTML = o.length ? o.map(rigaOrdine).join('')
+      : `<div class="vuoto">${d.errore ? 'Stripe non risponde, riprova tra poco.' : 'Nessun ordine per "' + esc(term) + '". Prova solo il cognome o l\'email.'}</div>`;
+  } catch (e) {
+    if (mio !== ricercaGiro) return;
+    $('lOrdini').innerHTML = `<div class="vuoto">Non riesco a cercare ora (${esc(e.message)}).</div>`;
+  }
+}
+function annullaRicerca() {
+  ++ricercaGiro; ricercaAttiva = false; clearTimeout(ricercaTimer);
+  $('qOrd').value = ''; $('qOrdX').classList.add('nascosto');
+  quantiOrdini = 20; if (ultimo) ordini(ultimo.d);
+}
+$('qOrd').addEventListener('input', () => {
+  const v = $('qOrd').value.trim();
+  $('qOrdX').classList.toggle('nascosto', !v);
+  clearTimeout(ricercaTimer);
+  if (!v) return annullaRicerca();
+  if (v.length < 2) return;
+  ricercaTimer = setTimeout(() => eseguiRicerca(v), 350);
+});
+$('qOrd').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(ricercaTimer); const v = $('qOrd').value.trim(); if (v.length >= 2) eseguiRicerca(v); } });
+$('qOrdX').onclick = () => { annullaRicerca(); $('qOrd').focus(); };
+
+/* ---------- dettaglio di un ordine ---------- */
+$('lOrdini').addEventListener('click', e => { const r = e.target.closest('[data-ord]'); if (r && ordiniMap[r.dataset.ord]) dettaglioOrdine(ordiniMap[r.dataset.ord]); });
+function dettaglioOrdine(x) {
+  const n8 = x.id.slice(-8).toUpperCase();
+  const quando = (x.giorno === oggi() ? 'oggi' : etG(x.giorno)) + ' alle ' + oraRoma(x.creato);
+  const stat = x.rimborsato
+    ? `<span class="badge rimb">${x.rimborsato >= x.importo ? 'rimborsato' : 'rimborso parziale'}</span>`
+    : (x.fornitore ? '<span class="badge ok">inviato al fornitore</span>' : '<span class="badge ok">pagato</span>');
+  const indirizzo = [x.via, [x.cap, x.citta, x.prov].filter(Boolean).join(' '), x.paese && x.paese !== 'IT' ? x.paese : ''].filter(Boolean);
+  const riga = (k, v) => v ? `<div class="riga"><span class="k">${k}</span><span class="v">${v}</span></div>` : '';
+  apriFoglio(`<div class="maniglia"></div>
+    <h3>${esc(nomi[x.store] || x.store)} · #${n8}</h3>
+    <p class="sub">${quando} ${stat}</p>
+    <div class="odett">
+      ${riga('Prodotti', esc(x.prodotti.join(' + ')))}
+      <div class="riga"><span class="k">Totale pagato</span><span class="v tot">${eur2(x.importo)}</span></div>
+      ${x.rimborsato ? `<div class="riga"><span class="k">Rimborsato</span><span class="v tot" style="color:var(--giu)">-${eur2(x.rimborsato)}</span></div>` : ''}
+      ${riga('Cliente', esc(x.cliente))}
+      ${riga('Email', x.email ? `<a href="mailto:${esc(x.email)}">${esc(x.email)}</a>` : '')}
+      ${riga('Telefono', x.tel ? `<a href="tel:${esc(x.tel)}">${esc(x.tel)}</a>` : '')}
+      ${riga('Indirizzo', indirizzo.length ? indirizzo.map(esc).join('<br>') : '')}
+      ${riga('Pagamento', `<span style="font-size:12px;color:var(--t3)">${esc(x.id)}</span>`)}
+    </div>`);
 }
 
 /* ---------- grafici SVG ---------- */

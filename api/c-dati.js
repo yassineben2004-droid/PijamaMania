@@ -1,11 +1,14 @@
 // CENTRALE — tutti i numeri della dashboard per un periodo.
 //   GET /api/c-dati?da=2026-11-01&a=2026-11-30&store=tutti|pijamamania|…
+//   GET /api/c-dati?cerca=tania anelli&store=tutti   → cerca un ordine per nome/cognome/email su tutto lo storico
 // Ricavi e ordini arrivano da Stripe (sempre esatti), visite e funnel dal database.
 
 const Stripe = require('stripe');
 const C = require('../lib/centrale.js');
 
 const n = v => Number(v) || 0;
+// minuscolo + senza accenti, per confrontare nomi tipo "Anelli" / "ànelli"
+const normalizza = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
 async function datiEventi(da, a, st) {
   const q = (t, extra) => C.db().query(t, [da, a, st, ...(extra || [])]);
@@ -66,22 +69,70 @@ async function datiStripe(da, a, st) {
     if (pi.status !== 'succeeded' || (pi.metadata || {}).ordine_di_prova === 'si') continue;
     const s = C.storeDelPagamento(pi);
     if (!s || (st && s !== st)) continue;
-    const ch = pi.latest_charge && typeof pi.latest_charge === 'object' ? pi.latest_charge : {};
-    const sp = pi.shipping || {};
-    ordini.push({
-      id: pi.id, store: s, creato: pi.created, giorno: C.giornoRoma(new Date(pi.created * 1000)),
-      importo: pi.amount_received || pi.amount, rimborsato: ch.amount_refunded || 0, valuta: pi.currency,
-      prodotti: C.prodottiDelPagamento(pi), cliente: sp.name || '', citta: (sp.address || {}).city || '',
-      fornitore: (pi.metadata || {}).fornitore_inviato === 'si'
-    });
+    ordini.push(ordineDa(pi, s));
   }
   return ordini;
+}
+
+// un pagamento Stripe → oggetto ordine completo (con email e indirizzo per il dettaglio)
+function ordineDa(pi, s) {
+  const ch = pi.latest_charge && typeof pi.latest_charge === 'object' ? pi.latest_charge : {};
+  const bd = ch.billing_details || {};
+  const sp = pi.shipping || {};
+  const a = sp.address || {};
+  return {
+    id: pi.id, store: s, creato: pi.created, giorno: C.giornoRoma(new Date(pi.created * 1000)),
+    importo: pi.amount_received || pi.amount, rimborsato: ch.amount_refunded || 0, valuta: pi.currency,
+    prodotti: C.prodottiDelPagamento(pi), cliente: sp.name || bd.name || '',
+    email: pi.receipt_email || bd.email || '', tel: sp.phone || bd.phone || '',
+    via: a.line1 || '', cap: a.postal_code || '', citta: a.city || '', prov: a.state || '', paese: a.country || '',
+    fornitore: (pi.metadata || {}).fornitore_inviato === 'si'
+  };
+}
+
+// cerca un ordine su TUTTO lo storico Stripe per nome, cognome o email
+async function cercaOrdini(term, st) {
+  const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+  const q = normalizza(term);
+  const gte = Math.floor(Date.now() / 1000) - 400 * 86400;   // tutto lo storico utile
+  const out = [];
+  let letti = 0;
+  for await (const pi of stripe.paymentIntents.list({ created: { gte }, limit: 100, expand: ['data.latest_charge'] })) {
+    if (++letti > 8000) break;
+    if (pi.status !== 'succeeded' || (pi.metadata || {}).ordine_di_prova === 'si') continue;
+    const s = C.storeDelPagamento(pi);
+    if (!s || (st && s !== st)) continue;
+    const ch = pi.latest_charge && typeof pi.latest_charge === 'object' ? pi.latest_charge : {};
+    const bd = ch.billing_details || {};
+    const sp = pi.shipping || {};
+    const blob = normalizza([sp.name, bd.name, pi.receipt_email, bd.email].filter(Boolean).join(' '));
+    if (q && !blob.includes(q)) continue;
+    out.push(ordineDa(pi, s));
+  }
+  return out.sort((x, y) => y.creato - x.creato);
 }
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!C.autorizzato(req)) return res.status(401).json({ errore: 'Accesso richiesto' });
   const q = req.query || {};
+
+  // ---- ricerca ordini per nome/cognome/email su tutto lo storico ----
+  const cerca = String(q.cerca || '').trim();
+  if (cerca) {
+    await C.pronto().catch(() => {});   // carica anche gli store dell'agente, se il DB c'è
+    const st = C.STORE[q.store] ? q.store : '';
+    const base = { cerca, store: st || 'tutti',
+      store_nomi: Object.fromEntries(Object.entries(C.STORE).map(([k, s]) => [k, s.nome])) };
+    if (cerca.length < 2) return res.status(200).json({ ...base, risultati: [] });
+    try {
+      return res.status(200).json({ ...base, risultati: await cercaOrdini(cerca, st) });
+    } catch (err) {
+      console.error('c-dati cerca:', err.message);
+      return res.status(200).json({ ...base, risultati: [], errore: 'Stripe non risponde' });
+    }
+  }
+
   const oggi = C.giornoRoma();
   const da = C.giornoValido(q.da) ? q.da : oggi;
   let a = C.giornoValido(q.a) ? q.a : oggi;
