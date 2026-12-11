@@ -22,6 +22,8 @@
 //   Agenti: POST {azione:'allarmi', lista:[{piano, nome, testo}]} → notifica (stesso allarme al massimo ogni 12 ore)
 //   Ads manager: GET ?ads=1 → campagne + verdetti · POST {azione:'ads_proponi'} → kill/scala nelle approvazioni (eseguiti solo dopo il sì)
 //   Cacciatore di hook: GET ?creativi=1 → ultime idee · POST {azione:'creativi', store?} → nuove idee adesso (ogni mattina in automatico dopo il Boss)
+//   Brand e sito: GET ?negozi=1 · POST brand_pacchetto {prodotto, link, note, prezzo} · brand_costruisci {bozza, slug, nome, dominio}
+//                 brand_compra_dominio {slug, dominio, prezzo, conferma:true} (spende!) · brand_collega_dominio · brand_dominio {dominio}
 //   Boss: GET ?boss=1 → ultimo briefing · POST {azione:'boss', momento:'mattina'|'sera'} → briefing adesso + notifica
 //   Cron Vercel: GET ?cron=mattina (08:20) e ?cron=report (21:30) → briefing del Boss (la sera con i conti) + notifica
 const C = require('../lib/centrale.js');
@@ -34,6 +36,7 @@ const B = require('../lib/boss.js');
 const MEM = require('../lib/memoria.js');
 const ADS = require('../lib/ads.js');
 const CR = require('../lib/creativi.js');
+const NEG = require('../lib/negozi.js');
 
 const ICONE = { prodotto: '🔎', crediti: '💳', kill: '🪦', store: '🛒', scala: '🚀', contenuti: '🎬', esperimento: '🧪', altro: '🧠' };
 
@@ -83,6 +86,7 @@ module.exports = async (req, res) => {
         fatti: await U.ordini(), github: !!(process.env.GITHUB_AZIONI || process.env.UFFICIO_ORDINI), gemini: !!process.env.GEMINI_API_KEY });
       if (q.chat) return res.status(200).json({ storia: await MEM.storia(q.piano, q.agente, 40) });
       if (q.ads) { try { return res.status(200).json({ disponibile: true, ...(await ADS.analisi()) }); } catch (e) { return res.status(200).json({ disponibile: false, errore: e.message, manca: e.manca || null }); } }
+      if (q.negozi) return res.status(200).json({ negozi: await NEG.elenco(), vercel: !!process.env.VERCEL_TOKEN, github: !!(process.env.GITHUB_AZIONI || process.env.UFFICIO_ORDINI) });
       if (q.creativi) return res.status(200).json({ creativi: await CR.ultimo() });
       if (q.boss) return res.status(200).json({ briefing: await B.ultimo(), manager: B.MANAGER });
       if (q.finanza) {
@@ -144,6 +148,15 @@ module.exports = async (req, res) => {
     if (io && b.azione === 'stima_costo') return res.status(200).json(await F.stimaCosto(b));
     if (io && b.azione === 'spesa') return res.status(200).json(await F.salvaSpesa(b));
     if (io && b.azione === 'elimina_spesa') return res.status(200).json(await F.eliminaSpesa(b.id));
+    if (io && b.azione === 'brand_pacchetto') return res.status(200).json(await NEG.pacchetto(b));
+    if (io && b.azione === 'brand_costruisci') return res.status(200).json(await NEG.costruisci(b.bozza, { slug: b.slug, nome: b.nome, dominio: b.dominio }));
+    if (io && b.azione === 'brand_compra_dominio') {   // spende soldi: parte solo dal bottone con il prezzo mostrato e confermato
+      if (b.conferma !== true) return res.status(400).json({ errore: 'Serve la conferma esplicita' });
+      return res.status(200).json(await NEG.compraDominio(b.slug, b.dominio, b.prezzo));
+    }
+    if (io && b.azione === 'brand_metti_online') return res.status(200).json(await NEG.metti_online(b.slug, b.nome, b.dominio));
+    if (io && b.azione === 'brand_collega_dominio') return res.status(200).json(await NEG.collegaDominio(b.slug, b.dominio));
+    if (io && b.azione === 'brand_dominio') return res.status(200).json(await NEG.dominio(String(b.dominio || '').toLowerCase().trim()));
     if (io && b.azione === 'creativi') return res.status(200).json(await CR.genera({ store: b.store }));
     if (io && b.azione === 'boss') return res.status(200).json(await inviaBoss(b.momento, true));
     if (b.azione === 'report') return res.status(200).json(await inviaReport(!!(io && b.forza)));

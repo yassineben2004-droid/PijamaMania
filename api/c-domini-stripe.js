@@ -35,7 +35,9 @@ module.exports = async (req, res) => {
     const esistenti = {};
     for await (const d of stripe.paymentMethodDomains.list({ limit: 100 })) esistenti[d.domain_name] = d;
 
-    for (const nome of DOMINI) {
+    try { await C.pronto(); } catch (e) { }   // + i domini degli store creati dall'agente
+    const tutti = [...new Set([...DOMINI, ...Object.values(C.STORE).filter(x => x.dominio).flatMap(x => [x.dominio, 'www.' + x.dominio])])];
+    for (const nome of tutti) {
       let d = esistenti[nome], azione = 'già registrato';
       try {
         if (!d) { d = await stripe.paymentMethodDomains.create({ domain_name: nome }); azione = 'registrato ora'; }

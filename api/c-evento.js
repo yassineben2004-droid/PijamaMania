@@ -19,6 +19,7 @@ module.exports = async (req, res) => {
 
   const ua = String(req.headers['user-agent'] || '');
   if (C.eBot(ua)) return res.status(204).end();
+  if (!C.STORE[b.s]) { try { await C.pronto(); } catch (e) { } }   // store nuovi dell'agente: caricati dal database
   if (!C.STORE[b.s] || !C.EVENTI.includes(b.e) || !ID.test(b.v || '') || !ID.test(b.ss || '')) return res.status(400).end();
 
   const f = C.fonte(b.r, b.u, ua);

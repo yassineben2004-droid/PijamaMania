@@ -516,7 +516,7 @@ function intestazione() {
   } else {
     const p = pianoAperto, i = [...dati.piani].reverse().findIndex(x => x.id === p.id);
     $('tit').textContent = p.nome; $('indietro').classList.remove('nascosto');
-    $('sottotit').textContent = `${i === 0 ? 'Piano terra' : 'Piano ' + i} · ${p.tipo === 'store' ? 'store' : p.tipo === 'cantiere' ? 'in costruzione' : p.tipo === 'finanza' ? 'conti' : p.tipo === 'ads' ? 'campagne' : 'team'} · ${(p.agenti || []).length} agenti`;
+    $('sottotit').textContent = `${i === 0 ? 'Piano terra' : 'Piano ' + i} · ${p.tipo === 'store' ? 'store' : p.tipo === 'cantiere' ? 'in costruzione' : p.tipo === 'finanza' ? 'conti' : p.tipo === 'ads' ? 'campagne' : p.tipo === 'brand' ? 'store' : 'team'} · ${(p.agenti || []).length} agenti`;
   }
   registro();
 }
@@ -971,12 +971,67 @@ function schedaAds() {
       const j = await r.json(); if (!r.ok) throw new Error(j.errore); b.textContent = j.proposte.length ? `✓ ${j.proposte.length} proposte nella Lobby` : 'Niente di nuovo da proporre'; caricaApprovazioni();
     } catch (x) { b.textContent = '⚠️ ' + x.message; } };
 }
+
+/* ---------- piano Brand e sito: da un prodotto a uno store online ---------- */
+let negozi = null;
+async function caricaNegozi() {
+  try { const r = await fetch('/api/c-ufficio?negozi=1', { credentials: 'same-origin' }); if (r.ok) negozi = await r.json(); } catch (e) { }
+  const p = dati?.piani.find(x => x.tipo === 'brand'); if (!p || !negozi) return;
+  const n = negozi.negozi || [], online = n.filter(x => x.stato === 'online'), bozze = n.filter(x => x.stato === 'bozza');
+  p.kpi = [{ l: 'Store creati', v: String(online.length) }, { l: 'Bozze', v: String(bozze.length) }, { l: 'In costruzione', v: String(n.filter(x => x.stato === 'in_costruzione').length) }];
+  p.allarmi = [!negozi.vercel && 'Manca VERCEL_TOKEN su Vercel: lo store si crea su GitHub ma non va online da solo', !negozi.github && 'Manca il token GitHub (UFFICIO_ORDINI)'].filter(Boolean);
+  p.stato = p.allarmi.length ? 'giallo' : 'verde';
+  (p.agenti || []).forEach(a => {
+    if (a.nome === 'Ricercatore brand') a.righe = bozze.slice(0, 6).map(b => `${(b.dati.pacchetto || {}).scheda?.cosa || b.nome}: ${(b.dati.pacchetto || {}).scheda?.verdetto || ''}`);
+    if (a.nome === 'Costruttore store') a.righe = online.concat(n.filter(x => x.stato === 'in_costruzione')).slice(0, 8).map(x => `${x.nome}: ${x.stato}${x.dati.vercel ? ' · ' + x.dati.vercel.url : ''}`);
+    if (a.nome === 'Gestore domini') a.righe = online.slice(0, 8).map(x => `${x.nome}: ${x.dati.dominio_collegato ? '✅ ' + x.dati.dominio_collegato : '⏳ ' + (x.dominio || 'da scegliere')}`);
+  });
+}
+const postU = async (body, btn, attesa) => {
+  const t = btn && btn.innerHTML; if (btn) { btn.disabled = true; btn.innerHTML = attesa || '…'; }
+  try { const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.errore || 'errore ' + r.status); return j;
+  } catch (e) { if (btn) { btn.innerHTML = '⚠️ ' + esc(e.message); setTimeout(() => { btn.innerHTML = t; btn.disabled = false; }, 5000); } return null; }
+};
+function schedaBrand() {
+  const p = pianoAperto, n = negozi?.negozi || [];
+  const bozze = n.filter(x => x.stato === 'bozza'), store = n.filter(x => x.stato !== 'bozza' && x.stato !== 'usata');
+  apriFoglio(`<div class="chi"><div><h2>Brand e sito</h2><div class="ruolo">Da un prodotto a uno store online</div></div><button class="x" data-x>✕</button></div>
+    ${(p.allarmi || []).map(a => `<div class="allarme"><span class="dot giallo"></span><span>${esc(a)}</span></div>`).join('')}
+    <div class="sez">Nuovo brand</div>
+    <form class="modulo" id="fBrand"><input name="prodotto" placeholder="Prodotto (es. cuffia asciugacapelli)" autocomplete="off"><input name="link" placeholder="Link reel o prodotto (facoltativo)" autocomplete="off"><input name="prezzo" placeholder="Prezzo voluto € (facoltativo)" inputmode="decimal" autocomplete="off"><input name="note" placeholder="Note (fornitore, varianti, cosa NON promettere…)" autocomplete="off">
+    <button type="submit" class="pill vetro" style="width:100%;justify-content:center">✦ Prepara scheda, nomi e testi (≈40 s)</button></form>
+    ${bozze.map(b => { const k = b.dati.pacchetto || {}, sc = k.scheda || {}; return `<div class="sez">Bozza · ${esc(sc.cosa || b.nome)}</div>
+      <div class="report"><b>${esc(sc.verdetto || '')}</b>${sc.leva ? ' — ' + esc(sc.leva) : ''}\nDomanda: ${esc(sc.domanda || '—')}\nConcorrenza: ${esc(sc.concorrenza || '—')}\nPrezzi: ${esc(sc.prezzi_mercato || '—')}\nPrezzo proposto: ${((k.prezzo_centesimi || 0) / 100).toFixed(2).replace('.', ',')} €${(k.da_verificare || []).length ? '\n⚠️ Da verificare col fornitore: ' + k.da_verificare.map(esc).join('; ') : ''}</div>
+      <div class="ordini" style="grid-template-columns:1fr;margin-top:8px">${(k.nomi || []).map(nm => (nm.domini_controllati || []).map(d => `<button data-crea="${esc(b.slug)}|${esc(nm.slug)}|${esc(nm.nome)}|${esc(d.nome)}" ${d.libero === false ? 'disabled style="opacity:.45"' : ''}>${d.libero ? '✅' : d.libero === false ? '❌' : '❔'} <b>${esc(nm.nome)}</b> · ${esc(d.nome)}${d.prezzo ? ' · ' + d.prezzo + ' $/anno' : ''}<small>${esc(nm.perche || '')}</small></button>`).join('')).join('')}</div>`; }).join('')}
+    ${store.length ? `<div class="sez">Store dell'agente</div>${store.map(x => `<div class="report" style="margin-bottom:8px"><b>${esc(x.nome)}</b> · ${esc(x.stato)}${x.dati.vercel ? `\n<a href="${esc(x.dati.vercel.url)}" target="_blank" rel="noopener">${esc(x.dati.vercel.url)}</a>` : ''}${x.dati.errore_vercel ? '\n⚠️ ' + esc(x.dati.errore_vercel) : ''}\nDominio: ${x.dati.dominio_collegato ? '✅ ' + esc(x.dati.dominio_collegato) : esc(x.dominio || '—') + ' (non ancora collegato)'}${(x.dati.da_verificare || []).length ? '\n⚠️ Da verificare: ' + x.dati.da_verificare.map(esc).join('; ') : ''}</div>
+      ${!x.dati.dominio_collegato && x.dominio ? `<div class="ordini"><button data-compra="${esc(x.slug)}|${esc(x.dominio)}">💳 Compra ${esc(x.dominio)}<small>controllo prezzo e confermi</small></button><button data-collega="${esc(x.slug)}">🔗 Collega un dominio già tuo<small>comprato altrove</small></button></div>` : ''}`).join('')}` : ''}
+    <div class="sez">Team</div><div class="team">${agenti.map(A => `<button data-ag="${A.k}">${avatarCss(A.pers)}<div><b>${esc(A.pers.nome)}</b><span>${esc(A.a.nome)}</span></div><span class="dot ${A.a.stato || 'verde'}"></span></button>`).join('')}</div>`);
+  const f = $('foglio');
+  $('fBrand').onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); if (!d.prodotto && !d.link) return;
+    if (await postU({ azione: 'brand_pacchetto', ...d }, e.submitter, '✦ Cerco competitor, prezzi e domini liberi…')) { await caricaNegozi(); schedaBrand(); } };
+  f.querySelectorAll('[data-crea]').forEach(b => b.onclick = async () => { const [bozza, slug, nome, dominio] = b.dataset.crea.split('|');
+    if (!confirm(`Creo lo store «${nome}» (dominio previsto ${dominio})?\nGenera il sito, lo mette su GitHub e su Vercel. Il dominio NON viene comprato ora.`)) return;
+    const r = await postU({ azione: 'brand_costruisci', bozza, slug, nome, dominio }, b, '🏗️ Costruisco lo store…');
+    if (r) { alert(`✓ ${nome} creato${r.vercel ? '\nOnline su ' + r.vercel.url : ''}${r.errore_vercel ? '\n⚠️ Vercel: ' + r.errore_vercel : ''}`); await caricaNegozi(); schedaBrand(); } });
+  f.querySelectorAll('[data-compra]').forEach(b => b.onclick = async () => { const [slug, dom] = b.dataset.compra.split('|');
+    const d = await postU({ azione: 'brand_dominio', dominio: dom }, b, 'Controllo il prezzo…'); if (!d) return;
+    b.disabled = false; b.innerHTML = `💳 Compra ${esc(dom)}<small>controllo prezzo e confermi</small>`;
+    if (!d.libero) return alert(`${dom} non è libero.`);
+    if (!confirm(`Compro ${dom} per ${d.prezzo} $ (${d.anni} anno, rinnovo automatico) con il metodo di pagamento del tuo account Vercel?`)) return;
+    const r = await postU({ azione: 'brand_compra_dominio', slug, dominio: dom, prezzo: d.prezzo, conferma: true }, b, '💳 Compro e collego…');
+    if (r) { alert(`✓ ${dom} comprato e collegato`); await caricaNegozi(); schedaBrand(); } });
+  f.querySelectorAll('[data-collega]').forEach(b => b.onclick = async () => { const dom = prompt('Dominio già tuo da collegare (es. nome.it):'); if (!dom) return;
+    const r = await postU({ azione: 'brand_collega_dominio', slug: b.dataset.collega, dominio: dom.trim().toLowerCase() }, b, '🔗 Collego…');
+    if (r) { alert(`✓ ${dom} collegato. Ora sul registrar punta il dominio a Vercel (record A 76.76.21.21 o i nameserver di Vercel).`); await caricaNegozi(); schedaBrand(); } });
+}
 let approvazioni = [];
 function schedaPiano() {
   const p = pianoAperto;
   if (p.tipo === 'lobby') return schedaLobby();
   if (p.tipo === 'finanza') return schedaFinanza();
   if (p.tipo === 'ads') return schedaAds();
+  if (p.tipo === 'brand') return schedaBrand();
   apriFoglio(`<div class="chi"><div><h2>${esc(p.nome)}</h2><div class="ruolo">${esc(p.sottotitolo || '')}</div></div><button class="x" data-x>✕</button></div>
     ${p.kpi?.length ? `<div class="kpi">${p.kpi.map(k => `<div><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join('')}</div>` : ''}
     ${(p.allarmi || []).map(a => `<div class="allarme ${/(bloccat|vuota|permesso)/i.test(a) ? 'rosso' : ''}"><span class="dot ${/(bloccat|vuota|permesso)/i.test(a) ? 'rosso' : 'giallo'}"></span><span>${esc(a)}</span></div>`).join('')}
@@ -1093,7 +1148,7 @@ function aggiornaCielo() {   // ogni minuto: l'ora vera muove il cielo e accende
   const n = notteDi(oraRoma()); if (Math.abs(n - NOTTE) < .02) return; NOTTE = n; applicaCielo();
   mondo.traverse(o => { if (o.material && o.material.emissiveMap) o.material.emissiveIntensity = NOTTE * 1.1; });
 }
-function aggiorna() { aggiornaCielo(); caricaDati().then(() => { caricaFinanza(); caricaBoss(); caricaAds(); caricaCreativi(); }).catch(e => { $('carica').textContent = 'Non riesco a caricare l\'ufficio: ' + e.message; }); caricaApprovazioni(); caricaOrdini(); }
+function aggiorna() { aggiornaCielo(); caricaDati().then(() => { caricaFinanza(); caricaBoss(); caricaAds(); caricaCreativi(); caricaNegozi(); }).catch(e => { $('carica').textContent = 'Non riesco a caricare l\'ufficio: ' + e.message; }); caricaApprovazioni(); caricaOrdini(); }
 window.ufficio = { vai, schedaAgente, schedaPiano };  // comodo per i test
 misura(); aggiorna(); setInterval(aggiorna, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) aggiorna(); });
