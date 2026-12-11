@@ -713,9 +713,10 @@ async function chiamaLive(A) {
         }
         const o = (j.ordini || []).find(x => x.id === a.id);
         if (o) {
-          const par = Object.fromEntries(['link', 'profilo', 'prefisso'].filter(k => a[k]).map(k => [k, a[k]]));
+          const par = Object.fromEntries(['link', 'profilo', 'prefisso', 'prodotto', 'competitor', 'prezzo', 'note'].filter(k => a[k]).map(k => [k, a[k]]));
           const b = document.createElement('button'); b.innerHTML = `▶ ${esc(o.titolo)}<small>${esc(a.perche || 'tocca per farlo partire')}</small>`;
-          b.onclick = () => { b.disabled = true; b.innerHTML = '✓ Inviato'; ordina(A, pianoAperto, o.id, par); };
+          b.onclick = () => { if (o.id === 'crea_store') { salvaBattute(); fineLive(); inChiamata = false; $('chiamata').classList.add('nascosto'); return apriBrandCon(par); }
+            b.disabled = true; b.innerHTML = '✓ Inviato'; ordina(A, pianoAperto, o.id, par); };
           $('chOrdini').prepend(b);
           aggiungiMsg(A, 'ai', a.perche || o.titolo, { ordine: { id: o.id, titolo: o.titolo, perche: a.perche, parametri: par } });
         }
@@ -815,6 +816,7 @@ function schedaAgente(k) {
   $('fChat').onsubmit = e => { e.preventDefault(); const v = $('chatIn').value; $('chatIn').value = ''; invia(A, v); };
   $('foglio').querySelectorAll('[data-ord]').forEach(b => b.onclick = () => {
     const o = ord.find(x => x.id === b.dataset.ord);
+    if (o.tipo === 'brand') return apriBrandCon({});
     if (o.tipo === 'claude') return apriClaude(promptClaude(A, p, `${o.titolo} — ${o.spiega}`));
     if (!o.campi.length) { b.disabled = true; ordina(A, p, o.id).then(() => { b.disabled = false; }); return; }
     $('modulo').innerHTML = `<form class="modulo" id="fOrd">${o.campi.map(c => `<label>${esc(c.etichetta)}</label><input name="${c.id}" placeholder="${esc(c.esempio || '')}" required autocomplete="off">`).join('')}
@@ -824,7 +826,7 @@ function schedaAgente(k) {
   });
   $('chatBox').addEventListener('click', e => {
     const c = conversazioni[chiaveChat(A)] || [];
-    const pr = e.target.closest('[data-proposta]'); if (pr) { const m = c[+pr.dataset.proposta]; pr.disabled = true; ordina(A, p, m.ordine.id, m.ordine.parametri); }
+    const pr = e.target.closest('[data-proposta]'); if (pr) { const m = c[+pr.dataset.proposta]; if (m.ordine.id === 'crea_store') return apriBrandCon(m.ordine.parametri); pr.disabled = true; ordina(A, p, m.ordine.id, m.ordine.parametri); }
     const cl = e.target.closest('[data-claude]'); if (cl) apriClaude(c[+cl.dataset.claude].claude);
     const inl = e.target.closest('[data-inoltra]'); if (inl) { const m = c[+inl.dataset.inoltra].inoltra; vaiDaAgente(m.piano, m.agente); }
   });
@@ -993,13 +995,24 @@ const postU = async (body, btn, attesa) => {
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.errore || 'errore ' + r.status); return j;
   } catch (e) { if (btn) { btn.innerHTML = '⚠️ ' + esc(e.message); setTimeout(() => { btn.innerHTML = t; btn.disabled = false; }, 5000); } return null; }
 };
+let brandPrefill = null;
+// foto ridotte sul telefono (lato lungo 1200 px, JPEG): leggere e veloci da caricare
+function riduciFoto(file) {
+  return new Promise((ok, ko) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1200 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .82)); };
+    im.onerror = () => ko(new Error('foto non leggibile')); im.src = u; });
+}
+function apriBrandCon(par) { brandPrefill = par || {}; const p = dati.piani.find(x => x.tipo === 'brand'); if (!p) return;
+  if (pianoAperto && pianoAperto.id === p.id) return schedaBrand(); vai('piano', p.id); }
 function schedaBrand() {
   const p = pianoAperto, n = negozi?.negozi || [];
   const bozze = n.filter(x => x.stato === 'bozza'), store = n.filter(x => x.stato !== 'bozza' && x.stato !== 'usata');
   apriFoglio(`<div class="chi"><div><h2>Brand e sito</h2><div class="ruolo">Da un prodotto a uno store online</div></div><button class="x" data-x>✕</button></div>
     ${(p.allarmi || []).map(a => `<div class="allarme"><span class="dot giallo"></span><span>${esc(a)}</span></div>`).join('')}
     <div class="sez">Nuovo brand</div>
-    <form class="modulo" id="fBrand"><input name="prodotto" placeholder="Prodotto (es. cuffia asciugacapelli)" autocomplete="off"><input name="link" placeholder="Link reel o prodotto (facoltativo)" autocomplete="off"><input name="prezzo" placeholder="Prezzo voluto € (facoltativo)" inputmode="decimal" autocomplete="off"><input name="note" placeholder="Note (fornitore, varianti, cosa NON promettere…)" autocomplete="off">
+    <form class="modulo" id="fBrand"><input name="prodotto" placeholder="Prodotto (es. cuffia asciugacapelli)" autocomplete="off"><input name="link" placeholder="Link reel o prodotto (facoltativo)" autocomplete="off"><input name="competitor" placeholder="Link competitor (facoltativo)" autocomplete="off"><label class="pill vetro" style="width:100%;justify-content:center;margin:4px 0;cursor:pointer">📷 Foto del fornitore (fino a 8)<input type="file" name="foto" accept="image/*" multiple style="display:none"></label><div id="fotoBrand" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div><input name="prezzo" placeholder="Prezzo voluto € (facoltativo)" inputmode="decimal" autocomplete="off"><input name="note" placeholder="Note (fornitore, varianti, cosa NON promettere…)" autocomplete="off">
     <button type="submit" class="pill vetro" style="width:100%;justify-content:center">✦ Prepara scheda, nomi e testi (≈40 s)</button></form>
     ${bozze.map(b => { const k = b.dati.pacchetto || {}, sc = k.scheda || {}; return `<div class="sez">Bozza · ${esc(sc.cosa || b.nome)}</div>
       <div class="report"><b>${esc(sc.verdetto || '')}</b>${sc.leva ? ' — ' + esc(sc.leva) : ''}\nDomanda: ${esc(sc.domanda || '—')}\nConcorrenza: ${esc(sc.concorrenza || '—')}\nPrezzi: ${esc(sc.prezzi_mercato || '—')}\nPrezzo proposto: ${((k.prezzo_centesimi || 0) / 100).toFixed(2).replace('.', ',')} €${(k.da_verificare || []).length ? '\n⚠️ Da verificare col fornitore: ' + k.da_verificare.map(esc).join('; ') : ''}</div>
@@ -1013,8 +1026,14 @@ function schedaBrand() {
     const dom = (prompt('Dominio previsto (facoltativo, es. ricciolina.it):', slug + '.it') || '').trim().toLowerCase();
     const r = await postU({ azione: 'brand_metti_online', slug, nome: slug.charAt(0).toUpperCase() + slug.slice(1), dominio: dom || null }, e.currentTarget, '🚀 Creo il progetto Vercel…');
     if (r) { alert(`✓ ${slug} su Vercel: ${r.vercel.url}\nVariabili collegate: ${r.vercel.variabili_collegate}\nDeploy: ${r.vercel.deploy}`); await caricaNegozi(); schedaBrand(); } };
-  $('fBrand').onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); if (!d.prodotto && !d.link) return;
-    if (await postU({ azione: 'brand_pacchetto', ...d }, e.submitter, '✦ Cerco competitor, prezzi e domini liberi…')) { await caricaNegozi(); schedaBrand(); } };
+  const fb = $('fBrand'); let foto = [];
+  if (brandPrefill) { for (const k of ['prodotto', 'link', 'competitor', 'prezzo', 'note']) if (brandPrefill[k] && fb.elements[k]) fb.elements[k].value = brandPrefill[k]; brandPrefill = null; fb.scrollIntoView({ block: 'center' }); }
+  fb.elements.foto.onchange = async e => { const fl = [...e.target.files].slice(0, 8 - foto.length);
+    for (const x of fl) try { foto.push(await riduciFoto(x)); } catch (er) { }
+    $('fotoBrand').innerHTML = foto.map((u, i) => `<img src="${u}" data-tolgo="${i}" style="width:54px;height:54px;object-fit:cover;border-radius:10px" title="tocca per togliere">`).join('');
+    $('fotoBrand').querySelectorAll('[data-tolgo]').forEach(im => im.onclick = () => { foto.splice(+im.dataset.tolgo, 1); im.remove(); }); e.target.value = ''; };
+  fb.onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries([...new FormData(e.target)].filter(([k]) => k !== 'foto')); if (!d.prodotto && !d.link) return;
+    if (await postU({ azione: 'brand_pacchetto', ...d, foto }, e.submitter, foto.length ? `✦ Carico ${foto.length} foto, cerco competitor, prezzi e domini…` : '✦ Cerco competitor, prezzi e domini liberi…')) { await caricaNegozi(); schedaBrand(); } };
   f.querySelectorAll('[data-crea]').forEach(b => b.onclick = async () => { const [bozza, slug, nome, dominio] = b.dataset.crea.split('|');
     if (!confirm(`Creo lo store «${nome}» (dominio previsto ${dominio})?\nGenera il sito, lo mette su GitHub e su Vercel. Il dominio NON viene comprato ora.`)) return;
     const r = await postU({ azione: 'brand_costruisci', bozza, slug, nome, dominio }, b, '🏗️ Costruisco lo store…');
