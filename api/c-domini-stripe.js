@@ -15,7 +15,10 @@ const DOMINI = [
   'aftershiftstore.shop', 'www.aftershiftstore.shop',
   'soleostore.eu', 'www.soleostore.eu',
   'lucedifede.it', 'www.lucedifede.it',
-  'lanella.art', 'www.lanella.art'
+  'lanella.art', 'www.lanella.art',
+  'miciodojo.it', 'www.miciodojo.it',
+  'popdisegno.art', 'www.popdisegno.art',
+  'ricciolina.it', 'www.ricciolina.it'
 ];
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
