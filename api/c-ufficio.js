@@ -38,6 +38,7 @@ const MEM = require('../lib/memoria.js');
 const ADS = require('../lib/ads.js');
 const CR = require('../lib/creativi.js');
 const NEG = require('../lib/negozi.js');
+const HOOK = require('../lib/hook.js');
 
 const ICONE = { prodotto: '🔎', crediti: '💳', kill: '🪦', store: '🛒', scala: '🚀', contenuti: '🎬', esperimento: '🧪', altro: '🧠' };
 
@@ -161,6 +162,7 @@ module.exports = async (req, res) => {
     if (io && b.azione === 'brand_collega_dominio') return res.status(200).json(await NEG.collegaDominio(b.slug, b.dominio));
     if (io && b.azione === 'brand_dominio') return res.status(200).json(await NEG.dominio(String(b.dominio || '').toLowerCase().trim()));
     if (io && b.azione === 'creativi') return res.status(200).json(await CR.genera({ store: b.store }));
+    if (io && b.azione === 'hook') return res.status(200).json(await HOOK.analizza({ link: b.link, id: b.id }));
     if (io && b.azione === 'boss') return res.status(200).json(await inviaBoss(b.momento, true));
     if (b.azione === 'report') return res.status(200).json(await inviaReport(!!(io && b.forza)));
     if (b.azione === 'prodotto') return res.status(200).json(await U.salvaProdotto(b, agente ? (b.agente || 'agente') : 'Yasso'));
