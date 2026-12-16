@@ -1,0 +1,42 @@
+{
+  "rewrites": [
+    {
+      "source": "/centrale",
+      "destination": "/centrale.html"
+    },
+    {
+      "source": "/ufficio",
+      "destination": "/ufficio.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/c-ufficio?cron=mattina",
+      "schedule": "20 7 * * *"
+    },
+    {
+      "path": "/api/c-ufficio?cron=report",
+      "schedule": "30 20 * * *"
+    }
+  ],
+  "functions": {
+    "api/c-ufficio.js": {
+      "maxDuration": 60
+    }
+  }
+}

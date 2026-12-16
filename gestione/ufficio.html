@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Ufficio</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#eef1f6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ufficio">
+<link rel="manifest" href="/ufficio.webmanifest">
+<link rel="apple-touch-icon" href="/img/ufficio/icona-180.png">
+<link rel="icon" href="/img/ufficio/icona-192.png">
+<style>
+:root{--bg:#eef1f6;--card:#ffffffeb;--ink:#141821;--t2:#5b6270;--t3:#9aa1ad;--linea:#e2e5ea;--verde:#1fa971;--giallo:#e0a100;--rosso:#e5484d;--grigio:#b8bdc6;--blu:#2f6fed;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.4 var(--font);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+canvas#c{display:block;position:fixed;inset:0;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+a{color:var(--blu);text-decoration:none}
+.nascosto{display:none!important}
+.vetro{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--linea);box-shadow:0 4px 18px #1418210d}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--grigio);display:inline-block}
+.dot.verde{background:var(--verde)}.dot.giallo{background:var(--giallo)}.dot.rosso{background:var(--rosso);box-shadow:0 0 0 3px #e5484d26}
+
+#top{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(env(safe-area-inset-top) + 12px) 14px 8px;display:flex;align-items:center;gap:10px;pointer-events:none}
+#top>*{pointer-events:auto}
+#indietro{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px}
+#titolo{flex:1;min-width:0}
+#titolo b{display:block;font-size:20px;font-weight:680;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#titolo span{font-size:12.5px;color:var(--t2)}
+body.notte #titolo b{color:#fff;text-shadow:0 1px 8px #0008}body.notte #titolo span{color:#c7cfdd}
+.pill{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600}
+.pill .n{background:var(--ink);color:#fff;border-radius:999px;min-width:20px;height:20px;display:grid;place-items:center;font-size:11.5px;padding:0 6px}
+
+/* registro dal vivo */
+#live{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:4;width:min(360px,calc(100% - 24px));border-radius:18px;overflow:hidden}
+#live header{display:flex;align-items:center;gap:8px;padding:10px 13px;font-size:12px;font-weight:650;color:var(--t2);text-transform:uppercase;letter-spacing:.5px;cursor:pointer}
+#live header .rec{width:7px;height:7px;border-radius:50%;background:var(--rosso);animation:pulsa 1.6s infinite}
+@keyframes pulsa{50%{opacity:.25}}
+#live header .fr{margin-left:auto;font-size:14px;transition:.2s}
+#live.chiuso header .fr{transform:rotate(180deg)}
+#live ol{list-style:none;margin:0;padding:0 13px 10px;max-height:168px;overflow-y:auto}
+#live.chiuso ol{display:none}
+#live li{display:flex;gap:9px;padding:6px 0;border-top:1px solid #eef0f3;font-size:12.8px;line-height:1.35}
+#live li:first-child{border-top:0}
+#live li time{color:var(--t3);font-variant-numeric:tabular-nums;flex:none;width:38px}
+#live li b{font-weight:620}
+#live li .ico{flex:none}
+
+/* targhette nomi */
+#tag{position:fixed;inset:0;pointer-events:none;z-index:3}
+#tag div{position:absolute;transform:translate(-50%,-100%);font-size:11px;font-weight:620;background:#ffffffe6;border:1px solid var(--linea);border-radius:999px;padding:2px 8px;white-space:nowrap;display:flex;align-items:center;gap:5px;box-shadow:0 2px 6px #1418210f}
+
+/* foglio */
+#foglio{position:fixed;left:0;right:0;bottom:0;z-index:7;background:#fffffff7;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top-left-radius:24px;border-top-right-radius:24px;border:1px solid var(--linea);box-shadow:0 -10px 40px #14182114;max-height:70vh;overflow-y:auto;padding:8px 18px calc(env(safe-area-inset-bottom) + 22px);transform:translateY(105%);transition:transform .38s cubic-bezier(.2,.8,.2,1)}
+#foglio.aperto{transform:none}
+@media(min-width:900px){#foglio{left:auto;right:16px;top:76px;bottom:16px;width:410px;max-height:none;border-radius:24px;transform:translateX(120%)}#foglio.aperto{transform:none}}
+.maniglia{width:38px;height:5px;border-radius:3px;background:#d7dae0;margin:4px auto 12px}
+.chi{display:flex;gap:12px;align-items:center}
+.avatar{width:54px;height:54px;border-radius:50%;flex:none;position:relative;overflow:hidden;box-shadow:inset 0 0 0 2px #fff,0 2px 8px #14182122}
+.chi h2{margin:0;font-size:20px;letter-spacing:-.3px}
+.chi .ruolo{color:var(--t2);font-size:13.5px}
+.chi .x{margin-left:auto;width:32px;height:32px;border-radius:50%;background:#f0f1f3;display:grid;place-items:center;color:var(--t2);flex:none;align-self:flex-start}
+.stato{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:#f2f4f7;margin-top:12px}
+.compito{color:var(--t2);font-size:13.5px;margin-top:10px}
+.fin td,.fin th{font-size:12.5px;padding:7px 6px;border-top:1px solid #f0f1f3;text-align:right;font-variant-numeric:tabular-nums}.fin{width:100%;border-collapse:collapse;border:1px solid var(--linea);border-radius:14px;overflow:hidden;background:#fff}
+.fin th{font-size:10.5px;color:var(--t3);text-transform:uppercase;font-weight:600;border-top:0}.fin td:first-child,.fin th:first-child{text-align:left}.fin .neg{color:var(--rosso)}.fin .pos{color:#14804a}
+.fin button{font:inherit;font-size:11.5px;font-weight:600;border:1px solid var(--linea);border-radius:8px;padding:3px 7px;background:#fff}.costo-st{color:#b26b00;font-size:10.5px}.costo-def{color:#14804a;font-size:10.5px}
+.report{background:#f6f8fb;border:1px solid var(--linea);border-radius:14px;padding:12px;font-size:13px;white-space:pre-line}
+.sez{font-size:11.5px;font-weight:650;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin:18px 0 8px}
+.righe{list-style:none;margin:0;padding:0;border:1px solid var(--linea);border-radius:14px;overflow:hidden}
+.righe li{font-size:13.5px;padding:9px 12px;border-top:1px solid #f0f1f3;background:#fff}
+.righe li:first-child{border-top:0}
+.link{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.link a{font-size:12.5px;background:#eef3fe;border-radius:999px;padding:5px 11px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--linea);border:1px solid var(--linea);border-radius:14px;overflow:hidden;margin-top:14px}
+.kpi div{background:#fff;padding:10px 8px}.kpi b{display:block;font-size:19px;font-weight:650;font-variant-numeric:tabular-nums}.kpi span{font-size:10.5px;color:var(--t3);text-transform:uppercase;letter-spacing:.3px}
+.allarme{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;padding:9px 11px;border-radius:12px;background:#fdf6e7;color:#6b4e00;margin-top:6px}
+.allarme.rosso{background:#fdecec;color:#8c1d20}.allarme .dot{margin-top:6px}
+.ordini{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ordini button{border:1px solid var(--linea);border-radius:12px;padding:11px 10px;font-size:13px;font-weight:600;text-align:left;background:#fff}
+.ordini button:active{transform:scale(.98)}.ordini button.claude{background:#faf6ff;border-color:#e6dcfb}
+.modulo{border:1px solid var(--linea);border-radius:14px;padding:12px;margin-top:8px;background:#fafbfc}
+.modulo label{display:block;font-size:12.5px;color:var(--t2);margin:0 0 5px}
+.modulo input{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid var(--linea);border-radius:10px;outline:none;margin-bottom:8px}
+.modulo .az{display:flex;gap:8px}.modulo .az button{flex:1;border-radius:10px;padding:10px;font-weight:600;border:1px solid var(--linea);background:#fff}
+.modulo .az .vai{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chat{display:flex;flex-direction:column;gap:8px;margin-top:4px;padding-bottom:10px}
+.msg{max-width:86%;padding:9px 12px;border-radius:16px;font-size:14px;line-height:1.4;white-space:pre-wrap;word-wrap:break-word;user-select:text;-webkit-user-select:text}
+.msg.io{align-self:flex-end;background:var(--ink);color:#fff;border-bottom-right-radius:5px}
+.msg.ai{align-self:flex-start;background:#f0f2f5;border-bottom-left-radius:5px}
+.msg.ai .proposta{display:block;margin-top:8px;background:#fff;border:1px solid var(--linea);border-radius:12px;padding:9px 11px;font-weight:600;font-size:13px;text-align:left;width:100%}
+.msg.ai .proposta small{display:block;color:var(--t3);font-weight:500}
+.msg.pensa{color:var(--t3)}
+.scrivi{display:flex;gap:8px;margin-top:10px;position:sticky;bottom:0;background:#fffffff7;padding-top:6px}
+.scrivi input{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 13px;border:1px solid var(--linea);border-radius:999px;outline:none}
+.scrivi button{width:44px;height:44px;border-radius:50%;background:var(--ink);color:#fff;font-size:17px;flex:none}
+.scrivi .mic{background:#eef1f5;color:var(--ink)}
+.scrivi .mic.rec{background:var(--rosso);color:#fff;animation:pulsa 1.2s infinite}
+.vocebar{display:flex;gap:8px;margin-top:8px}
+.vocebar button{flex:1;border:1px solid var(--linea);border-radius:999px;padding:8px 10px;font-size:12.5px;font-weight:600;background:#fff}
+.vocebar button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.vocebar button.chiama.on{background:var(--verde);border-color:var(--verde)}
+#chiamata{position:fixed;inset:0;z-index:8;background:linear-gradient(180deg,#141821f2,#1d2333f7);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:30px}
+#chiamata .avatar{width:120px;height:120px;box-shadow:0 0 0 6px #ffffff22}
+#chiamata.parla .avatar{animation:onda 1s infinite}
+#chiamata.ascolta .avatar{box-shadow:0 0 0 6px #1fa97188}
+@keyframes onda{50%{box-shadow:0 0 0 16px #ffffff14}}
+#chiamata h2{margin:0;font-size:24px}#chiamata p{margin:0;color:#c7cbd4;font-size:14px;text-align:center;max-width:320px;min-height:40px}
+#chiamata .ordini button{background:#ffffff14;color:#fff;border-color:#ffffff33}#chiamata .ordini button small{color:#c7cbd4}
+#chiamata .giu{width:66px;height:66px;border-radius:50%;background:var(--rosso);color:#fff;font-size:26px;margin-top:20px}
+.ordini button small{display:block;font-weight:500;color:var(--t3);font-size:11.5px}
+.presto{font-size:12.5px;color:var(--t3);margin-top:8px}
+.team{display:flex;flex-direction:column;gap:8px}
+.team button{display:flex;align-items:center;gap:10px;border:1px solid var(--linea);border-radius:14px;padding:9px 11px;background:#fff;text-align:left}
+.team button .avatar{width:38px;height:38px}
+.team button b{display:block;font-size:14px}.team button span{font-size:12.5px;color:var(--t2)}
+.team button .dot{margin-left:auto}
+
+#login{position:fixed;inset:0;z-index:9;background:#eef1f6f2;backdrop-filter:blur(10px);display:grid;place-items:center;padding:24px}
+#login form{width:100%;max-width:340px;background:#fff;border:1px solid var(--linea);border-radius:22px;padding:22px}
+#login h3{margin:0 0 4px;font-size:19px}#login p{margin:0 0 14px;color:var(--t2);font-size:13.5px}
+#login input{width:100%;font:inherit;font-size:16px;padding:12px 13px;border:1px solid var(--linea);border-radius:12px;margin-bottom:10px;outline:none}
+#login button{width:100%;background:var(--ink);color:#fff;border-radius:12px;padding:12px;font-weight:600}
+#login .err{color:var(--rosso);font-size:13px;min-height:18px}
+#velo{position:fixed;inset:0;background:var(--bg);z-index:6;pointer-events:none;opacity:0;transition:opacity .28s}
+#velo.su{opacity:1}
+#carica{position:fixed;inset:0;display:grid;place-items:center;color:var(--t3);font-size:13px;z-index:2}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="carica">Apro l'ufficio…</div>
+<div id="tag"></div>
+<header id="top">
+  <button id="indietro" class="vetro nascosto" aria-label="Torna al palazzo">←</button>
+  <div id="titolo"><b id="tit">Ufficio</b><span id="sottotit">—</span></div>
+  <a class="pill vetro" id="appr" href="/centrale#ufficio">Approva <span class="n" id="nAppr">0</span></a>
+</header>
+<section id="live" class="vetro"><header id="liveTesta"><span class="rec"></span>Dal vivo<span class="fr">⌄</span></header><ol id="liveLista"></ol></section>
+<section id="foglio"></section>
+<div id="velo"></div>
+<div id="chiamata" class="nascosto"><div id="chAv"></div><h2 id="chNome"></h2><p id="chStato">Ti ascolto…</p><div id="chOrdini" class="ordini" style="grid-template-columns:1fr;max-width:320px;width:100%"></div><button class="giu" id="chGiu" aria-label="Chiudi la chiamata">✕</button></div>
+<div id="login" class="nascosto"><form id="fLogin"><h3>Ufficio</h3><p>Stessa password della Centrale.</p>
+  <input type="password" id="pw" autocomplete="current-password" placeholder="Password" required><div class="err" id="errLogin"></div><button type="submit">Entra</button></form></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+
+const DATI = 'https://raw.githubusercontent.com/yassineben2004-droid/auto-edit-post/main/pagine/_ufficio/dati.json';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const STATO_COL = { verde: '#1fa971', giallo: '#e0a100', rosso: '#e5484d', grigio: '#b8bdc6' };
+
+/* ---------- personaggi: nome e faccia stabili per ogni agente ---------- */
+const NOMI = ['Giulia', 'Marco', 'Sofia', 'Luca', 'Chiara', 'Matteo', 'Aurora', 'Davide', 'Alice', 'Simone', 'Elena', 'Federico', 'Martina', 'Andrea',
+  'Sara', 'Gabriele', 'Noemi', 'Riccardo', 'Beatrice', 'Tommaso', 'Ginevra', 'Lorenzo', 'Vittoria', 'Edoardo', 'Camilla', 'Pietro', 'Greta', 'Nicolò', 'Bianca', 'Samuele', 'Asia', 'Emanuele'];
+const PELLI = ['#f6d3b5', '#eac09a', '#d9a47c', '#b97c55', '#8d5a3b', '#f1c6a6'];
+const CAPELLI = ['#2a1b12', '#5a3a22', '#8a5a2b', '#c9974d', '#111318', '#7b3f22', '#d8c3a0'];
+const MAGLIE = ['#4c7ef3', '#f2795b', '#34b28a', '#f2b33d', '#9a6af0', '#2fb3c4', '#ef6aa6', '#7d8794', '#2c3a55'];
+function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+const usati = new Set();
+function persona(chiave) {
+  const h = hash(chiave); let i = h % NOMI.length;
+  while (usati.has(NOMI[i]) && usati.size < NOMI.length) i = (i + 1) % NOMI.length;
+  usati.add(NOMI[i]);
+  return { nome: NOMI[i], pelle: PELLI[(h >> 5) % PELLI.length], capelli: CAPELLI[(h >> 9) % CAPELLI.length], maglia: MAGLIE[(h >> 13) % MAGLIE.length],
+    lunghi: ((h >> 17) & 1) === 1, occhiali: ((h >> 19) % 5) === 0 };
+}
+function avatarCss(p) {
+  return `<div class="avatar" style="background:linear-gradient(180deg,#e9eef7,#d9e2f1)">
+    <div style="position:absolute;left:50%;bottom:-18%;width:78%;height:52%;transform:translateX(-50%);border-radius:45% 45% 0 0;background:${p.maglia}"></div>
+    <div style="position:absolute;left:50%;top:20%;width:52%;height:52%;transform:translateX(-50%);border-radius:50%;background:${p.pelle}"></div>
+    <div style="position:absolute;left:50%;top:14%;width:58%;height:${p.lunghi ? 54 : 30}%;transform:translateX(-50%);border-radius:50% 50% ${p.lunghi ? '30% 30%' : '20% 20%'};background:${p.capelli};${p.lunghi ? 'clip-path:polygon(0 0,100% 0,100% 100%,82% 100%,82% 40%,18% 40%,18% 100%,0 100%)' : ''}"></div>
+    <div style="position:absolute;left:39%;top:44%;width:6%;height:6%;border-radius:50%;background:#1b1b1f"></div><div style="position:absolute;left:55%;top:44%;width:6%;height:6%;border-radius:50%;background:#1b1b1f"></div>
+  </div>`;
+}
+
+/* ---------- motore 3D isometrico ---------- */
+const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true });
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.outputColorSpace = THREE.SRGBColorSpace;
+const S = new THREE.Scene(); S.background = new THREE.Color('#eef1f6');
+/* cielo giorno/notte con l'ora vera di Roma: notte = 0 (giorno) … 1 (notte piena) */
+const oraRoma = () => { const [h, m] = new Date().toLocaleTimeString('it-IT', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' }).split(':').map(Number); return h + m / 60; };
+const notteDi = h => h >= 8 && h <= 16.5 ? 0 : h >= 18 || h < 6.5 ? 1 : h < 8 ? (8 - h) / 1.5 : (h - 16.5) / 1.5;
+let NOTTE = notteDi(oraRoma()); try { const q = new URLSearchParams(location.search).get('ora'); if (q) NOTTE = notteDi(+q); } catch (e) { }
+const cieloTex = n => canvasTexLazy(4, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h);
+  const mix = (a, b) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.substr(i + 1, 2), 16) * (1 - n) + parseInt(b.substr(i + 1, 2), 16) * n).toString(16).padStart(2, '0')).join('');
+  gr.addColorStop(0, mix('#bcd7f2', '#0b1326')); gr.addColorStop(.6, mix('#e6eef8', '#1b2744')); gr.addColorStop(1, mix('#f4f1ea', n > .3 ? '#3a2f4a' : '#f4f1ea')); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+function canvasTexLazy(w, h, f) { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const C = new THREE.OrthographicCamera(-10, 10, 10, -10, -200, 400);
+const ISO = new THREE.Vector3(1, .82, 1).normalize();
+const emi = new THREE.HemisphereLight('#ffffff', '#cbd3e1', 1.55); S.add(emi);
+const sole = new THREE.DirectionalLight('#fff4e6', 2.1); sole.castShadow = true; sole.shadow.mapSize.set(2048, 2048);
+sole.shadow.bias = -.0004; sole.shadow.normalBias = .02; S.add(sole); S.add(sole.target);
+function applicaCielo() {
+  document.body.classList.toggle('notte', NOTTE > .5);
+  S.background = vista === 'palazzo' ? cieloTex(NOTTE) : new THREE.Color(NOTTE > .5 ? '#1a2133' : '#eef1f6');
+  emi.intensity = 1.55 - NOTTE * .95; emi.color.set(NOTTE > .5 ? '#9fb2d9' : '#ffffff');
+  sole.intensity = 2.1 - NOTTE * 1.6; sole.color.set(NOTTE > .5 ? '#9db6ff' : NOTTE > .1 ? '#ffc98a' : '#fff4e6');
+}
+const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .82, metalness: 0, ...o });
+function box(w, h, d, mat, x = 0, y = 0, z = 0, p) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y + h / 2, z); m.castShadow = m.receiveShadow = true; (p || S).add(m); return m; }
+function rbox(w, h, d, r, mat, x, y, z, p) { // box arrotondato economico
+  const g = new THREE.BoxGeometry(w, h, d, 2, 2, 2), pos = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i); const sx = Math.sign(v.x), sy = Math.sign(v.y), sz = Math.sign(v.z);
+    const ax = Math.max(0, Math.abs(v.x) - (w / 2 - r)), ay = Math.max(0, Math.abs(v.y) - (h / 2 - r)), az = Math.max(0, Math.abs(v.z) - (d / 2 - r));
+    const l = Math.hypot(ax, ay, az); if (l > 0) { const k = r / l; v.set(sx * (Math.abs(v.x) - ax + ax * k), sy * (Math.abs(v.y) - ay + ay * k), sz * (Math.abs(v.z) - az + az * k)); }
+    pos.setXYZ(i, v.x, v.y, v.z); }
+  g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.position.set(x, y + h / 2, z); m.castShadow = m.receiveShadow = true; (p || S).add(m); return m;
+}
+function canvasTex(w, h, disegna) { const c = document.createElement('canvas'); c.width = w; c.height = h; disegna(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+
+/* ---------- stato dell'app ---------- */
+let dati = null, vista = 'palazzo', pianoAperto = null, agenti = [], cliccabili = [], auto = [];
+const mondo = new THREE.Group(); S.add(mondo);
+const cam = { x: 0, y: 6, z: 0, zoom: 1, tx: 0, ty: 6, tz: 0, tzoom: 1, alt: 30 };
+
+function pulisci() { mondo.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => { m.map?.dispose(); m.dispose(); }); }); mondo.clear(); agenti = []; cliccabili = []; auto = []; $('tag').innerHTML = ''; }
+
+/* ===== PALAZZO (esterno) ===== */
+const W = 7, D = 5, HP = 1.35;      // larghezza, profondità, altezza piano
+function facciata(p) {   // ritorna [vetro, luci]: le luci si accendono la sera (mappa emissiva)
+  const lavoro = p.tipo === 'cantiere' ? 0 : p.stato === 'rosso' ? .35 : .85, n = 14;
+  const accesa = k => ((hash(p.id + k) % 100) / 100) < lavoro;
+  const vetro = canvasTex(512, 96, (g, w, h) => {
+    g.fillStyle = '#5b6575'; g.fillRect(0, 0, w, h);                 // acciaio
+    const pw = w / n;
+    for (let k = 0; k < n; k++) {
+      const gr = g.createLinearGradient(0, 8, w * .2, h);
+      gr.addColorStop(0, '#a9c8e8'); gr.addColorStop(.5, '#6d93bf'); gr.addColorStop(1, '#3f5f8a');
+      g.fillStyle = gr; g.fillRect(k * pw + 2.5, 8, pw - 5, h - 16);
+      g.fillStyle = '#ffffff40'; g.beginPath(); g.moveTo(k * pw + 2.5, 8); g.lineTo(k * pw + pw * .55, 8); g.lineTo(k * pw + 2.5, h * .7); g.fill();
+      if (accesa(k)) { g.fillStyle = '#ffe9b833'; g.fillRect(k * pw + 2.5, h * .55, pw - 5, h * .35); }
+    }
+    g.fillStyle = '#8c96a6'; g.fillRect(0, 0, w, 6); g.fillRect(0, h - 6, w, 6);
+  });
+  const luci = canvasTex(512, 96, (g, w, h) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, w, h); const pw = w / n;
+    for (let k = 0; k < n; k++) if (accesa(k)) { const gr = g.createLinearGradient(0, 8, 0, h); gr.addColorStop(0, '#ffe1a0'); gr.addColorStop(1, '#ffb85c'); g.fillStyle = gr; g.fillRect(k * pw + 2.5, 8, pw - 5, h - 16); }
+  });
+  return [vetro, luci];
+}
+function insegna(p, num) {
+  return canvasTex(512, 128, (g, w, h) => {
+    g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(0, 0, w, h, 30); g.fill();
+    g.fillStyle = STATO_COL[p.stato] || '#b8bdc6'; g.beginPath(); g.arc(58, 64, 20, 0, 7); g.fill();
+    g.fillStyle = '#141821'; g.font = '700 46px -apple-system,Inter,Segoe UI,sans-serif'; g.textBaseline = 'middle';
+    g.fillText(`${num}  ${p.nome}`.slice(0, 20), 96, 66);
+  });
+}
+function costruisciPalazzo() {
+  pulisci(); usati.clear();
+  const ordine = [...dati.piani].reverse(); // dal basso
+  box(60, .1, 60, M('#dfe4ec'), 0, -.12, 0, mondo);
+  box(W + 6, .12, D + 6, M('#f7f8fa'), 0, -.02, 0, mondo);
+  box(60, .02, 4.2, M('#c7ced9'), 0, -.02, D / 2 + 6.2, mondo);
+  for (let k = -6; k <= 6; k++) box(1.2, .03, .18, M('#ffffff'), k * 3.4, 0, D / 2 + 6.2, mondo);
+  for (const [x, z] of [[-W / 2 - 2, D / 2 + 2], [W / 2 + 2, D / 2 + 2], [-W / 2 - 2, -D / 2 - 1], [W / 2 + 2.2, -D / 2 + 1]]) albero(x, z);
+  for (let k = 0; k < 3; k++) auto.push(macchina(k));
+  ordine.forEach((p, i) => {
+    const y = i * HP, g = new THREE.Group(); g.position.y = y; mondo.add(g);
+    const cant = p.tipo === 'cantiere', lobby = p.tipo === 'lobby';
+    const w = lobby ? W + .6 : W, d = lobby ? D + .6 : D;
+    box(w + .3, .16, d + .3, M('#ffffff'), 0, 0, 0, g);
+    if (!cant) {
+      const [tv, tl] = facciata(p);
+      const vetro = new THREE.MeshStandardMaterial({ map: tv, emissiveMap: tl, emissive: new THREE.Color('#ffffff'), emissiveIntensity: NOTTE * 1.1, roughness: .12, metalness: .35 });
+      const corpo = box(w, HP - .16, d, [vetro, vetro, M('#f3f5f8'), M('#f3f5f8'), vetro, vetro], 0, .16, 0, g);
+      corpo.userData.piano = p.id; cliccabili.push(corpo);
+      const acc = M('#7d8796', { metalness: .6, roughness: .35 });
+      for (const [x, z] of [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2]]) box(.12, HP - .16, .12, acc, x, .16, z, g);
+      const ins = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.02), new THREE.MeshBasicMaterial({ map: insegna(p, i === 0 ? 'L' : i), transparent: true }));
+      ins.position.set(-.6, .16 + (HP - .16) / 2, d / 2 + .02); g.add(ins);
+      
+      if (p.stato === 'rosso') { const luce = box(w + .34, .05, d + .34, new THREE.MeshBasicMaterial({ color: '#e5484d' }), 0, .14, 0, g); luce.userData.lampeggia = true; }
+    } else {
+      const mat = M('#f2b33d', { roughness: .6 });
+      for (const [x, z] of [[-w / 2, -d / 2], [w / 2, -d / 2], [-w / 2, d / 2], [w / 2, d / 2], [0, d / 2], [0, -d / 2]]) box(.08, HP, .08, mat, x, 0, z, g);
+      box(w, .06, .06, mat, 0, HP * .55, d / 2, g); box(.06, .06, d, mat, w / 2, HP * .55, 0, g);
+      const tr = box(w - .4, .3, d - .4, M('#e8ebf0'), 0, .16, 0, g); tr.userData.piano = p.id; cliccabili.push(tr);
+      for (let k = 0; k < 3; k++) {   // operai
+        const op = new THREE.Group(); g.add(op);
+        box(.22, .34, .16, M(['#f28c28', '#2f6fed', '#f28c28'][k]), 0, .46, 0, op); box(.16, .16, .16, M('#e0b48f'), 0, .8, 0, op);
+        box(.22, .07, .22, M('#ffd21f'), 0, .95, 0, op); box(.08, .3, .08, M('#2c3446'), -.05, .16, 0, op); box(.08, .3, .08, M('#2c3446'), .05, .16, 0, op);
+        if (k === 1) box(.5, .08, .08, M('#c9ced6'), .2, .62, .05, op);   // trave in mano
+        const fase = k * 2.1, z0 = -d / 2 + 1 + k * 1.3;
+        auto.push({ agg: t => { const x = Math.sin(t * .5 + fase) * (w / 2 - 1); op.position.set(x, 0, z0); op.rotation.y = Math.cos(t * .5 + fase) > 0 ? Math.PI / 2 : -Math.PI / 2; op.position.y = Math.abs(Math.sin(t * 6 + fase)) * .04; } });
+      }
+      const ins = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.02), new THREE.MeshBasicMaterial({ map: insegna(p, i), transparent: true }));
+      ins.position.set(0, .7, d / 2 + .05); g.add(ins);
+    }
+    if (lobby) { box(1.4, 1, .1, M('#2b3a55'), 2.4, .16, d / 2 + .02, g); }
+  });
+  const top = ordine.length * HP;
+  box(W + .3, .2, D + .3, M('#ffffff'), 0, top, 0, mondo);
+  // ascensore panoramico: vano di vetro sul fianco, la cabina sale e scende tra i piani
+  const vano = new THREE.Mesh(new THREE.BoxGeometry(1, top, 1), new THREE.MeshStandardMaterial({ color: '#bcd6f0', transparent: true, opacity: .28, roughness: .05, metalness: .4 }));
+  vano.position.set(W / 2 + .75, top / 2, D / 2 - .9); mondo.add(vano);
+  for (const [x, z] of [[-.5, -.5], [.5, -.5], [-.5, .5], [.5, .5]]) box(.06, top, .06, M('#7d8796', { metalness: .6, roughness: .35 }), W / 2 + .75 + x, 0, D / 2 - .9 + z, mondo);
+  const cabina = box(.8, .9, .8, new THREE.MeshStandardMaterial({ color: '#f5f7fa', emissive: '#ffd890', emissiveIntensity: .25 + NOTTE * .9, roughness: .3 }), W / 2 + .75, 0, D / 2 - .9, mondo);
+  const nP = ordine.length;
+  auto.push({ agg: t => { const ciclo = (t * .08) % 2, f = ciclo < 1 ? ciclo : 2 - ciclo, piano = Math.floor(f * (nP - 1) + .5);
+    const y = Math.min(f * (nP - 1), piano + .0) * HP; cabina.position.y = (Math.abs(f * (nP - 1) - piano) < .12 ? piano : f * (nP - 1)) * HP + .2; } });
+  // guglia stile Burj con la luce rossa che lampeggia
+  box(W * .55, .5, D * .55, M('#e9edf2', { metalness: .3, roughness: .3 }), 0, top + .2, 0, mondo);
+  box(W * .3, .5, D * .3, M('#e9edf2', { metalness: .3, roughness: .3 }), 0, top + .7, 0, mondo);
+  const gugl = new THREE.Mesh(new THREE.ConeGeometry(.35, 4.2, 8), M('#cfd6df', { metalness: .7, roughness: .25 })); gugl.position.set(0, top + 1.2 + 2.1, 0); gugl.castShadow = true; mondo.add(gugl);
+  const rossa = new THREE.Mesh(new THREE.SphereGeometry(.12, 10, 8), new THREE.MeshBasicMaterial({ color: '#ff3b3b' })); rossa.position.set(0, top + 5.45, 0); rossa.userData.lampeggia = true; mondo.add(rossa);
+  // lampioni sulla strada, accesi la sera
+  for (let k = -3; k <= 3; k++) { const x = k * 5; box(.08, 2.2, .08, M('#4a5262'), x, 0, D / 2 + 4, mondo); box(.5, .06, .12, M('#4a5262'), x + .2, 2.2, D / 2 + 4, mondo);
+    const lu = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), new THREE.MeshBasicMaterial({ color: NOTTE > .4 ? '#ffd27a' : '#d9dde3' })); lu.position.set(x + .4, 2.15, D / 2 + 4); mondo.add(lu);
+    if (NOTTE > .4) { const pl = new THREE.PointLight('#ffcf7a', 3 * NOTTE, 6, 1.6); pl.position.set(x + .4, 2, D / 2 + 4); mondo.add(pl); } }
+  const gr = M('#f2b33d', { roughness: .6 });
+  box(.25, 4, .25, gr, -W / 2 + .6, top + .2, -D / 2 + .6, mondo);
+  const braccio = new THREE.Group(); braccio.position.set(-W / 2 + .6, top + 4.2, -D / 2 + .6); mondo.add(braccio);
+  box(6, .22, .22, gr, 2.2, 0, 0, braccio); box(.6, .5, .5, M('#2c3a55'), -1, -.1, 0, braccio);
+  auto.push({ agg: t => { braccio.rotation.y = Math.sin(t * .2) * .6; } });
+  cam.alt = top + 5;
+  applicaCielo();
+  inquadraPalazzo(true);
+}
+function albero(x, z) { box(.18, .7, .18, M('#8a6547'), x, 0, z, mondo); const c = new THREE.Mesh(new THREE.IcosahedronGeometry(.75, 0), M('#7cc49a', { flatShading: true })); c.position.set(x, 1.3, z); c.castShadow = true; mondo.add(c); }
+function macchina(k) {
+  const g = new THREE.Group(); mondo.add(g); const col = ['#f2795b', '#4c7ef3', '#ffffff'][k];
+  rbox(1.5, .45, .75, .14, M(col, { roughness: .4 }), 0, .1, 0, g); rbox(.85, .35, .68, .12, M('#cfe0f2', { roughness: .2 }), -.1, .5, 0, g);
+  for (const [x, z] of [[-.5, .38], [.5, .38], [-.5, -.38], [.5, -.38]]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .1, 12), M('#222')); r.rotation.x = Math.PI / 2; r.position.set(x, .16, z); g.add(r); }
+  const dir = k % 2 ? 1 : -1, corsia = D / 2 + 6.2 + (k % 2 ? -.9 : .9), vel = 2.2 + k * .6;
+  g.rotation.y = dir > 0 ? 0 : Math.PI;
+  return { agg: t => { g.position.set(((t * vel * dir + k * 17) % 44 + 44) % 44 - 22, 0, corsia); } };
+}
+
+/* ===== PIANO (interno) ===== */
+const RW = 12, RD = 9;
+function schermoTex(p) {
+  return canvasTex(1024, 512, (g, w, h) => {
+    g.fillStyle = '#121826'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#ffffff'; g.font = '700 54px -apple-system,Inter,sans-serif'; g.fillText(p.nome, 44, 86);
+    g.fillStyle = '#8b96ab'; g.font = '500 30px -apple-system,Inter,sans-serif'; g.fillText((p.sottotitolo || '').slice(0, 40), 44, 132);
+    (p.kpi || []).slice(0, 4).forEach((k, i) => {
+      const x = 44 + i * 240; g.fillStyle = '#1d2638'; g.beginPath(); g.roundRect(x, 180, 220, 240, 24); g.fill();
+      g.fillStyle = '#ffffff'; g.font = '700 82px -apple-system,Inter,sans-serif'; g.fillText(String(k.v).slice(0, 5), x + 22, 300);
+      g.fillStyle = '#8b96ab'; g.font = '600 26px -apple-system,Inter,sans-serif'; g.fillText(String(k.l).toUpperCase().slice(0, 13), x + 22, 380);
+    });
+    g.fillStyle = STATO_COL[p.stato] || '#8b96ab'; g.beginPath(); g.arc(w - 70, 72, 18, 0, 7); g.fill();
+  });
+}
+function lavagnaTex(righe) {
+  return canvasTex(768, 512, (g, w, h) => {
+    g.fillStyle = '#fbfbf9'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#141821'; g.font = '700 40px -apple-system,Inter,sans-serif'; g.fillText('Da sistemare', 36, 66);
+    g.font = '500 30px -apple-system,Inter,sans-serif';
+    (righe.length ? righe : ['Tutto in ordine ✓']).slice(0, 7).forEach((r, i) => {
+      g.fillStyle = righe.length ? (/(bloccat|vuota|permesso)/i.test(r) ? '#e5484d' : '#d08a00') : '#1fa971';
+      g.beginPath(); g.arc(46, 118 + i * 54, 9, 0, 7); g.fill();
+      g.fillStyle = '#2b3140'; g.fillText(String(r).slice(0, 40), 70, 128 + i * 54);
+    });
+  });
+}
+function scrivania(x, z, colSchermo) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); mondo.add(g);
+  rbox(1.9, .08, .95, .03, M('#e8d7c3'), 0, .72, 0, g);
+  for (const [a, b] of [[-.85, -.4], [.85, -.4], [-.85, .4], [.85, .4]]) box(.06, .72, .06, M('#9aa3b2'), a, 0, b, g);
+  rbox(.95, .58, .06, .03, M('#1a1f2b'), 0, .82, -.3, g);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(.86, .48), new THREE.MeshBasicMaterial({ color: colSchermo })); scr.position.set(0, 1.11, -.265); g.add(scr);
+  box(.5, .03, .18, M('#f3f4f6'), 0, .8, .1, g);
+  rbox(.1, .14, .1, .03, M('#ffffff'), .62, .8, .12, g);
+  const sedia = new THREE.Group(); sedia.position.set(0, 0, .85); g.add(sedia);
+  rbox(.6, .1, .6, .05, M('#2c3a55'), 0, .45, 0, sedia); rbox(.6, .6, .1, .05, M('#2c3a55'), 0, .5, .28, sedia); box(.06, .45, .06, M('#9aa3b2'), 0, 0, 0, sedia);
+  return { g, scr, posto: new THREE.Vector3(x, 0, z + .75) };
+}
+function omino(pers, stato, ruolo) {
+  const g = new THREE.Group(); mondo.add(g);
+  const maglia = M(pers.maglia), pelle = M(pers.pelle), cap = M(pers.capelli), pant = M('#2c3446');
+  const gambe = [-.11, .11].map(x => { const l = new THREE.Group(); l.position.set(x, .55, 0); g.add(l); rbox(.17, .55, .2, .06, pant, 0, -.55, 0, l); rbox(.2, .09, .3, .04, M('#1b1f29'), 0, -.6, .04, l); return l; });
+  rbox(.52, .62, .32, .13, maglia, 0, .52, 0, g);
+  const braccia = [-.34, .34].map(x => { const a = new THREE.Group(); a.position.set(x, 1.06, 0); g.add(a); rbox(.14, .5, .16, .06, maglia, 0, -.5, 0, a); const m = new THREE.Mesh(new THREE.SphereGeometry(.08, 10, 8), pelle); m.position.y = -.52; a.add(m); return a; });
+  const testa = new THREE.Group(); testa.position.y = 1.36; g.add(testa);
+  testa.add(new THREE.Mesh(new THREE.SphereGeometry(.25, 20, 16), pelle));
+  const c = new THREE.Mesh(new THREE.SphereGeometry(.265, 20, 16, 0, Math.PI * 2, 0, Math.PI * .55), cap); c.rotation.x = -.35; c.position.y = .03; testa.add(c);
+  if (pers.lunghi) rbox(.42, .42, .14, .07, cap, 0, -.34, -.16, testa);
+  for (const x of [-.09, .09]) { const o = new THREE.Mesh(new THREE.SphereGeometry(.033, 8, 6), M('#16181d')); o.position.set(x, .02, .225); testa.add(o); }
+  box(.09, .016, .01, M('#8a3b3b'), 0, -.09, .235, testa);
+  if (ruolo === 'boss') {   // corona d'oro
+    const oro = new THREE.MeshStandardMaterial({ color: '#e8b931', metalness: .7, roughness: .3, emissive: '#5a3d00' });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .1, 20, 1, true), oro); base.position.y = .27; testa.add(base);
+    for (let i = 0; i < 5; i++) { const pu = new THREE.Mesh(new THREE.ConeGeometry(.05, .13, 6), oro); const an = i / 5 * Math.PI * 2; pu.position.set(Math.sin(an) * .18, .37, Math.cos(an) * .18); testa.add(pu); }
+  }
+  if (ruolo === 'manager') { const st = new THREE.Mesh(new THREE.OctahedronGeometry(.06), new THREE.MeshStandardMaterial({ color: '#2f6fed', emissive: '#10306e' })); st.position.set(.2, -.36, .17); testa.add(st); }
+  if (pers.occhiali) { for (const x of [-.09, .09]) { const r = new THREE.Mesh(new THREE.TorusGeometry(.06, .012, 6, 16), M('#16181d')); r.position.set(x, .02, .24); testa.add(r); } }
+  const seg = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 10), new THREE.MeshBasicMaterial({ color: STATO_COL[stato] || '#1fa971' }));
+  seg.position.y = 1.85; seg.visible = stato && stato !== 'verde'; g.add(seg);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return { g, gambe, braccia, testa, seg };
+}
+function costruisciPiano(p) {
+  setTimeout(applicaCielo, 0);
+  pulisci(); usati.clear();
+  const pav = canvasTex(512, 512, (g, w, h) => { g.fillStyle = '#f4efe7'; g.fillRect(0, 0, w, h); g.strokeStyle = '#e4ddd1'; g.lineWidth = 3; for (let k = 0; k <= 8; k++) { g.beginPath(); g.moveTo(k * 64, 0); g.lineTo(k * 64, h); g.stroke(); g.beginPath(); g.moveTo(0, k * 64); g.lineTo(w, k * 64); g.stroke(); } });
+  pav.wrapS = pav.wrapT = THREE.RepeatWrapping; pav.repeat.set(RW / 4, RD / 4);
+  box(RW, .2, RD, new THREE.MeshStandardMaterial({ map: pav, roughness: .9 }), 0, -.2, 0, mondo);
+  box(RW + .6, .5, RD + .6, M('#ffffff'), 0, -.7, 0, mondo);
+  const muro = M('#e9edf3');
+  box(RW, 3.2, .2, muro, 0, 0, -RD / 2 - .1, mondo); box(.2, 3.2, RD, muro, -RW / 2 - .1, 0, 0, mondo);
+  const cielo = new THREE.MeshBasicMaterial({ color: '#bfdaf5' });
+  const fin = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.5), cielo); fin.position.set(-3.8, 1.9, -RD / 2 + .01); mondo.add(fin);
+  const fin2 = fin.clone(); fin2.position.x = 4.9; mondo.add(fin2);
+  const scr = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.8), new THREE.MeshBasicMaterial({ map: schermoTex(p) })); scr.position.set(.6, 1.85, -RD / 2 + .06); mondo.add(scr);
+  rbox(3.75, 1.95, .08, .04, M('#1a1f2b'), .6, .88, -RD / 2 + .01, mondo);
+  scr.userData.oggetto = 'lavagna'; cliccabili.push(scr);
+  const lav = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.75), new THREE.MeshBasicMaterial({ map: lavagnaTex(p.allarmi || []) })); lav.rotation.y = Math.PI / 2; lav.position.set(-RW / 2 + .02, 1.7, -1.2); mondo.add(lav);
+  lav.userData.oggetto = 'lavagna'; cliccabili.push(lav);
+  rbox(.5, .5, .5, .1, M('#ffffff'), -RW / 2 + .6, 0, -RD / 2 + .6, mondo);
+  const fo = new THREE.Mesh(new THREE.IcosahedronGeometry(.55, 0), M('#7cc49a', { flatShading: true })); fo.position.set(-RW / 2 + .6, 1, -RD / 2 + .6); fo.castShadow = true; mondo.add(fo);
+  rbox(.7, 1.3, .6, .08, M('#2c3a55'), RW / 2 - .7, 0, -RD / 2 + .6, mondo); box(.3, .2, .05, M('#ffd98a'), RW / 2 - .7, .9, -RD / 2 + .92, mondo);
+  const caffe = new THREE.Vector3(RW / 2 - .7, 0, -RD / 2 + 1.5);
+  rbox(2.2, .45, .8, .15, M('#cfd6e2'), -RW / 2 + 1.6, 0, RD / 2 - .7, mondo); rbox(2.2, .5, .2, .1, M('#cfd6e2'), -RW / 2 + 1.6, .3, RD / 2 - .35, mondo);
+  const lavagnaPos = new THREE.Vector3(-RW / 2 + 1.1, 0, -1.2);
+  if (p.tipo === 'cantiere') {
+    for (let k = 0; k < 5; k++) rbox(.8, .8, .8, .05, M('#d9b98a'), -2 + (k % 3) * 1.3, Math.floor(k / 3) * .8, 1 + (k % 2) * .4, mondo);
+    for (const x of [-4, 4]) { box(.12, .9, .12, M('#f2b33d'), x, 0, 2.5, mondo); }
+    box(8, .12, .12, M('#f2b33d'), 0, .8, 2.5, mondo);
+  }
+  const lista = p.tipo === 'lobby' ? [{ nome: 'Reception', compito: 'Le approvazioni che aspettano te', stato: 'verde', righe: [] }] : (p.agenti || []);
+  const n = lista.length;
+  lista.forEach((a, k) => {
+    const nc = n > 4 ? 3 : 2, col = k % nc, rig = Math.floor(k / nc), x = n === 1 ? 0 : nc === 3 ? -3.3 + col * 3.3 : (col ? 2.6 : -1.4), z = (nc === 3 ? -1.7 : -1.2) + rig * (nc === 3 ? 2.35 : 2.6);
+    const scr = scrivania(x, z, a.stato === 'rosso' ? '#ffd4d4' : a.stato === 'giallo' ? '#ffe9b8' : '#cfe3ff');
+    const pers = persona(p.id + '|' + a.nome);
+    const o = omino(pers, a.stato, a.tipo);
+    o.g.position.copy(scr.posto); o.g.rotation.y = Math.PI;
+    o.g.traverse(m => { if (m.isMesh) { m.userData.agente = k; cliccabili.push(m); } });
+    const tag = document.createElement('div'); tag.innerHTML = `<span class="dot ${a.stato || 'verde'}"></span>${a.tipo === 'boss' ? '👑 ' : a.tipo === 'manager' ? '★ ' : ''}${esc(pers.nome)}`; $('tag').appendChild(tag);
+    agenti.push({ a, pers, o, scr, tag, k, stato: 'scrivania', timer: 3 + Math.random() * 8, dest: null, posto: scr.posto.clone(), caffe, lavagnaPos });
+  });
+  inquadraPiano(true);
+}
+
+/* ---------- comportamento degli agenti ---------- */
+function aggiornaAgenti(t, dt) {
+  for (const A of agenti) {
+    const o = A.o;
+    A.timer -= dt;
+    if (A.stato === 'scrivania' && A.timer < 0) {
+      const va = A.a.stato && A.a.stato !== 'verde' ? A.lavagnaPos : A.caffe;
+      A.dest = va.clone().add(new THREE.Vector3((A.k % 3) * .5 - .5, 0, .9 + (A.k % 2) * .4)); A.stato = 'cammina'; A.ritorno = false;
+    }
+    if (A.stato === 'cammina') {
+      const d = A.dest.clone().sub(o.g.position); d.y = 0;
+      if (d.length() < .06) {
+        if (A.ritorno) { A.stato = 'scrivania'; A.timer = 8 + Math.random() * 14; o.g.rotation.y = Math.PI; o.g.position.copy(A.posto); }
+        else { A.stato = 'fermo'; A.timer = 2.5 + Math.random() * 3; }
+      } else { d.normalize(); o.g.position.addScaledVector(d, dt * 1.3); o.g.rotation.y = Math.atan2(d.x, d.z); }
+    }
+    if (A.stato === 'fermo' && A.timer < 0) { A.dest = A.posto.clone(); A.stato = 'cammina'; A.ritorno = true; }
+    const cammina = A.stato === 'cammina', f = cammina ? Math.sin(t * 9 + A.k) : 0;
+    o.gambe[0].rotation.x = f * .5; o.gambe[1].rotation.x = -f * .5;
+    const scrive = A.stato === 'scrivania';
+    o.braccia[0].rotation.x = cammina ? -f * .45 : scrive ? -1.1 + Math.sin(t * 14 + A.k) * .06 : 0;
+    o.braccia[1].rotation.x = cammina ? f * .45 : scrive ? -1.1 + Math.sin(t * 13 + A.k + 1) * .06 : (A.a.stato && A.a.stato !== 'verde' ? -2.4 : 0);
+    o.g.position.y = cammina ? Math.abs(Math.sin(t * 9 + A.k)) * .04 : 0;
+    o.testa.rotation.y = scrive ? Math.sin(t * .7 + A.k) * .25 : 0;
+    o.seg.position.y = 1.85 + Math.sin(t * 3 + A.k) * .05;
+  }
+}
+
+/* ---------- camera isometrica ---------- */
+const PX = 40;
+function inquadraPalazzo(subito) {
+  const alto = cam.alt + 2;
+  cam.tx = 0; cam.tz = 0; cam.ty = alto * .42 - 1;
+  cam.tzoom = Math.min((innerHeight * .86) / (alto * .86), (innerWidth * .92) / ((W + D) * 1.1)) / PX;
+  if (subito) Object.assign(cam, { x: cam.tx, y: cam.ty, z: cam.tz, zoom: cam.tzoom });
+}
+function inquadraPiano(subito) {
+  const tel = innerWidth < 900;
+  cam.tx = tel ? .6 : 1.4; cam.tz = tel ? .6 : 1.4; cam.ty = tel ? -2.6 : 0;
+  cam.tzoom = Math.min(innerWidth / (RW * (tel ? 1.22 : 1.5)), innerHeight / (RD * (tel ? 2.2 : 1.6))) / PX;
+  if (subito) Object.assign(cam, { x: cam.tx, y: cam.ty, z: cam.tz, zoom: cam.tzoom });
+}
+function misura() {
+  R.setSize(innerWidth, innerHeight);
+  const w = innerWidth / PX, h = innerHeight / PX; Object.assign(C, { left: -w / 2, right: w / 2, top: h / 2, bottom: -h / 2 }); C.updateProjectionMatrix();
+  if (!dati) return; vista === 'palazzo' ? inquadraPalazzo() : inquadraPiano();
+}
+addEventListener('resize', misura);
+
+/* ---------- interfaccia ---------- */
+function tempo(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso.length <= 16 ? iso + ':00' : iso), m = Math.round((Date.now() - d) / 60000);
+  return m < 2 ? 'adesso' : m < 60 ? `${m} min fa` : m < 1440 ? `${Math.round(m / 60)} h fa` : d.toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+}
+const ora = iso => (iso || '').slice(11, 16);
+const ICO = { reel: '🎬', errore: '⚠️', analisi: '🔎', ordine: '📨' };
+function registro() {
+  const fatti = ordiniFatti.filter(o => vista === 'palazzo' || o.piano === pianoAperto.id).slice(0, 6).map(o => ({
+    t: new Date(o.creato).toLocaleString('sv-SE', { timeZone: 'Europe/Rome' }).replace(' ', 'T').slice(0, 16), tipo: 'ordine',
+    nome_piano: (dati.piani.find(p => p.id === o.piano) || {}).nome || o.piano,
+    testo: (o.esito === 'errore' ? 'Ordine non partito: ' + (o.errore || '') : o.descrizione || o.ordine) }));
+  const ev = [...fatti, ...(vista === 'piano' ? (pianoAperto.eventi || []) : (dati.eventi || []))].sort((a, b) => a.t < b.t ? 1 : -1);
+  $('liveLista').innerHTML = ev.length ? ev.slice(0, 20).map(e => `<li><time>${ora(e.t)}</time><span class="ico">${ICO[e.tipo] || '•'}</span><span>${vista === 'palazzo' ? `<b>${esc(e.nome_piano)}</b> · ` : ''}${esc(e.testo)}${e.link ? ` <a href="${esc(e.link)}" target="_blank" rel="noopener">↗</a>` : ''}</span></li>`).join('')
+    : '<li><span style="color:var(--t3)">Ancora niente su questo piano.</span></li>';
+}
+function intestazione() {
+  if (vista === 'palazzo') {
+    $('tit').textContent = 'Ufficio'; $('indietro').classList.add('nascosto');
+    const st = dati.piani.filter(p => p.tipo === 'store').length, al = dati.piani.reduce((s, p) => s + (p.tipo === 'store' ? p.allarmi?.length || 0 : 0), 0);
+    $('sottotit').textContent = `${st} store · ${al} allarmi · ${tempo(dati.generato)}`;
+  } else {
+    const p = pianoAperto, i = [...dati.piani].reverse().findIndex(x => x.id === p.id);
+    $('tit').textContent = p.nome; $('indietro').classList.remove('nascosto');
+    $('sottotit').textContent = `${i === 0 ? 'Piano terra' : 'Piano ' + i} · ${p.tipo === 'store' ? 'store' : p.tipo === 'cantiere' ? 'in costruzione' : p.tipo === 'finanza' ? 'conti' : p.tipo === 'ads' ? 'campagne' : p.tipo === 'brand' ? 'store' : 'team'} · ${(p.agenti || []).length} agenti`;
+  }
+  registro();
+}
+function apriFoglio(html) { delete $('foglio').dataset.fin; $('foglio').innerHTML = `<div class="maniglia"></div>${html}`; $('foglio').scrollTop = 0; $('foglio').classList.add('aperto'); }
+function chiudiFoglio() { $('foglio').classList.remove('aperto'); }
+$('foglio').addEventListener('click', e => { if (e.target.closest('[data-x]')) chiudiFoglio(); const t = e.target.closest('[data-ag]'); if (t) schedaAgente(+t.dataset.ag); });
+
+let catalogo = null, ordiniFatti = [], conversazioni = {};
+async function caricaOrdini() {
+  try { const r = await fetch('/api/c-ufficio?ordini=1', { credentials: 'same-origin' }); if (!r.ok) return; const j = await r.json(); catalogo = j; ordiniFatti = j.fatti || []; registro(); } catch (e) { }
+}
+function ordiniPiano(p) {
+  if (!catalogo) return [];
+  const chiave = p.tipo === 'store' ? 'store' : p.id;
+  return Object.entries(catalogo.catalogo).filter(([, o]) => o.per.includes(chiave)).map(([id, o]) => ({ id, ...o }));
+}
+function promptClaude(A, p, compito) {
+  const righe = (A.a.righe || []).map(r => '- ' + r).join('\n');
+  return `Ufficio Dropshipping AI — piano "${p.nome}" (${p.tipo === 'store' ? 'store, pagina del bot: ' + p.id : 'team'}). Ti scrivo dall'agente ${A.pers.nome} (${A.a.nome}).
+Compito: ${compito}
+Situazione del piano: ${(p.kpi || []).map(k => k.l + ' ' + k.v).join(', ')}.
+Allarmi: ${(p.allarmi || []).join('; ') || 'nessuno'}.
+Cosa vede ${A.pers.nome}:
+${righe || '- niente'}
+Usa la skill metodo-dropshipping-organico e il bot Auto Edit & Post (repo yassineben2004-droid/auto-edit-post). Gratis da solo; crediti Higgsfield, ads e acquisti solo col mio ok.`;
+}
+function apriClaude(testo) { window.open('https://claude.ai/new?q=' + encodeURIComponent(testo.slice(0, 7000)), '_blank', 'noopener'); }
+async function ordina(A, p, id, parametri) {
+  const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ azione: 'ordina', piano: p.id, agente: A?.a.nome, ordine: id, parametri: parametri || {} }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { aggiungiMsg(A, 'ai', '⚠️ Non partito: ' + (j.errore || r.status)); return false; }
+  aggiungiMsg(A, 'ai', j.gia ? '✓ Era già fatto.' : `✓ Ordine partito: ${j.descrizione}. Il bot ci mette qualche minuto, lo vedi nel registro «Dal vivo».`);
+  caricaOrdini(); return true;
+}
+function chiaveChat(A) { return pianoAperto.id + '|' + A.a.nome; }
+function aggiungiMsg(A, chi, testo, extra) {
+  const c = conversazioni[chiaveChat(A)] = conversazioni[chiaveChat(A)] || [];
+  c.push({ ruolo: chi, testo, ...extra }); disegnaChat(A);
+}
+function disegnaChat(A) {
+  const box = $('chatBox'); if (!box || +box.dataset.k !== A.k) return;
+  const c = conversazioni[chiaveChat(A)] || [];
+  box.innerHTML = c.map((m, i) => `<div class="msg ${m.ruolo}${m.pensa ? ' pensa' : ''}">${esc(m.testo)}${m.ordine ? `<button class="proposta" data-proposta="${i}">▶ ${esc(m.ordine.titolo)}<small>${esc(m.ordine.perche || 'tocca per farlo partire')}</small></button>` : ''}${m.inoltra ? `<button class="proposta" data-inoltra="${i}">➡️ Vai da: ${esc(m.inoltra.agente)}<small>${esc((dati.piani.find(x => x.id === m.inoltra.piano) || {}).nome || m.inoltra.piano)}</small></button>` : ''}${m.claude ? `<button class="proposta" data-claude="${i}">✦ Apri questo lavoro in Claude<small>prompt già pronto col contesto</small></button>` : ''}</div>`).join('')
+    || `<div class="msg ai">Ciao, sono ${esc(A.pers.nome)} 👋 Chiedimi come va ${esc(pianoAperto.nome)} o dimmi cosa fare.</div>`;
+  const f = $('foglio'); f.scrollTop = f.scrollHeight;
+}
+async function invia(A, testo, audio) {
+  testo = (testo || '').trim(); if (!testo && !audio) return;
+  const storia = (conversazioni[chiaveChat(A)] || []).filter(m => !m.pensa).map(m => ({ ruolo: m.ruolo === 'io' ? 'io' : 'ai', testo: m.testo }));
+  aggiungiMsg(A, 'io', testo || '🎤 Vocale…'); const mio = conversazioni[chiaveChat(A)].length - 1;
+  aggiungiMsg(A, 'ai', `${A.pers.nome} sta ${audio ? 'ascoltando' : 'scrivendo'}…`, { pensa: true });
+  try {
+    const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined,
+      body: JSON.stringify({ azione: 'chat', piano: pianoAperto.id, agente: A.a.nome, nome: A.pers.nome, messaggio: testo, storia, audio, voce: voceOn || inChiamata }) });
+    const j = await r.json().catch(() => ({}));
+    conversazioni[chiaveChat(A)].pop();
+    if (audio && j.trascrizione) conversazioni[chiaveChat(A)][mio].testo = '🎤 ' + j.trascrizione;
+    const risposta = j.risposta || ('⚠️ ' + (j.errore || 'nessuna risposta'));
+    aggiungiMsg(A, 'ai', risposta, { ordine: j.ordine, claude: j.claude, inoltra: j.inoltra });
+    if (voceOn || inChiamata) await parla(A, risposta);
+    return risposta;
+  } catch (e) { conversazioni[chiaveChat(A)].pop(); const m = e?.name === 'TimeoutError' ? '⚠️ Ci ho messo troppo, riprova.' : '⚠️ Senza rete, riprova.'; aggiungiMsg(A, 'ai', m); return m; }
+}
+
+/* ---------- voce: vocali, risposte lette, chiamata ---------- */
+let voceOn = (() => { try { return localStorage.getItem('uff_voce') === '1'; } catch (e) { return false; } })(), inChiamata = false, rec = null;
+function voceDi(A) {
+  const v = speechSynthesis.getVoices().filter(x => /^it/i.test(x.lang));
+  if (!v.length) return null;
+  const femm = /a$|e$/i.test(A.pers.nome) && !/^(Andrea|Simone|Gabriele|Emanuele|Samuele|Davide)$/.test(A.pers.nome);
+  const pref = v.filter(x => femm ? /alice|federica|elsa|paola|female|donna|google italiano/i.test(x.name) : /luca|diego|cosimo|male|uomo/i.test(x.name));
+  return (pref.length ? pref : v)[hash(A.pers.nome) % (pref.length || v.length)];
+}
+function parla(A, testo) {
+  return new Promise(ok => {
+    if (!('speechSynthesis' in window)) return ok();
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(testo.replace(/[*_#`>]/g, '').replace(/https?:\/\/\S+/g, '').slice(0, 900));
+    u.lang = 'it-IT'; const v = voceDi(A); if (v) u.voice = v; u.rate = 1.04;
+    let finito = false; const fine = () => { if (finito) return; finito = true; clearTimeout(t1); clearTimeout(t2); $('chiamata').classList.remove('parla'); ok(); };
+    u.onend = u.onerror = fine;
+    // iPhone: se la voce non parte entro 2,5 s (o non avvisa di aver finito) si va avanti lo stesso
+    let partita = false; u.onstart = () => { partita = true; };
+    const t1 = setTimeout(() => { if (!partita && !speechSynthesis.speaking) fine(); }, 2500);
+    const t2 = setTimeout(fine, 4000 + u.text.length * 90);
+    $('chiamata').classList.add('parla');
+    speechSynthesis.speak(u);
+  });
+}
+const tipoAudio = () => ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+const aBase64 = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(b); });
+async function avviaRegistrazione({ silenzio } = {}) {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  const tipo = tipoAudio(), mr = new MediaRecorder(stream, tipo ? { mimeType: tipo, audioBitsPerSecond: 32000 } : undefined), pezzi = [];
+  mr.ondataavailable = e => e.data.size && pezzi.push(e.data);
+  const fatto = new Promise(ok => { mr.onstop = () => { stream.getTracks().forEach(t => t.stop()); ok(new Blob(pezzi, { type: mr.mimeType || tipo || 'audio/webm' })); }; });
+  mr.start(250);
+  const stop = () => { if (mr.state !== 'inactive') mr.stop(); };
+  const limite = setTimeout(stop, 60000);
+  if (silenzio) {   // chiamata: si ferma da solo dopo 1,4 s di silenzio (quando hai parlato)
+    const ctx = new (window.AudioContext || window.webkitAudioContext)(), an = ctx.createAnalyser(); ctx.createMediaStreamSource(stream).connect(an);
+    const buf = new Uint8Array(an.fftSize); let parlato = false, quiete = 0, ultimo = performance.now();
+    const giro = () => { if (mr.state === 'inactive') { ctx.close(); return; }
+      an.getByteTimeDomainData(buf); let m = 0; for (const x of buf) m = Math.max(m, Math.abs(x - 128));
+      const ora = performance.now(), dt = ora - ultimo; ultimo = ora;
+      if (m > 14) { parlato = true; quiete = 0; } else if (parlato) { quiete += dt; if (quiete > 1400) stop(); }
+      requestAnimationFrame(giro); };
+    giro();
+  }
+  return { stop, fatto: fatto.then(b => { clearTimeout(limite); return b; }) };
+}
+async function registra(A) {
+  const b = $('micBtn');
+  if (rec) { rec.stop(); return; }
+  try { rec = await avviaRegistrazione(); } catch (e) { aggiungiMsg(A, 'ai', '⚠️ Non ho accesso al microfono: consentilo nelle impostazioni del browser.'); return; }
+  b.classList.add('rec'); b.textContent = '■';
+  const blob = await rec.fatto; rec = null; b.classList.remove('rec'); b.textContent = '🎤';
+  if (blob.size < 1500) return;
+  invia(A, '', { mime: blob.type, dati: await aBase64(blob) });
+}
+let agenteChiamata = 0;
+/* chiamata DAL VIVO con Gemini Live: voce naturale, lo puoi interrompere, propone ordini mentre parlate */
+let live = null;
+const LIVE_WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=';
+const WORKLET = `class M extends AudioWorkletProcessor{constructor(){super();this.b=[];this.r=sampleRate/16000;this.p=0}
+process(i){const x=i[0]&&i[0][0];if(!x)return true;for(;this.p<x.length;this.p+=this.r){const s=Math.max(-1,Math.min(1,x[Math.floor(this.p)]));this.b.push(s<0?s*32768:s*32767)}this.p-=x.length;
+if(this.b.length>=640){this.port.postMessage(Int16Array.from(this.b).buffer,[]);this.b=[]}return true}}registerProcessor('m16',M)`;
+const b64 = buf => { let s = '', u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
+function fineLive() {
+  if (!live) return; const L = live; live = null;
+  try { L.ws && L.ws.close(); } catch (e) { } try { L.stream && L.stream.getTracks().forEach(t => t.stop()); } catch (e) { }
+  try { L.ctxIn && L.ctxIn.close(); } catch (e) { } try { L.ctxOut && L.ctxOut.close(); } catch (e) { }
+}
+async function chiamaLive(A) {
+  const stato = t => { $('chStato').textContent = t; };
+  // i due AudioContext vanno creati SUBITO, dentro il tocco (iPhone)
+  const ctxIn = new (window.AudioContext || window.webkitAudioContext)(), ctxOut = new (window.AudioContext || window.webkitAudioContext)();
+  const L = live = { ctxIn, ctxOut, fonti: [], t: 0, ws: null, stream: null, mio: '', suo: '', piano: pianoAperto.id };
+  stato('Chiamo ' + A.pers.nome + '…'); $('chOrdini').innerHTML = '';
+  const femm = /a$|e$/i.test(A.pers.nome) && !/^(Andrea|Simone|Gabriele|Emanuele|Samuele|Davide)$/.test(A.pers.nome);
+  const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
+    body: JSON.stringify({ azione: 'live', piano: pianoAperto.id, agente: A.a.nome, nome: A.pers.nome, femm }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.token) throw new Error(j.errore || 'token non disponibile');
+  if (live !== L) return true;
+  L.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+  await ctxIn.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'application/javascript' })));
+  const ws = L.ws = new WebSocket(LIVE_WS + encodeURIComponent(j.token));
+  await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = () => ko(new Error('connessione a Gemini Live fallita')); setTimeout(() => ko(new Error('Gemini Live non risponde')), 12000); });
+  ws.send(JSON.stringify({ setup: { model: 'models/' + j.modello } }));
+  const nodo = new AudioWorkletNode(ctxIn, 'm16'); ctxIn.createMediaStreamSource(L.stream).connect(nodo);
+  let pronto = false;
+  nodo.port.onmessage = e => { if (pronto && ws.readyState === 1) ws.send(JSON.stringify({ realtimeInput: { audio: { data: b64(e.data), mimeType: 'audio/pcm;rate=16000' } } })); };
+  const ferma = () => { L.fonti.forEach(f => { try { f.stop(); } catch (x) { } }); L.fonti = []; L.t = 0; $('chiamata').classList.remove('parla'); };
+  const suona = d => {
+    const bin = atob(d), n = bin.length >> 1, buf = ctxOut.createBuffer(1, n, 24000), ch = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) { const v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); ch[i] = (v > 32767 ? v - 65536 : v) / 32768; }
+    const f = ctxOut.createBufferSource(); f.buffer = buf; f.connect(ctxOut.destination);
+    const ora = ctxOut.currentTime; if (L.t < ora + .03) L.t = ora + .03;
+    f.start(L.t); L.t += buf.duration; L.fonti.push(f); $('chiamata').classList.add('parla');
+    f.onended = () => { L.fonti = L.fonti.filter(x => x !== f); if (!L.fonti.length) $('chiamata').classList.remove('parla'); };
+  };
+  const salvaBattute = () => {
+    const righe = [L.mio.trim() && { ruolo: 'io', testo: '📞 ' + L.mio.trim() }, L.suo.trim() && { ruolo: 'ai', testo: L.suo.trim() }].filter(Boolean);
+    if (righe.length) fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ azione: 'chat_salva', piano: L.piano, agente: A.a.nome, righe }) }).catch(() => {});
+    if (L.mio.trim()) aggiungiMsg(A, 'io', '📞 ' + L.mio.trim()); if (L.suo.trim()) aggiungiMsg(A, 'ai', L.suo.trim());
+    L.mio = ''; L.suo = '';
+  };
+  ws.onmessage = async ev => {
+    const m = JSON.parse(typeof ev.data === 'string' ? ev.data : await ev.data.text());
+    if (m.setupComplete) { pronto = true; stato('In linea · parla pure, puoi interromperlo'); $('chiamata').classList.add('ascolta');
+      ws.send(JSON.stringify({ realtimeInput: { text: 'Yasso ti ha appena chiamato: salutalo.' } })); }
+    const sc = m.serverContent;
+    if (sc) {
+      if (sc.interrupted) ferma();
+      (sc.modelTurn?.parts || []).forEach(p => p.inlineData?.data && suona(p.inlineData.data));
+      if (sc.inputTranscription?.text) { L.mio += sc.inputTranscription.text; stato('🗣️ ' + L.mio.slice(-140)); }
+      if (sc.outputTranscription?.text) { L.suo += sc.outputTranscription.text; stato(L.suo.slice(-160)); }
+      if (sc.turnComplete) salvaBattute();
+    }
+    if (m.toolCall) {
+      const risposte = (m.toolCall.functionCalls || []).map(fc => {
+        const a = fc.args || {};
+        if (fc.name === 'passa_chiamata') {
+          const q = dati.piani.find(x => x.id === a.piano);
+          if (!q) return { id: fc.id, name: fc.name, response: { result: 'Piano non trovato: usa un id dell\'organigramma.' } };
+          stato(`Ti passo a ${a.agente} (${q.nome})…`); $('chOrdini').innerHTML = '';
+          const aspetta = () => { if (live !== L) return; if (L.fonti.length) return setTimeout(aspetta, 400);
+            salvaBattute(); fineLive(); inChiamata = false; $('chiamata').classList.add('nascosto'); vaiDaAgente(a.piano, a.agente, true); };
+          setTimeout(aspetta, 1500);
+          return { id: fc.id, name: fc.name, response: { result: 'Ok, saluta Yasso in una frase: la chiamata passa al collega tra un attimo.' } };
+        }
+        const o = (j.ordini || []).find(x => x.id === a.id);
+        if (o) {
+          const par = Object.fromEntries(['link', 'profilo', 'prefisso', 'prodotto', 'competitor', 'prezzo', 'note'].filter(k => a[k]).map(k => [k, a[k]]));
+          const b = document.createElement('button'); b.innerHTML = `▶ ${esc(o.titolo)}<small>${esc(a.perche || 'tocca per farlo partire')}</small>`;
+          b.onclick = () => { if (o.id === 'crea_store') { salvaBattute(); fineLive(); inChiamata = false; $('chiamata').classList.add('nascosto'); return apriBrandCon(par); }
+            b.disabled = true; b.innerHTML = '✓ Inviato'; ordina(A, pianoAperto, o.id, par); };
+          $('chOrdini').prepend(b);
+          aggiungiMsg(A, 'ai', a.perche || o.titolo, { ordine: { id: o.id, titolo: o.titolo, perche: a.perche, parametri: par } });
+        }
+        return { id: fc.id, name: fc.name, response: { result: o ? 'Bottone mostrato a Yasso: parte solo se lo tocca.' : 'Ordine non disponibile su questo piano.' } };
+      });
+      ws.send(JSON.stringify({ toolResponse: { functionResponses: risposte } }));
+    }
+    if (m.goAway) stato('La chiamata sta per finire (limite di tempo)');
+  };
+  ws.onclose = e => { if (live === L) { salvaBattute(); stato(e.code === 1000 ? 'Chiamata terminata' : 'Linea caduta: ' + (e.reason || e.code)); $('chiamata').classList.remove('ascolta', 'parla'); fineLive(); } };
+  return true;
+}
+async function vaiDaAgente(piano, ruolo, chiamalo) {
+  if (!dati.piani.some(p => p.id === piano)) return;
+  if (!pianoAperto || pianoAperto.id !== piano) { await vai('piano', piano); await new Promise(r => setTimeout(r, 500)); }
+  const norm = x => String(x || '').toLowerCase().trim();
+  const A = agenti.find(x => norm(x.a.nome) === norm(ruolo)) || agenti.find(x => norm(x.a.nome).includes(norm(ruolo)) || norm(ruolo).includes(norm(x.a.nome)));
+  if (!A) return schedaPiano();
+  if (chiamalo) chiama(A); else schedaAgente(A.k);
+}
+async function chiama(A) {
+  inChiamata = true; agenteChiamata = A.k; chiudiFoglio();
+  $('chAv').innerHTML = avatarCss(A.pers); $('chNome').textContent = A.pers.nome; $('chiamata').classList.remove('nascosto');
+  try { await chiamaLive(A); }
+  catch (e) {   // Live non disponibile → chiamata classica (registra → risponde → legge)
+    fineLive(); if (!inChiamata) return;
+    $('chStato').textContent = 'Linea dal vivo non disponibile (' + e.message + '), passo alla chiamata classica';
+    await new Promise(r => setTimeout(r, 1800)); if (inChiamata) chiamaClassica(A);
+  }
+}
+async function chiamaClassica(A) {
+  inChiamata = true; agenteChiamata = A.k; chiudiFoglio();
+  $('chAv').innerHTML = avatarCss(A.pers); $('chNome').textContent = A.pers.nome; $('chiamata').classList.remove('nascosto');
+  const stato = t => { $('chStato').textContent = t; };
+  speechSynthesis.cancel();
+  try { speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch (e) { }   // sblocca la voce su iPhone (serve un tocco)
+  await parla(A, `Ciao, sono ${A.pers.nome}. Dimmi pure.`);
+  while (inChiamata) {
+    stato('Ti ascolto… parla pure'); $('chiamata').classList.add('ascolta');
+    try { rec = await avviaRegistrazione({ silenzio: true }); } catch (e) { stato('Non ho accesso al microfono.'); break; }
+    const blob = await rec.fatto; rec = null; $('chiamata').classList.remove('ascolta');
+    if (!inChiamata) break;
+    if (blob.size < 3000) continue;
+    stato(`${A.pers.nome} ci pensa…`);
+    const r = await invia(A, '', { mime: blob.type, dati: await aBase64(blob) });
+    if (r) stato(r.slice(0, 160));
+  }
+}
+$('chGiu').onclick = () => { inChiamata = false; fineLive(); rec?.stop(); speechSynthesis.cancel(); $('chiamata').classList.add('nascosto'); schedaAgente(agenteChiamata); };
+if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+function schedaAgente(k) {
+  const A = agenti[k]; if (!A) return;
+  const a = A.a, p = pianoAperto, ord = ordiniPiano(p);
+  apriFoglio(`<div class="chi">${avatarCss(A.pers)}<div><h2>${esc(A.pers.nome)}</h2><div class="ruolo">${esc(a.nome)} · ${esc(p.nome)}</div></div><button class="x" data-x>✕</button></div>
+    <div class="stato"><span class="dot ${a.stato || 'verde'}"></span>${a.stato === 'rosso' ? 'Bloccato' : a.stato === 'giallo' ? 'Serve attenzione' : 'Al lavoro'} · ${a.tipo === 'boss' ? '👑 capo dell\'ufficio' : a.tipo === 'manager' ? '★ manager' : a.tipo === 'cervello' ? '✦ ragiona (AI)' : '⚙︎ automatico'}</div>
+    ${a.compito ? `<div class="compito">${esc(a.compito)}</div>` : ''}
+    <div class="sez">Cosa sta facendo</div>
+    <ul class="righe">${(a.righe?.length ? a.righe : ['Niente da segnalare']).map(r => `<li>${esc(r)}</li>`).join('')}</ul>
+    ${a.gestisce?.length ? `<div class="sez">I suoi piani</div><div class="ordini">${a.gestisce.map(id => { const q = dati.piani.find(x => x.id === id); return q ? `<button data-vai="${id}"><span class="dot ${q.stato || 'verde'}"></span> ${esc(q.nome)}<small>${esc((q.allarmi || [])[0] || q.sottotitolo || '')}</small></button>` : ''; }).join('')}</div>` : ''}
+    ${a.nome === 'Cacciatore di hook' ? `<div class="sez">Idee di ${creativi ? esc(creativi.giorno) : 'oggi'}</div>${creativi ? `
+      ${(creativi.store || []).map(st => `<div class="report" style="margin-bottom:8px"><b>${esc(st.nome)}</b>${(st.hook || []).map((h, i) => `\n${i + 1}. «${esc(h.testo)}»\n   ${esc(h.primi_3_secondi || '')}${h.format ? ' · ' + esc(h.format) : ''}${h.perche ? '\n   → ' + esc(h.perche) : ''}`).join('')}${st.concept ? `\n\n💡 ${esc(st.concept.titolo || '')}${(st.concept.scene || []).map(x => '\n   • ' + esc(x)).join('')}${st.concept.audio ? '\n   🎵 ' + esc(st.concept.audio) : ''}` : ''}</div>`).join('')}
+      <div class="sez">Concept virali di qualsiasi nicchia</div>${(creativi.generali || []).map(g => `<div class="report" style="margin-bottom:8px"><b>${esc(g.nicchia)}</b> · ${esc(g.idea)}\n«${esc(g.hook || '')}»${g.prodotto ? '\n🛒 ' + esc(g.prodotto) : ''}${g.perche_adesso ? '\n→ ' + esc(g.perche_adesso) : ''}${g.fonte && /^https?:/.test(g.fonte) ? `\n<a href="${esc(g.fonte)}" target="_blank" rel="noopener">fonte ↗</a>` : ''}</div>`).join('')}`
+      : '<ul class="righe"><li>Le prime idee arrivano domattina dopo il briefing del Boss, oppure chiedile adesso.</li></ul>'}
+      <div class="ordini" style="margin-top:8px"><button data-creativi="">💡 Nuove idee adesso<small>2 store a rotazione + concept di ogni nicchia</small></button>
+      <select id="crStore" style="font:inherit;font-size:15px;padding:10px;border:1px solid var(--linea);border-radius:12px;background:#fff"><option value="">Store a rotazione</option>${dati.piani.filter(x => x.tipo === 'store').map(x => `<option value="${x.id}">Solo ${esc(x.nome)}</option>`).join('')}</select></div>` : ''}
+    ${a.tipo === 'boss' ? `<div class="sez">Ultimo briefing</div><div class="report" id="bossBox">${bossUltimo ? '<b>' + esc(bossUltimo.titolo) + '</b> · ' + esc(bossUltimo.giorno) + ' ' + (bossUltimo.momento === 'sera' ? 'sera' : 'mattina') + '\n' + esc(bossUltimo.testo) + '\n' + bossUltimo.priorita.map((x, i) => (i + 1) + '. ' + esc(x)).join('\n') + (bossUltimo.richiami?.length ? '\n\nRichiami:\n' + bossUltimo.richiami.map(r => '• ' + esc(r.piano) + ': ' + esc(r.problema) + ' → ' + esc(r.correzione)).join('\n') : '') + (bossUltimo.lavori?.length ? '\n\nHo fatto partire: ' + bossUltimo.lavori.map(l => esc(l.id.replace('_', ' ')) + ' (' + esc(l.esito) + ')').join(', ') : '') : 'Il primo briefing arriva domattina alle 08:20.'}</div>
+      <div class="ordini" style="margin-top:8px"><button data-boss="mattina">☀️ Briefing del mattino adesso<small>priorità + lavori gratis assegnati</small></button><button data-boss="sera">🌙 Chiusura adesso<small>com'è andata + conti</small></button></div>` : ''}
+    ${a.link?.length ? `<div class="link">${a.link.filter(l => l.u).map(l => `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)} ↗</a>`).join('')}</div>` : ''}
+    ${ord.length ? `<div class="sez">Ordini</div><div class="ordini">${ord.map(o => `<button data-ord="${o.id}" class="${o.tipo === 'claude' ? 'claude' : ''}">${o.tipo === 'claude' ? '✦ ' : '▶ '}${esc(o.titolo)}<small>${esc(o.spiega)}</small></button>`).join('')}</div><div id="modulo"></div>`
+      : catalogo ? '' : '<div class="presto">Accedi per dare ordini.</div>'}
+    <div class="sez">Chat con ${esc(A.pers.nome)}</div>
+    <div class="chat" id="chatBox" data-k="${k}"></div>
+    <form class="scrivi" id="fChat"><input id="chatIn" placeholder="Scrivi a ${esc(A.pers.nome)}…" autocomplete="off"><button type="button" class="mic" id="micBtn" aria-label="Messaggio vocale">🎤</button><button type="submit" aria-label="Invia">↑</button></form>
+    <div class="vocebar"><button id="voceBtn" class="${voceOn ? 'on' : ''}">🔊 Risposte a voce</button><button id="chiamaBtn" class="chiama">📞 Chiama ${esc(A.pers.nome)}</button></div>
+    <div class="presto">Risponde con Gemini (gratis): scrivi o manda un vocale. Per i lavori grossi ti propone di aprirli in Claude.</div>`);
+  $('foglio').querySelectorAll('[data-vai]').forEach(b => b.onclick = () => vai('piano', b.dataset.vai));
+  $('foglio').querySelectorAll('[data-creativi]').forEach(b => b.onclick = async () => {
+    b.disabled = true; const t = b.innerHTML; b.innerHTML = '💡 Sto cercando sui social e nel radar… (30-40 s)';
+    try { const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'creativi', store: $('crStore')?.value || '' }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.errore || r.status); creativi = j; schedaAgente(k);
+    } catch (e) { b.innerHTML = '⚠️ ' + e.message; setTimeout(() => { b.innerHTML = t; b.disabled = false; }, 4000); }
+  });
+  $('foglio').querySelectorAll('[data-boss]').forEach(b => b.onclick = async () => {
+    b.disabled = true; const t = b.innerHTML; b.innerHTML = '👑 Il Boss sta scrivendo…';
+    try { const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'boss', momento: b.dataset.boss }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.errore || r.status); bossUltimo = j; schedaAgente(k); caricaOrdini();
+    } catch (e) { b.innerHTML = '⚠️ ' + e.message; setTimeout(() => { b.innerHTML = t; b.disabled = false; }, 3000); }
+  });
+  $('micBtn').onclick = () => registra(A);
+  $('voceBtn').onclick = e => { voceOn = !voceOn; e.target.classList.toggle('on', voceOn); try { localStorage.setItem('uff_voce', voceOn ? '1' : '0'); } catch (x) { } if (!voceOn) speechSynthesis.cancel(); };
+  $('chiamaBtn').onclick = () => chiama(A);
+  disegnaChat(A);
+  if (!conversazioni[chiaveChat(A)]) {   // memoria: ricarica la chat salvata con questo agente
+    fetch(`/api/c-ufficio?chat=1&piano=${encodeURIComponent(p.id)}&agente=${encodeURIComponent(a.nome)}`, { credentials: 'same-origin' })
+      .then(r => r.ok ? r.json() : null).then(j => { if (j && j.storia && !conversazioni[chiaveChat(A)]) { conversazioni[chiaveChat(A)] = j.storia; if ($('chatBox')?.dataset.k == k) disegnaChat(A); } }).catch(() => {});
+  }
+  $('fChat').onsubmit = e => { e.preventDefault(); const v = $('chatIn').value; $('chatIn').value = ''; invia(A, v); };
+  $('foglio').querySelectorAll('[data-ord]').forEach(b => b.onclick = () => {
+    const o = ord.find(x => x.id === b.dataset.ord);
+    if (o.tipo === 'brand') return apriBrandCon({});
+    if (o.tipo === 'claude') return apriClaude(promptClaude(A, p, `${o.titolo} — ${o.spiega}`));
+    if (!o.campi.length) { b.disabled = true; ordina(A, p, o.id).then(() => { b.disabled = false; }); return; }
+    $('modulo').innerHTML = `<form class="modulo" id="fOrd">${o.campi.map(c => `<label>${esc(c.etichetta)}</label><input name="${c.id}" placeholder="${esc(c.esempio || '')}" required autocomplete="off">`).join('')}
+      <div class="az"><button type="button" id="annOrd">Annulla</button><button class="vai">▶ ${esc(o.titolo)}</button></div></form>`;
+    $('annOrd').onclick = () => { $('modulo').innerHTML = ''; };
+    $('fOrd').onsubmit = e => { e.preventDefault(); const par = Object.fromEntries(new FormData(e.target)); $('modulo').innerHTML = ''; ordina(A, p, o.id, par); };
+  });
+  $('chatBox').addEventListener('click', e => {
+    const c = conversazioni[chiaveChat(A)] || [];
+    const pr = e.target.closest('[data-proposta]'); if (pr) { const m = c[+pr.dataset.proposta]; if (m.ordine.id === 'crea_store') return apriBrandCon(m.ordine.parametri); pr.disabled = true; ordina(A, p, m.ordine.id, m.ordine.parametri); }
+    const cl = e.target.closest('[data-claude]'); if (cl) apriClaude(c[+cl.dataset.claude].claude);
+    const inl = e.target.closest('[data-inoltra]'); if (inl) { const m = c[+inl.dataset.inoltra].inoltra; vaiDaAgente(m.piano, m.agente); }
+  });
+}
+
+/* ---------- piano Finanza (numeri veri da Stripe, costi, spese, report) ---------- */
+let fin = null, finPeriodo = 30;
+const eur = c => c == null ? '—' : (c / 100).toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) + ' €';
+const eur2 = c => c == null ? '—' : (c / 100).toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+async function caricaFinanza() {
+  const da = new Date(Date.now() - (finPeriodo - 1) * 86400e3).toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' });
+  try { const r = await fetch('/api/c-ufficio?finanza=1&da=' + da, { credentials: 'same-origin' }); if (!r.ok) return; const j = await r.json(); if (!j.conto) return; fin = j; } catch (e) { return; }
+  const p = dati?.piani.find(x => x.tipo === 'finanza'); if (!p) return;
+  const oggi = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Rome' }), g = fin.conto.giorni[oggi] || { profitto: 0, ordini: 0 }, t = fin.conto.totale;
+  p.kpi = [{ l: 'Oggi', v: eur(g.profitto) }, { l: 'Ordini oggi', v: String(g.ordini) }, { l: finPeriodo + ' giorni', v: eur(t.profitto) }, { l: 'Margine', v: (t.margine ?? 0) + '%' }];
+  p.allarmi = [];
+  if (!fin.stripe) p.allarmi.push('Manca STRIPE_SECRET_KEY su Vercel: niente incassi');
+  if (t.pezzi_senza_costo) p.allarmi.push(`${t.pezzi_senza_costo} pezzi venduti senza costo: il profitto è gonfiato`);
+  const inPerdita = fin.conto.prodotti.filter(x => x.costo_unit != null && x.profitto < 0);
+  if (inPerdita.length) p.allarmi.push('In perdita: ' + inPerdita.map(x => x.nome).slice(0, 3).join(', '));
+  p.stato = inPerdita.length || !fin.stripe ? 'rosso' : t.pezzi_senza_costo ? 'giallo' : 'verde';
+  (p.agenti || []).forEach(a => {
+    if (a.nome === 'Contabile') a.righe = Object.entries(fin.conto.store).map(([k, x]) => `${fin.conto.store_nomi[k] || k}: ${x.ordini} ordini · incassato ${eur(x.incassato)} · profitto ${eur(x.profitto)}`);
+    if (a.nome === 'Analista costi') a.righe = fin.costi.slice(0, 8).map(c => `${c.prodotto}: ${c.definitivo != null ? eur2(c.definitivo) + ' definitivo' : c.stimato != null ? eur2(c.stimato) + ' stimato' : '—'}${c.spedizione ? ' + sped. ' + eur2(c.spedizione) : ''}`);
+    if (a.nome === 'Controllo margini') a.righe = fin.conto.prodotti.slice(0, 8).map(x => `${x.nome}: ${x.pezzi} pz · ${x.margine == null || x.costo_unit == null ? 'costo mancante' : 'margine ' + x.margine + '%'}`);
+    if (a.nome === 'Report serale') a.righe = fin.report ? [fin.report.titolo.replace(/^💶 /, '') + ' (' + fin.report.giorno + ')', ...String(fin.report.corpo).split('\n')] : ['Il primo report arriva stasera alle 21:30'];
+  });
+  if (pianoAperto && pianoAperto.tipo === 'finanza' && $('foglio').classList.contains('aperto') && $('foglio').dataset.fin) schedaFinanza();
+}
+function schedaFinanza() {
+  const p = pianoAperto, c = fin?.conto;
+  if (!fin) { apriFoglio(`<div class="chi"><div><h2>Finanza</h2><div class="ruolo">Sto leggendo i conti…</div></div><button class="x" data-x>✕</button></div>`); caricaFinanza().then(() => fin && schedaFinanza()); return; }
+  const t = c.totale, nomi = c.store_nomi;
+  apriFoglio(`<div class="chi"><div><h2>Finanza</h2><div class="ruolo">Ultimi ${finPeriodo} giorni · numeri veri da Stripe</div></div><button class="x" data-x>✕</button></div>
+    <div class="ordini" style="grid-template-columns:repeat(3,1fr);margin-top:12px">${[7, 30, 90].map(n => `<button data-per="${n}" style="text-align:center;${n === finPeriodo ? 'background:var(--ink);color:#fff' : ''}">${n} giorni</button>`).join('')}</div>
+    <div class="kpi"><div><b>${eur(t.incassato)}</b><span>Incassato</span></div><div><b>${eur(t.merce + t.commissioni + t.spese + t.rimborsi)}</b><span>Costi</span></div><div><b class="${t.profitto < 0 ? 'neg' : ''}">${eur(t.profitto)}</b><span>Profitto</span></div><div><b>${t.margine ?? 0}%</b><span>Margine</span></div></div>
+    ${(p.allarmi || []).map(a => `<div class="allarme rosso"><span class="dot rosso"></span><span>${esc(a)}</span></div>`).join('')}
+    <div class="sez">Dove vanno i soldi</div>
+    <table class="fin"><tr><th>Voce</th><th>Importo</th></tr>
+      <tr><td>Incassato (${t.ordini} ordini)</td><td>${eur2(t.incassato)}</td></tr>
+      <tr><td>Rimborsi</td><td class="neg">−${eur2(t.rimborsi)}</td></tr>
+      <tr><td>Commissioni Stripe${c.commissioni_esatte ? '' : ' (in parte stimate)'}</td><td class="neg">−${eur2(t.commissioni)}</td></tr>
+      <tr><td>Merce + spedizione</td><td class="neg">−${eur2(t.merce)}</td></tr>
+      <tr><td>Spese (ads, crediti…)</td><td class="neg">−${eur2(t.spese)}</td></tr>
+      <tr><td><b>Profitto</b></td><td class="${t.profitto < 0 ? 'neg' : 'pos'}"><b>${eur2(t.profitto)}</b></td></tr></table>
+    ${Object.keys(c.store).length ? `<div class="sez">Per store</div><table class="fin"><tr><th>Store</th><th>Ord.</th><th>Incass.</th><th>Profitto</th></tr>
+      ${Object.entries(c.store).sort((a, b) => b[1].incassato - a[1].incassato).map(([k, x]) => `<tr><td>${esc(nomi[k] || k)}</td><td>${x.ordini}</td><td>${eur(x.incassato)}</td><td class="${x.profitto < 0 ? 'neg' : 'pos'}">${eur(x.profitto)}</td></tr>`).join('')}</table>` : ''}
+    <div class="sez">Prodotti venduti · costo unitario</div>
+    ${c.prodotti.length ? `<table class="fin"><tr><th>Prodotto</th><th>Pz</th><th>Costo</th><th>Marg.</th></tr>
+      ${c.prodotti.slice(0, 25).map((x, i) => `<tr><td>${esc(x.nome)}<br><small style="color:var(--t3)">${esc(nomi[x.store] || x.store)}</small></td><td>${x.pezzi}</td>
+        <td>${x.costo_unit != null ? eur2(x.costo_unit) + `<br><span class="costo-${x.costo_tipo === 'definitivo' ? 'def' : 'st'}">${x.costo_tipo}</span>` : `<button data-stima="${i}">✦ Stima</button>`}<br><button data-costo="${i}" style="margin-top:3px">✎</button></td>
+        <td class="${x.margine != null && x.costo_unit != null && x.margine < 0 ? 'neg' : ''}">${x.costo_unit != null ? x.margine + '%' : '—'}</td></tr>`).join('')}</table>`
+      : '<ul class="righe"><li>Nessuna vendita in questo periodo.</li></ul>'}
+    <div id="modFin"></div>
+    <div class="sez">Stima il costo di un prodotto nuovo</div>
+    <form class="modulo" id="fStima"><input name="prodotto" placeholder="Nome prodotto (es. guanto karate per gatti)" required autocomplete="off"><input name="link" placeholder="Link fornitore o competitor (facoltativo)" autocomplete="off"><input name="prezzo" placeholder="Prezzo di vendita € (facoltativo)" inputmode="decimal" autocomplete="off"><button type="submit" class="pill vetro" style="width:100%;justify-content:center">✦ Stima con l'Analista costi</button></form>
+    <div class="sez">Spese · ${eur2(t.spese)}</div>
+    <form class="modulo" id="fSpesa"><select name="voce" style="width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--linea);border-radius:10px;margin-bottom:8px;background:#fff">${fin.voci.map(v => `<option>${esc(v)}</option>`).join('')}</select>
+      <select name="store" style="width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid var(--linea);border-radius:10px;margin-bottom:8px;background:#fff"><option value="">Tutti gli store</option>${Object.entries(nomi).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select>
+      <input name="importo" placeholder="Importo €" inputmode="decimal" required autocomplete="off"><input name="nota" placeholder="Nota (facoltativa)" autocomplete="off"><button type="submit" class="pill vetro" style="width:100%;justify-content:center">+ Aggiungi spesa di oggi</button></form>
+    ${c.spese.length ? `<ul class="righe" style="margin-top:8px">${c.spese.slice(0, 10).map(x => `<li>${esc(String(x.giorno).slice(0, 10))} · ${esc(x.voce)}${x.store ? ' · ' + esc(nomi[x.store] || x.store) : ''} · <b>${eur2(x.importo)}</b>${x.nota ? '<br><small style="color:var(--t3)">' + esc(x.nota) + '</small>' : ''} <button data-del="${x.id}" style="float:right;border:0;background:none;color:var(--t3)">✕</button></li>`).join('')}</ul>` : ''}
+    <div class="sez">Report serale</div>
+    <div class="report">${fin.report ? '<b>' + esc(fin.report.titolo) + '</b> · ' + esc(fin.report.giorno) + '\n' + esc(fin.report.corpo) : 'Il primo report arriva stasera alle 21:30.'}</div>
+    <button class="pill vetro" id="reportOra" style="width:100%;justify-content:center;margin-top:8px">📨 Mandami il report adesso</button>
+    <div class="sez">Team</div><div class="team">${agenti.map(A => `<button data-ag="${A.k}">${avatarCss(A.pers)}<div><b>${esc(A.pers.nome)}</b><span>${esc(A.a.nome)}</span></div><span class="dot ${A.a.stato || 'verde'}"></span></button>`).join('')}</div>`);
+  $('foglio').dataset.fin = '1';
+  const post = async (body, btn) => {
+    if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = '…'; }
+    try { const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.errore || 'errore ' + r.status); return j;
+    } catch (e) { alert('⚠️ ' + e.message); if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t; } return null; }
+  };
+  const f = $('foglio');
+  f.querySelectorAll('[data-per]').forEach(b => b.onclick = async () => { finPeriodo = +b.dataset.per; fin = null; schedaFinanza(); });
+  f.querySelectorAll('[data-stima]').forEach(b => b.onclick = async () => { const x = c.prodotti[+b.dataset.stima];
+    const j = await post({ azione: 'stima_costo', prodotto: x.nome, store: x.store, prezzo: x.pezzi ? (x.ricavi / x.pezzi / 100).toFixed(2) : '' }, b);
+    if (j) { alert(`✦ ${x.nome}: ~${j.stima.costo_eur} € + sped. ${j.stima.spedizione_eur} € (${j.stima.affidabilita})\n${j.stima.spiegazione || ''}`); await caricaFinanza(); schedaFinanza(); } });
+  f.querySelectorAll('[data-costo]').forEach(b => b.onclick = () => { const x = c.prodotti[+b.dataset.costo];
+    $('modFin').innerHTML = `<div class="sez">Costo di ${esc(x.nome)}</div><form class="modulo" id="fCosto"><label>Costo definitivo dal tuo fornitore (€ al pezzo)</label><input name="definitivo" inputmode="decimal" placeholder="es. 7,40" autocomplete="off"><label>Spedizione al pezzo (€)</label><input name="spedizione" inputmode="decimal" placeholder="es. 3,20" autocomplete="off"><button type="submit" class="pill vetro" style="width:100%;justify-content:center">Salva costo</button></form>`;
+    $('modFin').scrollIntoView({ behavior: 'smooth' });
+    $('fCosto').onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); Object.keys(d).forEach(k => d[k] === '' && delete d[k]);
+      if (await post({ azione: 'costo', prodotto: x.nome, store: x.store, fonte: 'fornitore privato', ...d }, e.submitter)) { await caricaFinanza(); schedaFinanza(); } }; });
+  $('fStima').onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target));
+    const j = await post({ azione: 'stima_costo', ...d }, e.submitter);
+    if (j) { alert(`✦ ${d.prodotto}: ~${j.stima.costo_eur} € + sped. ${j.stima.spedizione_eur} € (${j.stima.affidabilita})\n${j.stima.spiegazione || ''}${(j.stima.competitor || []).length ? '\nCompetitor: ' + j.stima.competitor.map(x => x.nome + ' ' + x.prezzo_eur + '€').join(', ') : ''}`); await caricaFinanza(); schedaFinanza(); } };
+  $('fSpesa').onsubmit = async e => { e.preventDefault(); if (await post({ azione: 'spesa', ...Object.fromEntries(new FormData(e.target)) }, e.submitter)) { await caricaFinanza(); schedaFinanza(); } };
+  f.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (confirm('Elimino questa spesa?') && await post({ azione: 'elimina_spesa', id: b.dataset.del })) { await caricaFinanza(); schedaFinanza(); } });
+  $('reportOra').onclick = async e => { const j = await post({ azione: 'report', forza: true }, e.target); if (j) { e.target.textContent = '✓ Inviato sul telefono'; await caricaFinanza(); } };
+}
+let bossUltimo = null, linkCondiviso = '', creativi = null;
+async function caricaCreativi() { try { const r = await fetch('/api/c-ufficio?creativi=1', { credentials: 'same-origin' }); if (r.ok) creativi = (await r.json()).creativi; } catch (e) { } }
+const RE_REEL = /https:\/\/(www\.|vm\.|vt\.)?(instagram\.com|tiktok\.com|youtube\.com|youtu\.be)\/[^\s"'<>]+/gi;
+function collegaBurner() {
+  const f = $('fBurner'); if (!f) return;
+  f.onsubmit = async e => {
+    e.preventDefault(); const links = [...new Set((f.link.value.match(RE_REEL) || []).map(x => x.replace(/[).,]+$/, '')))].slice(0, 10);
+    const b = e.submitter; if (!links.length) { b.textContent = 'Nessun link valido'; return; }
+    b.disabled = true; let ok = 0;
+    for (const l of links) { b.textContent = `Invio ${ok + 1}/${links.length}…`;
+      try { const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ azione: 'ordina', piano: 'ricerca', agente: 'Burner', ordine: 'analizza_reel', parametri: { link: l } }) }); if (r.ok) ok++; } catch (x) { } }
+    b.textContent = `✓ ${ok}/${links.length} reel mandati al bot`; f.link.value = ''; linkCondiviso = ''; caricaOrdini();
+  };
+}
+async function caricaBoss() { try { const r = await fetch('/api/c-ufficio?boss=1', { credentials: 'same-origin' }); if (r.ok) bossUltimo = (await r.json()).briefing; } catch (e) { } }
+
+/* ---------- piano Ads manager (campagne Meta vere, kill/scala solo col tuo sì) ---------- */
+let adsDati = null;
+async function caricaAds() {
+  try { const r = await fetch('/api/c-ufficio?ads=1', { credentials: 'same-origin' }); if (!r.ok) return; adsDati = await r.json(); } catch (e) { return; }
+  const p = dati?.piani.find(x => x.tipo === 'ads'); if (!p || !adsDati) return;
+  if (!adsDati.disponibile) {
+    p.stato = 'grigio'; p.kpi = []; p.allarmi = [adsDati.manca === 'TOKEN_ADS' ? 'Da collegare: serve TOKEN_ADS su Vercel (ads_read + ads_management)' : 'Meta non risponde: ' + adsDati.errore];
+    (p.agenti || []).forEach(a => a.righe = ['In attesa del collegamento al Business Manager']); return;
+  }
+  const t = adsDati.totale, cs = adsDati.campagne;
+  p.kpi = [{ l: 'Spesa oggi', v: eur(t.spesa_oggi) }, { l: 'Spesa 7 gg', v: eur(t.spesa_7g) }, { l: 'ROAS 7 gg', v: t.roas_7g ?? '—' }, { l: 'Vendite 7 gg', v: String(t.acquisti_7g) }];
+  const k = cs.filter(c => c.verdetto === 'kill'), sc = cs.filter(c => c.verdetto === 'scala');
+  p.allarmi = [...k.map(c => `Da spegnere: ${c.nome} — ${c.perche}`), ...sc.map(c => `Da scalare: ${c.nome} — ${c.perche}`)].slice(0, 6);
+  p.stato = k.length ? 'rosso' : sc.length ? 'giallo' : 'verde';
+  (p.agenti || []).forEach(a => {
+    if (a.nome === 'Media buyer') a.righe = cs.slice(0, 10).map(c => `${c.verdetto.toUpperCase()} · ${c.nome}: ${c.perche || 'ok'}`);
+    if (a.nome === 'Controllo budget') a.righe = cs.filter(c => c.stato === 'ACTIVE').map(c => `${c.nome}: oggi ${eur(c.spesa_oggi)} · 7 gg ${eur(c.spesa_7g)}${c.budget_giorno ? ' · budget ' + eur(c.budget_giorno) + '/g' : ''}`);
+    if (a.nome === 'Analista creatività') a.righe = cs.filter(c => c.ctr != null).map(c => `${c.nome}: CTR ${c.ctr}% · CPC ${eur2(c.cpc)}${c.ctr < 1 ? ' → creatività stanca, cambia hook' : ''}`);
+  });
+}
+function schedaAds() {
+  const p = pianoAperto, a = adsDati;
+  if (!a) { apriFoglio(`<div class="chi"><div><h2>Ads manager</h2><div class="ruolo">Sto leggendo le campagne…</div></div><button class="x" data-x>✕</button></div>`); caricaAds().then(() => adsDati && schedaAds()); return; }
+  const cs = a.campagne || [];
+  apriFoglio(`<div class="chi"><div><h2>Ads manager</h2><div class="ruolo">Campagne Meta · ultimi 7 giorni</div></div><button class="x" data-x>✕</button></div>
+    ${p.kpi?.length ? `<div class="kpi">${p.kpi.map(k => `<div><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join('')}</div>` : ''}
+    ${(p.allarmi || []).map(x => `<div class="allarme ${/spegnere|collegare|risponde/i.test(x) ? 'rosso' : ''}"><span class="dot ${/spegnere|collegare|risponde/i.test(x) ? 'rosso' : 'giallo'}"></span><span>${esc(x)}</span></div>`).join('')}
+    ${cs.length ? `<div class="sez">Campagne</div><table class="fin"><tr><th>Campagna</th><th>Spesa</th><th>ROAS</th><th>Verdetto</th></tr>
+      ${cs.slice(0, 30).map(c => `<tr><td>${esc(c.nome)}<br><small style="color:var(--t3)">${c.stato === 'ACTIVE' ? 'attiva' : 'ferma'} · ${c.acquisti_7g} vendite${c.cpa_7g ? ' · CPA ' + eur2(c.cpa_7g) : ''}</small></td><td>${eur(c.spesa_7g)}</td>
+        <td class="${c.roas_7g != null && c.roas_7g < c.roas_pareggio ? 'neg' : c.roas_7g ? 'pos' : ''}">${c.roas_7g ?? '—'}<br><small style="color:var(--t3)">par. ${c.roas_pareggio}</small></td>
+        <td><b class="${c.verdetto === 'kill' ? 'neg' : c.verdetto === 'scala' ? 'pos' : ''}">${esc(c.verdetto)}</b></td></tr>`).join('')}</table>
+      <button class="pill vetro" id="adsProponi" style="width:100%;justify-content:center;margin-top:10px">📨 Mandami le proposte kill / scala da approvare</button>
+      <div class="presto">Kill = più di ${(a.soglie.kill_spesa_senza_vendite / 100).toFixed(0)} € in 7 giorni senza vendite, o ROAS sotto il ${a.soglie.kill_roas_rel * 100}% del pareggio. Scala = ROAS ${a.soglie.scala_roas_rel}× il pareggio con almeno ${a.soglie.scala_acquisti_min} vendite → budget +${a.soglie.scala_aumento * 100}%. Il pareggio viene dal margine vero della Finanza. Non cambia niente finché non approvi.</div>`
+      : a.disponibile ? '<ul class="righe"><li>Nessuna campagna attiva negli ultimi 7 giorni.</li></ul>' : ''}
+    <div class="sez">Team</div><div class="team">${agenti.map(A => `<button data-ag="${A.k}">${avatarCss(A.pers)}<div><b>${esc(A.pers.nome)}</b><span>${esc(A.a.nome)}</span></div><span class="dot ${A.a.stato || 'verde'}"></span></button>`).join('')}</div>`);
+  if ($('adsProponi')) $('adsProponi').onclick = async e => { const b = e.target; b.disabled = true; b.textContent = '…';
+    try { const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'ads_proponi' }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.errore); b.textContent = j.proposte.length ? `✓ ${j.proposte.length} proposte nella Lobby` : 'Niente di nuovo da proporre'; caricaApprovazioni();
+    } catch (x) { b.textContent = '⚠️ ' + x.message; } };
+}
+
+/* ---------- piano Brand e sito: da un prodotto a uno store online ---------- */
+let negozi = null;
+async function caricaNegozi() {
+  try { const r = await fetch('/api/c-ufficio?negozi=1', { credentials: 'same-origin' }); if (r.ok) negozi = await r.json(); } catch (e) { }
+  const p = dati?.piani.find(x => x.tipo === 'brand'); if (!p || !negozi) return;
+  const n = negozi.negozi || [], online = n.filter(x => x.stato === 'online'), bozze = n.filter(x => x.stato === 'bozza');
+  p.kpi = [{ l: 'Store creati', v: String(online.length) }, { l: 'Bozze', v: String(bozze.length) }, { l: 'In costruzione', v: String(n.filter(x => x.stato === 'in_costruzione').length) }];
+  p.allarmi = [!negozi.vercel && 'Manca VERCEL_TOKEN su Vercel: lo store si crea su GitHub ma non va online da solo', !negozi.github && 'Manca il token GitHub (UFFICIO_ORDINI)'].filter(Boolean);
+  p.stato = p.allarmi.length ? 'giallo' : 'verde';
+  (p.agenti || []).forEach(a => {
+    if (a.nome === 'Ricercatore brand') a.righe = bozze.slice(0, 6).map(b => `${(b.dati.pacchetto || {}).scheda?.cosa || b.nome}: ${(b.dati.pacchetto || {}).scheda?.verdetto || ''}`);
+    if (a.nome === 'Costruttore store') a.righe = online.concat(n.filter(x => x.stato === 'in_costruzione')).slice(0, 8).map(x => `${x.nome}: ${x.stato}${x.dati.vercel ? ' · ' + x.dati.vercel.url : ''}`);
+    if (a.nome === 'Gestore domini') a.righe = online.slice(0, 8).map(x => `${x.nome}: ${x.dati.dominio_collegato ? '✅ ' + x.dati.dominio_collegato : '⏳ ' + (x.dominio || 'da scegliere')}`);
+  });
+}
+const postU = async (body, btn, attesa) => {
+  const t = btn && btn.innerHTML; if (btn) { btn.disabled = true; btn.innerHTML = attesa || '…'; }
+  try { const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.errore || 'errore ' + r.status); return j;
+  } catch (e) { if (btn) { btn.innerHTML = '⚠️ ' + esc(e.message); setTimeout(() => { btn.innerHTML = t; btn.disabled = false; }, 5000); } return null; }
+};
+let brandPrefill = null;
+// foto ridotte sul telefono (lato lungo 1200 px, JPEG): leggere e veloci da caricare
+function riduciFoto(file) {
+  return new Promise((ok, ko) => { const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const k = Math.min(1, 1200 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', .82)); };
+    im.onerror = () => ko(new Error('foto non leggibile')); im.src = u; });
+}
+function apriBrandCon(par) { brandPrefill = par || {}; const p = dati.piani.find(x => x.tipo === 'brand'); if (!p) return;
+  if (pianoAperto && pianoAperto.id === p.id) return schedaBrand(); vai('piano', p.id); }
+function schedaBrand() {
+  const p = pianoAperto, n = negozi?.negozi || [];
+  const bozze = n.filter(x => x.stato === 'bozza'), store = n.filter(x => x.stato !== 'bozza' && x.stato !== 'usata');
+  apriFoglio(`<div class="chi"><div><h2>Brand e sito</h2><div class="ruolo">Da un prodotto a uno store online</div></div><button class="x" data-x>✕</button></div>
+    ${(p.allarmi || []).map(a => `<div class="allarme"><span class="dot giallo"></span><span>${esc(a)}</span></div>`).join('')}
+    <div class="sez">Nuovo brand</div>
+    <form class="modulo" id="fBrand"><input name="prodotto" placeholder="Prodotto (es. cuffia asciugacapelli)" autocomplete="off"><input name="link" placeholder="Link reel o prodotto (facoltativo)" autocomplete="off"><input name="competitor" placeholder="Link competitor (facoltativo)" autocomplete="off"><label class="pill vetro" style="width:100%;justify-content:center;margin:4px 0;cursor:pointer">📷 Foto del fornitore (fino a 8)<input type="file" name="foto" accept="image/*" multiple style="display:none"></label><div id="fotoBrand" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div><input name="prezzo" placeholder="Prezzo voluto € (facoltativo)" inputmode="decimal" autocomplete="off"><input name="note" placeholder="Note (fornitore, varianti, cosa NON promettere…)" autocomplete="off">
+    <button type="submit" class="pill vetro" style="width:100%;justify-content:center">✦ Prepara scheda, nomi e testi (≈40 s)</button></form>
+    ${bozze.map(b => { const k = b.dati.pacchetto || {}, sc = k.scheda || {}; return `<div class="sez">Bozza · ${esc(sc.cosa || b.nome)}</div>
+      <div class="report"><b>${esc(sc.verdetto || '')}</b>${sc.leva ? ' — ' + esc(sc.leva) : ''}\nDomanda: ${esc(sc.domanda || '—')}\nConcorrenza: ${esc(sc.concorrenza || '—')}\nPrezzi: ${esc(sc.prezzi_mercato || '—')}\nPrezzo proposto: ${((k.prezzo_centesimi || 0) / 100).toFixed(2).replace('.', ',')} €${(k.da_verificare || []).length ? '\n⚠️ Da verificare col fornitore: ' + k.da_verificare.map(esc).join('; ') : ''}</div>
+      <div class="ordini" style="grid-template-columns:1fr;margin-top:8px">${(k.nomi || []).map(nm => (nm.domini_controllati || []).map(d => `<button data-crea="${esc(b.slug)}|${esc(nm.slug)}|${esc(nm.nome)}|${esc(d.nome)}" ${d.libero === false ? 'disabled style="opacity:.45"' : ''}>${d.libero ? '✅' : d.libero === false ? '❌' : '❔'} <b>${esc(nm.nome)}</b> · ${esc(d.nome)}${d.prezzo ? ' · ' + d.prezzo + ' $/anno' : ''}<small>${esc(nm.perche || '')}</small></button>`).join('')).join('')}</div>`; }).join('')}
+    ${store.length ? `<div class="sez">Store dell'agente</div>${store.map(x => `<div class="report" style="margin-bottom:8px"><b>${esc(x.nome)}</b> · ${esc(x.stato)}${x.dati.vercel ? `\n<a href="${esc(x.dati.vercel.url)}" target="_blank" rel="noopener">${esc(x.dati.vercel.url)}</a>` : ''}${x.dati.errore_vercel ? '\n⚠️ ' + esc(x.dati.errore_vercel) : ''}\nDominio: ${x.dati.dominio_collegato ? '✅ ' + esc(x.dati.dominio_collegato) : esc(x.dominio || '—') + ' (non ancora collegato)'}${(x.dati.da_verificare || []).length ? '\n⚠️ Da verificare: ' + x.dati.da_verificare.map(esc).join('; ') : ''}</div>
+      ${!x.dati.dominio_collegato && x.dominio ? `<div class="ordini"><button data-compra="${esc(x.slug)}|${esc(x.dominio)}">💳 Compra ${esc(x.dominio)}<small>controllo prezzo e confermi</small></button><button data-collega="${esc(x.slug)}">🔗 Collega un dominio già tuo<small>comprato altrove</small></button></div>` : ''}`).join('')}` : ''}
+    <div class="ordini" style="grid-template-columns:1fr;margin-top:10px"><button data-online="">🚀 Metti online uno store già nel repo Negozi<small>es. ricciolina: crea il progetto Vercel e collega le variabili</small></button></div>
+    <div class="sez">Team</div><div class="team">${agenti.map(A => `<button data-ag="${A.k}">${avatarCss(A.pers)}<div><b>${esc(A.pers.nome)}</b><span>${esc(A.a.nome)}</span></div><span class="dot ${A.a.stato || 'verde'}"></span></button>`).join('')}</div>`);
+  const f = $('foglio');
+  f.querySelector('[data-online]').onclick = async e => { const slug = (prompt('Nome della cartella nel repo Negozi (es. ricciolina):', 'ricciolina') || '').trim().toLowerCase(); if (!slug) return;
+    const dom = (prompt('Dominio previsto (facoltativo, es. ricciolina.it):', slug + '.it') || '').trim().toLowerCase();
+    const r = await postU({ azione: 'brand_metti_online', slug, nome: slug.charAt(0).toUpperCase() + slug.slice(1), dominio: dom || null }, e.currentTarget, '🚀 Creo il progetto Vercel…');
+    if (r) { alert(`✓ ${slug} su Vercel: ${r.vercel.url}\nVariabili collegate: ${r.vercel.variabili_collegate}\nDeploy: ${r.vercel.deploy}`); await caricaNegozi(); schedaBrand(); } };
+  const fb = $('fBrand'); let foto = [];
+  if (brandPrefill) { for (const k of ['prodotto', 'link', 'competitor', 'prezzo', 'note']) if (brandPrefill[k] && fb.elements[k]) fb.elements[k].value = brandPrefill[k]; brandPrefill = null; fb.scrollIntoView({ block: 'center' }); }
+  fb.elements.foto.onchange = async e => { const fl = [...e.target.files].slice(0, 8 - foto.length);
+    for (const x of fl) try { foto.push(await riduciFoto(x)); } catch (er) { }
+    $('fotoBrand').innerHTML = foto.map((u, i) => `<img src="${u}" data-tolgo="${i}" style="width:54px;height:54px;object-fit:cover;border-radius:10px" title="tocca per togliere">`).join('');
+    $('fotoBrand').querySelectorAll('[data-tolgo]').forEach(im => im.onclick = () => { foto.splice(+im.dataset.tolgo, 1); im.remove(); }); e.target.value = ''; };
+  fb.onsubmit = async e => { e.preventDefault(); const d = Object.fromEntries([...new FormData(e.target)].filter(([k]) => k !== 'foto')); if (!d.prodotto && !d.link) return;
+    if (await postU({ azione: 'brand_pacchetto', ...d, foto }, e.submitter, foto.length ? `✦ Carico ${foto.length} foto, cerco competitor, prezzi e domini…` : '✦ Cerco competitor, prezzi e domini liberi…')) { await caricaNegozi(); schedaBrand(); } };
+  f.querySelectorAll('[data-crea]').forEach(b => b.onclick = async () => { const [bozza, slug, nome, dominio] = b.dataset.crea.split('|');
+    if (!confirm(`Creo lo store «${nome}» (dominio previsto ${dominio})?\nGenera il sito, lo mette su GitHub e su Vercel. Il dominio NON viene comprato ora.`)) return;
+    const r = await postU({ azione: 'brand_costruisci', bozza, slug, nome, dominio }, b, '🏗️ Costruisco lo store…');
+    if (r) { alert(`✓ ${nome} creato${r.vercel ? '\nOnline su ' + r.vercel.url : ''}${r.errore_vercel ? '\n⚠️ Vercel: ' + r.errore_vercel : ''}`); await caricaNegozi(); schedaBrand(); } });
+  f.querySelectorAll('[data-compra]').forEach(b => b.onclick = async () => { const [slug, dom] = b.dataset.compra.split('|');
+    const d = await postU({ azione: 'brand_dominio', dominio: dom }, b, 'Controllo il prezzo…'); if (!d) return;
+    b.disabled = false; b.innerHTML = `💳 Compra ${esc(dom)}<small>controllo prezzo e confermi</small>`;
+    if (!d.libero) return alert(`${dom} non è libero.`);
+    if (!confirm(`Compro ${dom} per ${d.prezzo} $ (${d.anni} anno, rinnovo automatico) con il metodo di pagamento del tuo account Vercel?`)) return;
+    const r = await postU({ azione: 'brand_compra_dominio', slug, dominio: dom, prezzo: d.prezzo, conferma: true }, b, '💳 Compro e collego…');
+    if (r) { alert(`✓ ${dom} comprato e collegato`); await caricaNegozi(); schedaBrand(); } });
+  f.querySelectorAll('[data-collega]').forEach(b => b.onclick = async () => { const dom = prompt('Dominio già tuo da collegare (es. nome.it):'); if (!dom) return;
+    const r = await postU({ azione: 'brand_collega_dominio', slug: b.dataset.collega, dominio: dom.trim().toLowerCase() }, b, '🔗 Collego…');
+    if (r) { alert(`✓ ${dom} collegato. Ora sul registrar punta il dominio a Vercel (record A 76.76.21.21 o i nameserver di Vercel).`); await caricaNegozi(); schedaBrand(); } });
+}
+let approvazioni = [];
+function schedaPiano() {
+  const p = pianoAperto;
+  if (p.tipo === 'lobby') return schedaLobby();
+  if (p.tipo === 'finanza') return schedaFinanza();
+  if (p.tipo === 'ads') return schedaAds();
+  if (p.tipo === 'brand') return schedaBrand();
+  apriFoglio(`<div class="chi"><div><h2>${esc(p.nome)}</h2><div class="ruolo">${esc(p.sottotitolo || '')}</div></div><button class="x" data-x>✕</button></div>
+    ${p.kpi?.length ? `<div class="kpi">${p.kpi.map(k => `<div><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join('')}</div>` : ''}
+    ${(p.allarmi || []).map(a => `<div class="allarme ${/(bloccat|vuota|permesso)/i.test(a) ? 'rosso' : ''}"><span class="dot ${/(bloccat|vuota|permesso)/i.test(a) ? 'rosso' : 'giallo'}"></span><span>${esc(a)}</span></div>`).join('')}
+    ${p.id === 'ricerca' ? `<div class="sez">📥 Reel trovati col burner</div>
+      <form class="modulo" id="fBurner"><textarea name="link" rows="3" placeholder="Incolla uno o più link di reel/TikTok (uno per riga)" style="width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid var(--linea);border-radius:10px;outline:none;margin-bottom:8px">${esc(linkCondiviso || '')}</textarea>
+      <button type="submit" class="pill vetro" style="width:100%;justify-content:center">▶ Analizza col bot</button></form>
+      <div class="presto">Dal telefono: nel reel tocca Condividi → Ufficio (Android) oppure Copia link e incollalo qui (iPhone).</div>` : ''}
+    ${p.tipo === 'cantiere' ? `<div class="allarme" style="background:#f2f4f7;color:var(--t2)">Questo team non è ancora assunto: quando lo costruiamo il piano si accende con i suoi agenti.</div>` : ''}
+    ${agenti.length ? `<div class="sez">Team</div><div class="team">${agenti.map(A => `<button data-ag="${A.k}">${avatarCss(A.pers)}<div><b>${esc(A.pers.nome)}</b><span>${esc(A.a.nome)}</span></div><span class="dot ${A.a.stato || 'verde'}"></span></button>`).join('')}</div>` : ''}`);
+  collegaBurner();
+}
+function schedaLobby() {
+  const att = approvazioni.filter(a => a.stato === 'attesa');
+  apriFoglio(`<div class="chi"><div><h2>Reception</h2><div class="ruolo">Le decisioni che spettano a te</div></div><button class="x" data-x>✕</button></div>
+    <div class="sez">In attesa · ${att.length}</div>
+    <ul class="righe">${att.length ? att.slice(0, 8).map(a => `<li>${esc(a.titolo)}<br><small style="color:var(--t3)">${esc(a.agente || '')}</small></li>`).join('') : '<li>Niente da approvare adesso.</li>'}</ul>
+    <a class="pill vetro" style="margin-top:12px;justify-content:center;width:100%" href="/centrale#ufficio">Apri le approvazioni nella Centrale</a>`);
+}
+
+/* ---------- passaggio palazzo ↔ piano ---------- */
+let transizione = false;
+async function vai(dove, id) {
+  if (transizione) return; transizione = true;
+  $('velo').classList.add('su'); chiudiFoglio();
+  await new Promise(r => setTimeout(r, 280));
+  if (dove === 'piano') { pianoAperto = dati.piani.find(p => p.id === id); vista = 'piano'; costruisciPiano(pianoAperto); history.replaceState(null, '', '/ufficio#' + id); }
+  else { vista = 'palazzo'; pianoAperto = null; costruisciPalazzo(); history.replaceState(null, '', '/ufficio'); }
+  intestazione();
+  $('velo').classList.remove('su'); transizione = false;
+  if (dove === 'piano') setTimeout(schedaPiano, 450);
+}
+$('indietro').onclick = () => vai('palazzo');
+$('liveTesta').onclick = () => $('live').classList.toggle('chiuso');
+if (innerWidth < 600) $('live').classList.add('chiuso');
+
+/* ---------- tocchi ---------- */
+let giu = null, pinza = null;
+const ray = new THREE.Raycaster();
+R.domElement.addEventListener('pointerdown', e => { giu = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; });
+R.domElement.addEventListener('pointermove', e => {
+  if (!giu || pinza) return;
+  const k = 1 / (PX * cam.zoom);
+  if (vista === 'palazzo') cam.ty = Math.max(0, Math.min(cam.alt, cam.ty + (e.clientY - giu.y) * k * 1.2));
+  else { const dx = (e.clientX - giu.x) * k, dy = (e.clientY - giu.y) * k; cam.tx -= dx * .7 + dy * .7; cam.tz -= -dx * .7 + dy * .7; }
+  giu.x = e.clientX; giu.y = e.clientY;
+});
+R.domElement.addEventListener('pointerup', e => {
+  if (giu && Math.hypot(e.clientX - giu.x0, e.clientY - giu.y0) < 8) {
+    ray.setFromCamera(new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1), C);
+    const h = ray.intersectObjects(cliccabili, false)[0];
+    if (vista === 'palazzo' && h?.object.userData.piano) vai('piano', h.object.userData.piano);
+    else if (vista === 'piano' && h?.object.userData.agente !== undefined) schedaAgente(h.object.userData.agente);
+    else if (vista === 'piano' && h?.object.userData.oggetto === 'lavagna') schedaPiano();
+    else chiudiFoglio();
+  }
+  giu = null;
+});
+R.domElement.addEventListener('touchstart', e => { if (e.touches.length === 2) pinza = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }, { passive: true });
+R.domElement.addEventListener('touchmove', e => { if (e.touches.length === 2 && pinza) { const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); cam.tzoom = Math.max(.15, Math.min(3, cam.tzoom * d / pinza)); pinza = d; } }, { passive: true });
+R.domElement.addEventListener('touchend', () => { pinza = null; });
+R.domElement.addEventListener('wheel', e => { cam.tzoom = Math.max(.15, Math.min(3, cam.tzoom * (1 - e.deltaY * .001))); }, { passive: true });
+
+/* ---------- ciclo ---------- */
+const v = new THREE.Vector3(), orol = new THREE.Clock();
+R.setAnimationLoop(() => {
+  const dt = Math.min(.05, orol.getDelta()), t = orol.elapsedTime;
+  for (const k of ['x', 'y', 'z', 'zoom']) cam[k] += (cam['t' + k] - cam[k]) * .1;
+  const centro = new THREE.Vector3(cam.x, cam.y, cam.z);
+  C.position.copy(centro).addScaledVector(ISO, 80); C.lookAt(centro); C.zoom = cam.zoom; C.updateProjectionMatrix();
+  sole.position.copy(centro).add(new THREE.Vector3(14, 26, 10)); sole.target.position.copy(centro);
+  const s = vista === 'palazzo' ? cam.alt * .75 + 8 : 10; Object.assign(sole.shadow.camera, { left: -s, right: s, top: s, bottom: -s, near: 1, far: 120 }); sole.shadow.camera.updateProjectionMatrix();
+  auto.forEach(a => a.agg(t));
+  mondo.traverse(o => { if (o.userData.lampeggia) o.visible = Math.sin(t * 5) > -.3; });
+  if (vista === 'piano') {
+    aggiornaAgenti(t, dt);
+    for (const A of agenti) { v.copy(A.o.g.position); v.y += 2.15; v.project(C); A.tag.style.left = (v.x + 1) / 2 * innerWidth + 'px'; A.tag.style.top = (1 - v.y) / 2 * innerHeight + 'px'; }
+  }
+  R.render(S, C);
+});
+
+/* ---------- dati ---------- */
+async function caricaDati() {
+  const r = await fetch(DATI + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' });
+  if (!r.ok) throw new Error('dati non disponibili');
+  const nuovi = await r.json();
+  if (dati && nuovi.generato === dati.generato) return;
+  const primo = !dati; dati = nuovi;
+  $('carica').classList.add('nascosto');
+  const h = location.hash.slice(1);
+  if (primo) { const q = new URLSearchParams(location.search), t = [q.get('link'), q.get('testo'), q.get('titolo')].join(' ');
+    const l = t.match(RE_REEL); if (l && dati.piani.some(p => p.id === 'ricerca')) { linkCondiviso = l.join('\n'); history.replaceState(null, '', '/ufficio#ricerca');
+      pianoAperto = dati.piani.find(p => p.id === 'ricerca'); vista = 'piano'; misura(); costruisciPiano(pianoAperto); intestazione(); setTimeout(schedaPiano, 600); return; } }
+  if (primo && h && dati.piani.some(p => p.id === h)) { pianoAperto = dati.piani.find(p => p.id === h); vista = 'piano'; misura(); costruisciPiano(pianoAperto); }
+  else if (vista === 'palazzo') { misura(); costruisciPalazzo(); }
+  else { pianoAperto = dati.piani.find(p => p.id === pianoAperto.id) || pianoAperto; }
+  intestazione();
+}
+async function caricaApprovazioni() {
+  try {
+    const r = await fetch('/api/c-ufficio', { credentials: 'same-origin' });
+    if (r.status === 401) { $('login').classList.remove('nascosto'); return; }
+    const j = await r.json(); approvazioni = j.approvazioni || [];
+    $('nAppr').textContent = approvazioni.filter(a => a.stato === 'attesa').length;
+  } catch (e) { }
+}
+$('fLogin').addEventListener('submit', async e => {
+  e.preventDefault();
+  const r = await fetch('/api/c-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) });
+  if (!r.ok) { $('errLogin').textContent = 'Password sbagliata'; return; }
+  $('login').classList.add('nascosto'); caricaApprovazioni(); caricaOrdini();
+});
+function aggiornaCielo() {   // ogni minuto: l'ora vera muove il cielo e accende le finestre
+  if (new URLSearchParams(location.search).get('ora')) return;
+  const n = notteDi(oraRoma()); if (Math.abs(n - NOTTE) < .02) return; NOTTE = n; applicaCielo();
+  mondo.traverse(o => { if (o.material && o.material.emissiveMap) o.material.emissiveIntensity = NOTTE * 1.1; });
+}
+function aggiorna() { aggiornaCielo(); caricaDati().then(() => { caricaFinanza(); caricaBoss(); caricaAds(); caricaCreativi(); caricaNegozi(); }).catch(e => { $('carica').textContent = 'Non riesco a caricare l\'ufficio: ' + e.message; }); caricaApprovazioni(); caricaOrdini(); }
+window.ufficio = { vai, schedaAgente, schedaPiano };  // comodo per i test
+misura(); aggiorna(); setInterval(aggiorna, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) aggiorna(); });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/ufficio-sw.js', { scope: '/ufficio' }).catch(() => {});
+</script>
+</body>
+</html>
