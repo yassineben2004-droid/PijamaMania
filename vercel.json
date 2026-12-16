@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/((?!centrale|ufficio|api/|img/|ct\\.js|chiuso).*)",
+      "destination": "/chiuso.html",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/centrale",
@@ -7,10 +14,6 @@
     {
       "source": "/ufficio",
       "destination": "/ufficio.html"
-    },
-    {
-      "source": "/((?!centrale|ufficio|api/|img/|ct\\.js|chiuso).*)",
-      "destination": "/chiuso.html"
     }
   ],
   "headers": [
