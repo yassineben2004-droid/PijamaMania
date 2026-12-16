@@ -1,52 +1,16 @@
 {
   "rewrites": [
     {
-      "source": "/coperta-squalo",
-      "destination": "/coperta-squalo.html"
-    },
-    {
-      "source": "/pigiama-pinguino",
-      "destination": "/pigiama-pinguino.html"
-    },
-    {
-      "source": "/pigiama-mucca",
-      "destination": "/pigiama-mucca.html"
-    },
-    {
-      "source": "/pigiama-bluey",
-      "destination": "/pigiama-bluey.html"
-    },
-    {
-      "source": "/pigiama-bingo",
-      "destination": "/pigiama-bingo.html"
-    },
-    {
-      "source": "/pantaloni-hello-kitty",
-      "destination": "/pantaloni-hello-kitty.html"
-    },
-    {
-      "source": "/pigiama-anatra",
-      "destination": "/pigiama-anatra.html"
-    },
-    {
-      "source": "/pigiama-stranger-things",
-      "destination": "/pigiama-stranger-things.html"
-    },
-    {
-      "source": "/pigiama-stitch",
-      "destination": "/pigiama-stitch.html"
-    },
-    {
-      "source": "/pigiama-dragon-trainer",
-      "destination": "/pigiama-dragon-trainer.html"
-    },
-    {
       "source": "/centrale",
       "destination": "/centrale.html"
     },
     {
       "source": "/ufficio",
       "destination": "/ufficio.html"
+    },
+    {
+      "source": "/((?!centrale|ufficio|api/|img/|ct\\.js|chiuso).*)",
+      "destination": "/chiuso.html"
     }
   ],
   "headers": [
@@ -88,18 +52,6 @@
           "value": "no-store"
         }
       ]
-    }
-  ],
-  "redirects": [
-    {
-      "source": "/pigiama-barbie-luminoso.html",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/pigiama-barbie-luminoso",
-      "destination": "/",
-      "permanent": false
     }
   ],
   "crons": [
