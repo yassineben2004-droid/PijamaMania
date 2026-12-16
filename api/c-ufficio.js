@@ -19,6 +19,7 @@
 //     POST {azione:'stima_costo', prodotto, store, link, prezzo}   → stima con Gemini + ricerca Google
 //     POST {azione:'spesa', giorno, store, voce, importo, nota} · {azione:'elimina_spesa', id}
 //   Memoria: GET ?chat=1&piano=&agente= → chat salvata · POST {azione:'chat_salva', piano, agente, righe} (turni della chiamata dal vivo)
+//   Memoria generale condivisa (la sanno tutti gli agenti): GET ?memoria=1 → ultimi fatti/decisioni · gli agenti la scrivono col campo "ricorda" nella chat
 //   Agenti: POST {azione:'allarmi', lista:[{piano, nome, testo}]} → notifica (stesso allarme al massimo ogni 12 ore)
 //   Ads manager: GET ?ads=1 → campagne + verdetti · POST {azione:'ads_proponi'} → kill/scala nelle approvazioni (eseguiti solo dopo il sì)
 //   Cacciatore di hook: GET ?creativi=1 → ultime idee · POST {azione:'creativi', store?} → nuove idee adesso (ogni mattina in automatico dopo il Boss)
@@ -85,6 +86,7 @@ module.exports = async (req, res) => {
       if (q.ordini) return res.status(200).json({ catalogo: O.ORDINI && Object.fromEntries(Object.entries(O.ORDINI).map(([k, o]) => [k, { titolo: o.titolo, per: o.per, tipo: o.tipo, spiega: o.spiega, campi: o.campi || [] }])),
         fatti: await U.ordini(), github: !!(process.env.GITHUB_AZIONI || process.env.UFFICIO_ORDINI), gemini: !!process.env.GEMINI_API_KEY });
       if (q.chat) return res.status(200).json({ storia: await MEM.storia(q.piano, q.agente, 40) });
+      if (q.memoria) return res.status(200).json({ memoria: await MEM.generale(40) });
       if (q.ads) { try { return res.status(200).json({ disponibile: true, ...(await ADS.analisi()) }); } catch (e) { return res.status(200).json({ disponibile: false, errore: e.message, manca: e.manca || null }); } }
       if (q.negozi) return res.status(200).json({ negozi: await NEG.elenco(), vercel: !!process.env.VERCEL_TOKEN, github: !!(process.env.GITHUB_AZIONI || process.env.UFFICIO_ORDINI) });
       if (q.creativi) return res.status(200).json({ creativi: await CR.ultimo() });
@@ -120,6 +122,7 @@ module.exports = async (req, res) => {
       const r = await CH.chat(b);
       await MEM.salva(b.piano, b.agente, [{ ruolo: 'io', testo: b.audio ? '🎤 ' + (r.trascrizione || '(vocale)') : b.messaggio },
         { ruolo: 'ai', testo: r.risposta, ordine: r.ordine, inoltra: r.inoltra }]).catch(e => console.error('memoria:', e.message));
+      if (r.ricorda) await MEM.ricorda(r.ricorda, b.nome || b.agente, b.piano).catch(e => console.error('ricorda:', e.message));
       return res.status(200).json(r);
     }
     if (io && b.azione === 'chat_salva') { await MEM.salva(b.piano, b.agente, b.righe); return res.status(200).json({ ok: true }); }
