@@ -932,7 +932,8 @@ async function caricaOrdini(forza) {
   $('ricarica').classList.add('gira');
   if (forza) { ordiniEv = []; $('oLista').innerHTML = '<div class="vuoto">Carico gli ordini…</div>'; }
   try {
-    const r = await fetch('/api/c-ordini?' + new URLSearchParams({
+    const r = await fetch('/api/ordini-csv?' + new URLSearchParams({
+      vista: 'centrale',
       stato: stato.ostato || 'da_evadere',
       store: (stato.ostore && stato.ostore !== 'tutti') ? stato.ostore : '',
       giorni: stato.ogiorni || '30'
@@ -1018,7 +1019,7 @@ $('oBar').addEventListener('click', async e => {
   $('oBar').querySelectorAll('button').forEach(x => x.disabled = true);
   const prima = b.textContent; b.textContent = '…';
   try {
-    const r = await fetch('/api/c-ordini', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione, ids }) });
+    const r = await fetch('/api/ordini-csv', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione, ids }) });
     if (r.status === 401) { mostraLogin(); return; }
     if (!r.ok) throw new Error('Errore ' + r.status);
     const d = await r.json();
