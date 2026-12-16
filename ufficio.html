@@ -544,6 +544,17 @@ ${righe || '- niente'}
 Usa la skill metodo-dropshipping-organico e il bot Auto Edit & Post (repo yassineben2004-droid/auto-edit-post). Gratis da solo; crediti Higgsfield, ads e acquisti solo col mio ok.`;
 }
 function apriClaude(testo) { window.open('https://claude.ai/new?q=' + encodeURIComponent(testo.slice(0, 7000)), '_blank', 'noopener'); }
+function renderHook(j) {
+  if (j.serve_analisi) return `<div class="report">${esc(j.messaggio || 'Reel non ancora analizzato.')}<br><br>Lancialo col bottone «Analizza un reel» nel piano Ricerca, poi riprova.</div>`;
+  const s = j.sintesi || {}, h = s.hook || {}, sc = s.script_replicabile || {};
+  const st = (s.struttura || []).map(x => `${x.da_s ?? ''}–${x.a_s ?? ''}s [${esc(x.beat || '')}] ${esc(x.cosa || '')}`).join('\n');
+  return `<div class="report"><b>Hook:</b> ${esc(h.tipo || '')}\n${esc(h.primi_3s || '')}${h.testo_sovrimpressione ? '\n«' + esc(h.testo_sovrimpressione) + '»' : ''}`
+    + `\n\n<b>Struttura:</b>\n${st || '-'}`
+    + `\n\n<b>Ritmo:</b> ${esc(s.ritmo || '-')}`
+    + `\n\n<b>Perché funziona:</b> ${esc(s.perche_funziona || '-')}`
+    + `${s.tassonomia?.length ? '\n\n<b>Format:</b> ' + esc(s.tassonomia.join(', ')) : ''}`
+    + `\n\n<b>Script replicabile:</b>\n${esc(sc.idea || '')}${sc.hook_testo ? '\nHook: «' + esc(sc.hook_testo) + '»' : ''}${(sc.scene || []).map((x, i) => '\n' + (i + 1) + '. ' + esc(x)).join('')}${sc.cta ? '\nCTA: ' + esc(sc.cta) : ''}</div>`;
+}
 async function ordina(A, p, id, parametri) {
   const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ azione: 'ordina', piano: p.id, agente: A?.a.nome, ordine: id, parametri: parametri || {} }) });
@@ -781,7 +792,11 @@ function schedaAgente(k) {
       <div class="sez">Concept virali di qualsiasi nicchia</div>${(creativi.generali || []).map(g => `<div class="report" style="margin-bottom:8px"><b>${esc(g.nicchia)}</b> · ${esc(g.idea)}\n«${esc(g.hook || '')}»${g.prodotto ? '\n🛒 ' + esc(g.prodotto) : ''}${g.perche_adesso ? '\n→ ' + esc(g.perche_adesso) : ''}${g.fonte && /^https?:/.test(g.fonte) ? `\n<a href="${esc(g.fonte)}" target="_blank" rel="noopener">fonte ↗</a>` : ''}</div>`).join('')}`
       : '<ul class="righe"><li>Le prime idee arrivano domattina dopo il briefing del Boss, oppure chiedile adesso.</li></ul>'}
       <div class="ordini" style="margin-top:8px"><button data-creativi="">💡 Nuove idee adesso<small>2 store a rotazione + concept di ogni nicchia</small></button>
-      <select id="crStore" style="font:inherit;font-size:15px;padding:10px;border:1px solid var(--linea);border-radius:12px;background:#fff"><option value="">Store a rotazione</option>${dati.piani.filter(x => x.tipo === 'store').map(x => `<option value="${x.id}">Solo ${esc(x.nome)}</option>`).join('')}</select></div>` : ''}
+      <select id="crStore" style="font:inherit;font-size:15px;padding:10px;border:1px solid var(--linea);border-radius:12px;background:#fff"><option value="">Store a rotazione</option>${dati.piani.filter(x => x.tipo === 'store').map(x => `<option value="${x.id}">Solo ${esc(x.nome)}</option>`).join('')}</select></div>
+      <div class="sez" style="margin-top:10px">Scomponi un reel</div>
+      <div class="report">Incolla il link di un reel già analizzato dal bot: ne tiro fuori hook, struttura beat-per-beat e script replicabile (Mani+TTPAnt).</div>
+      <div class="ordini" style="margin-top:8px"><input id="hookLink" placeholder="https://www.instagram.com/reel/…" autocomplete="off" style="font:inherit;font-size:15px;padding:10px;border:1px solid var(--linea);border-radius:12px;background:#fff"><button data-hook="">✂️ Scomponi reel<small>hook + struttura + script replicabile</small></button></div>
+      <div id="hookBox"></div>` : ''}
     ${a.tipo === 'boss' ? `<div class="sez">Ultimo briefing</div><div class="report" id="bossBox">${bossUltimo ? '<b>' + esc(bossUltimo.titolo) + '</b> · ' + esc(bossUltimo.giorno) + ' ' + (bossUltimo.momento === 'sera' ? 'sera' : 'mattina') + '\n' + esc(bossUltimo.testo) + '\n' + bossUltimo.priorita.map((x, i) => (i + 1) + '. ' + esc(x)).join('\n') + (bossUltimo.richiami?.length ? '\n\nRichiami:\n' + bossUltimo.richiami.map(r => '• ' + esc(r.piano) + ': ' + esc(r.problema) + ' → ' + esc(r.correzione)).join('\n') : '') + (bossUltimo.lavori?.length ? '\n\nHo fatto partire: ' + bossUltimo.lavori.map(l => esc(l.id.replace('_', ' ')) + ' (' + esc(l.esito) + ')').join(', ') : '') : 'Il primo briefing arriva domattina alle 08:20.'}</div>
       <div class="ordini" style="margin-top:8px"><button data-boss="mattina">☀️ Briefing del mattino adesso<small>priorità + lavori gratis assegnati</small></button><button data-boss="sera">🌙 Chiusura adesso<small>com'è andata + conti</small></button></div>` : ''}
     ${a.link?.length ? `<div class="link">${a.link.filter(l => l.u).map(l => `<a href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.t)} ↗</a>`).join('')}</div>` : ''}
@@ -798,6 +813,17 @@ function schedaAgente(k) {
     try { const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'creativi', store: $('crStore')?.value || '' }) });
       const j = await r.json(); if (!r.ok) throw new Error(j.errore || r.status); creativi = j; schedaAgente(k);
     } catch (e) { b.innerHTML = '⚠️ ' + e.message; setTimeout(() => { b.innerHTML = t; b.disabled = false; }, 4000); }
+  });
+  $('foglio').querySelectorAll('[data-hook]').forEach(b => b.onclick = async () => {
+    const link = ($('hookLink')?.value || '').trim();
+    if (!link) { $('hookBox').innerHTML = '<div class="report">Incolla prima il link del reel.</div>'; return; }
+    b.disabled = true; const t = b.innerHTML; b.innerHTML = '✂️ Sto scomponendo il reel…';
+    try {
+      const r = await fetch('/api/c-ufficio', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione: 'hook', link }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.errore || r.status);
+      $('hookBox').innerHTML = renderHook(j);
+    } catch (e) { $('hookBox').innerHTML = '<div class="report">⚠️ ' + esc(e.message) + '</div>'; }
+    b.innerHTML = t; b.disabled = false;
   });
   $('foglio').querySelectorAll('[data-boss]').forEach(b => b.onclick = async () => {
     b.disabled = true; const t = b.innerHTML; b.innerHTML = '👑 Il Boss sta scrivendo…';
