@@ -125,6 +125,25 @@ header{display:flex;align-items:center;gap:10px;padding:4px 0 12px}
 .badge.rimb{color:var(--giu)}.badge.ok{color:var(--su)}
 .altro{display:block;margin:8px auto 0;border:1px solid var(--bordo);background:var(--s2);border-radius:12px;padding:9px 16px;font-size:13px}
 .ord{cursor:pointer;transition:background .12s}.ord:hover,.ord:active{background:var(--s2)}
+/* --- pagina Ordini (da evadere / evasi) --- */
+.osel{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+.osel button{border:1px solid var(--bordo);background:var(--s2);color:var(--t2);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600}
+.origa{display:flex;gap:10px;align-items:center;padding:11px 10px;margin:0 -4px;border-bottom:1px solid var(--griglia);font-size:13.5px;border-radius:12px;cursor:pointer;transition:background .12s,border-color .12s}
+.origa:last-child{border-bottom:0}
+.origa:hover,.origa:active{background:var(--s2)}
+.origa.sel{background:rgba(51,140,237,.14);border:1px solid var(--serie)}
+.origa .ck{width:23px;height:23px;border-radius:7px;border:2px solid var(--bordo);flex:none;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:900;transition:.12s}
+.origa.sel .ck{background:var(--serie);border-color:var(--serie)}
+.origa .mid{flex:1;min-width:0}
+.origa .mid .pr{color:var(--t2);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.origa .amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap;color:var(--soldi)}
+.origa .amt small{display:block;color:var(--t3);font-weight:400;font-size:12px}
+.obar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:28;display:flex;gap:10px;align-items:center;padding:11px 14px;max-width:720px;margin:0 auto;background:rgba(11,13,18,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--bordo);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.4);transform:translateY(160%);transition:transform .2s;opacity:0;pointer-events:none}
+.obar.on{transform:none;opacity:1;pointer-events:auto}
+.obar .info{flex:1;min-width:0;font-size:12.5px;color:var(--t2)}
+.obar .info b{color:var(--t1);font-size:14px}
+.obar .azioni{display:flex;gap:8px}
+.obar .azioni .btn{padding:10px 13px;font-size:13px;white-space:nowrap}
 .cercaOrd{position:relative;margin:0 0 12px}
 .cercaOrd input{width:100%;box-sizing:border-box;background:var(--s2);border:1px solid var(--bordo);border-radius:12px;color:var(--t1);font-size:14px;padding:10px 38px 10px 34px;-webkit-appearance:none}
 .cercaOrd input::placeholder{color:var(--t3)}
@@ -375,10 +394,26 @@ nav.barra button.on{color:var(--t1);background:var(--s1)}
     <div id="pAvvisi"></div>
     <div id="pLista"></div>
   </section>
+
+  <section id="vOrd" class="nascosto">
+    <div class="filtri">
+      <div class="riga" id="oStato"></div>
+      <div class="riga" id="oStore"></div>
+      <div class="riga" id="oGiorni"></div>
+    </div>
+    <div class="card">
+      <h2>Ordini per il fornitore</h2>
+      <p class="sub" id="oSub"></p>
+      <div id="oLista"></div>
+    </div>
+  </section>
 </div>
+
+<div class="obar" id="oBar"><div class="info" id="oBarInfo"></div><div class="azioni"></div></div>
 
 <nav class="barra nascosto" id="barra">
   <button class="on" data-v="vPan"><b>📈</b>Panoramica</button>
+  <button data-v="vOrd"><b>📦</b>Ordini</button>
   <button data-v="vUff"><b>🧠</b>Ufficio<i id="uBadge" class="nascosto"></i></button>
   <button data-v="vProd"><b>🛍️</b>Prodotti</button>
   <button data-v="vAi"><b>✨</b>Assistente</button>
@@ -433,7 +468,7 @@ function precedente(k, da, a) {
 }
 const vsPrima = k => ({ oggi: 'vs ieri', ieri: 'vs giorno prima', '7g': 'vs 7 gg prima', '30g': 'vs 30 gg prima', mese: 'vs mese scorso', mesescorso: 'vs mese prima', '90g': 'vs 90 gg prima' }[k] || 'vs prima');
 
-let stato = Object.assign({ store: 'tutti', periodo: 'oggi', vista: 'vPan', pstore: 'pijamamania' }, leggiLS('centrale_filtri', {}));
+let stato = Object.assign({ store: 'tutti', periodo: 'oggi', vista: 'vPan', pstore: 'pijamamania', ostore: 'tutti', ostato: 'da_evadere', ogiorni: '30' }, leggiLS('centrale_filtri', {}));
 let ultimo = null, nomi = {};
 
 /* ---------- api ---------- */
@@ -448,7 +483,7 @@ $('login').addEventListener('submit', async e => {
   e.preventDefault(); $('pwErr').textContent = '';
   const r = await fetch('/api/c-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: $('pw').value }) });
   if (!r.ok) { $('pwErr').textContent = 'Password sbagliata'; return; }
-  $('login').classList.add('nascosto'); sbloccaAudio(); carica(); if (stato.vista === 'vProd') caricaProdotti();
+  $('login').classList.add('nascosto'); sbloccaAudio(); carica(); if (stato.vista === 'vProd') caricaProdotti(); if (stato.vista === 'vOrd') caricaOrdini();
 });
 
 /* ---------- suono "cha-ching" + vibrazione ---------- */
@@ -512,12 +547,14 @@ function contaSu(el, a, fmt) {
 /* ---------- viste ---------- */
 function vista(v, carica) {
   stato.vista = v; salvaLS('centrale_filtri', stato);
-  ['vPan', 'vUff', 'vProd', 'vAi'].forEach(x => $(x).classList.toggle('nascosto', x !== v));
+  ['vPan', 'vOrd', 'vUff', 'vProd', 'vAi'].forEach(x => $(x).classList.toggle('nascosto', x !== v));
   $('scrivi').classList.toggle('nascosto', v !== 'vAi');
+  if (v !== 'vOrd') $('oBar').classList.remove('on');   // nascondi la barra azioni fuori dagli Ordini
   if (v === 'vAi') iniziaChat();
   document.querySelectorAll('nav.barra button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'vProd' && carica !== false) caricaProdotti();
   if (v === 'vUff' && carica !== false) caricaUfficio();
+  if (v === 'vOrd' && carica !== false) caricaOrdini();
   scrollTo({ top: 0 });
 }
 $('barra').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) vista(b.dataset.v); });
@@ -532,7 +569,7 @@ $('fStore').addEventListener('click', e => { const b = e.target.closest('[data-s
 $('fPeriodo').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { scartaRicerca(); stato.periodo = b.dataset.p; carica(); } });
 // azzera lo stato della ricerca senza ridisegnare (ci pensa carica())
 function scartaRicerca() { if (typeof ricercaGiro === 'number') ricercaGiro++; ricercaAttiva = false; clearTimeout(ricercaTimer); const i = $('qOrd'); if (i) { i.value = ''; $('qOrdX').classList.add('nascosto'); } quantiOrdini = 20; }
-$('ricarica').addEventListener('click', () => stato.vista === 'vProd' ? caricaProdotti(true) : stato.vista === 'vUff' ? caricaUfficio() : carica());
+$('ricarica').addEventListener('click', () => stato.vista === 'vProd' ? caricaProdotti(true) : stato.vista === 'vUff' ? caricaUfficio() : stato.vista === 'vOrd' ? caricaOrdini(true) : carica());
 
 /* ---------- caricamento panoramica ---------- */
 let giro = 0;
@@ -870,6 +907,135 @@ function interazione(box, dati, pos, via) {
   svg.addEventListener('pointerleave', () => { tip.classList.remove('on'); via && via(); });
 }
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => ultimo && stato.vista === 'vPan' && disegna(ultimo), 200); });
+
+/* =========================================================
+   ORDINI: da evadere / evasi, CSV per il fornitore, segna evaso
+   ========================================================= */
+let ordiniEv = [];            // ordini dell'elenco corrente
+let selO = new Set();         // id selezionati
+let oInFlight = false;
+const O_GIORNI = [['7', '7 giorni'], ['30', '30 giorni'], ['90', '90 giorni']];
+
+function disegnaOFiltri() {
+  const st = [['tutti', 'Tutti']].concat(Object.entries(nomi));
+  $('oStato').innerHTML = [['da_evadere', '📦 Da evadere'], ['evasi', '✅ Evasi']]
+    .map(([k, n]) => `<button class="chip${(stato.ostato || 'da_evadere') === k ? ' on' : ''}" data-ost="${k}">${n}</button>`).join('');
+  $('oStore').innerHTML = st.map(([k, n]) => `<button class="chip${(stato.ostore || 'tutti') === k ? ' on' : ''}" data-os="${k}">${esc(n)}</button>`).join('');
+  $('oGiorni').innerHTML = O_GIORNI.map(([k, n]) => `<button class="chip${String(stato.ogiorni || '30') === k ? ' on' : ''}" data-og="${k}">${n}</button>`).join('');
+}
+$('oStato').addEventListener('click', e => { const b = e.target.closest('[data-ost]'); if (b) { stato.ostato = b.dataset.ost; salvaLS('centrale_filtri', stato); selO.clear(); caricaOrdini(true); } });
+$('oStore').addEventListener('click', e => { const b = e.target.closest('[data-os]'); if (b) { stato.ostore = b.dataset.os; salvaLS('centrale_filtri', stato); selO.clear(); caricaOrdini(true); } });
+$('oGiorni').addEventListener('click', e => { const b = e.target.closest('[data-og]'); if (b) { stato.ogiorni = b.dataset.og; salvaLS('centrale_filtri', stato); selO.clear(); caricaOrdini(true); } });
+
+async function caricaOrdini(forza) {
+  disegnaOFiltri();
+  $('ricarica').classList.add('gira');
+  if (forza) { ordiniEv = []; $('oLista').innerHTML = '<div class="vuoto">Carico gli ordini…</div>'; }
+  try {
+    const r = await fetch('/api/c-ordini?' + new URLSearchParams({
+      stato: stato.ostato || 'da_evadere',
+      store: (stato.ostore && stato.ostore !== 'tutti') ? stato.ostore : '',
+      giorni: stato.ogiorni || '30'
+    }), { credentials: 'same-origin' });
+    if (r.status === 401) return mostraLogin();
+    if (!r.ok) throw new Error('Errore ' + r.status);
+    const d = await r.json();
+    ordiniEv = d.ordini || [];
+    nomi = Object.assign({}, d.store_nomi || {}, nomi);
+    disegnaOFiltri();   // ora che ho i nomi degli store, ridisegno i chip
+    const ids = new Set(ordiniEv.map(o => o.id));
+    selO.forEach(id => { if (!ids.has(id)) selO.delete(id); });
+    disegnaOrdini(d);
+  } catch (e) {
+    $('oLista').innerHTML = `<div class="vuoto">Non riesco a caricare ora (${esc(e.message)}).</div>`;
+  } finally { $('ricarica').classList.remove('gira'); }
+}
+
+function rigaEv(o) {
+  const n8 = o.id.slice(-8).toUpperCase();
+  const data = o.giorno === oggi() ? 'oggi ' + oraRoma(o.creato) : etG(o.giorno) + ' ' + oraRoma(o.creato);
+  const extra = o.evaso && o.evaso_il ? `<span class="badge ok">evaso ${etG(o.evaso_il)}</span>`
+    : (o.rimborsato ? `<span class="badge rimb">${o.rimborsato >= o.importo ? 'rimborsato' : 'rimborso parziale'}</span>`
+      : (o.fornitore ? '<span class="badge ok">al fornitore</span>' : ''));
+  const sel = selO.has(o.id);
+  return `<div class="origa${sel ? ' sel' : ''}" data-oid="${esc(o.id)}">
+    <div class="ck">${sel ? '✓' : ''}</div>
+    <div class="mid"><b>${esc(nomi[o.store] || o.store)}</b> <span style="color:var(--t3);font-size:12px">#${n8}</span>${extra}
+      <div class="pr">${esc(o.prodotti.join(' + '))}</div>
+      <div class="pr">${esc([o.cliente, o.citta].filter(Boolean).join(' · '))}</div></div>
+    <div class="amt">${eur2(o.importo - o.rimborsato)}<small>${data}</small></div></div>`;
+}
+
+function disegnaOrdini(d) {
+  const evasi = (stato.ostato || 'da_evadere') === 'evasi';
+  $('oSub').textContent = d && d.stripe === false ? 'Stripe non risponde, riprova tra poco.'
+    : (ordiniEv.length ? `${num(ordiniEv.length)} ordini · ${eur2((d && d.totale_cent) || 0)} ${evasi ? 'già evasi' : 'da evadere'}` : '');
+  if (!ordiniEv.length) {
+    $('oLista').innerHTML = `<div class="vuoto">${evasi ? 'Nessun ordine evaso nel periodo.' : 'Niente da evadere qui 🎉 Sei in pari con il fornitore.'}</div>`;
+  } else {
+    const tuttiSel = ordiniEv.every(o => selO.has(o.id));
+    $('oLista').innerHTML = `<div class="osel"><button id="oTutti">${tuttiSel ? 'Deseleziona tutti' : 'Seleziona tutti'}</button><span style="color:var(--t3);font-size:12.5px">tocca un ordine per selezionarlo</span></div>` + ordiniEv.map(rigaEv).join('');
+    $('oTutti').onclick = () => { if (tuttiSel) selO.clear(); else ordiniEv.forEach(o => selO.add(o.id)); disegnaOrdini(d); };
+  }
+  aggiornaBarra();
+}
+
+$('oLista').addEventListener('click', e => {
+  const r = e.target.closest('[data-oid]'); if (!r) return;
+  const id = r.dataset.oid;
+  if (selO.has(id)) selO.delete(id); else selO.add(id);
+  r.classList.toggle('sel', selO.has(id));
+  const ck = r.querySelector('.ck'); if (ck) ck.textContent = selO.has(id) ? '✓' : '';
+  const t = $('oTutti'); if (t) t.textContent = ordiniEv.every(o => selO.has(o.id)) ? 'Deseleziona tutti' : 'Seleziona tutti';
+  aggiornaBarra();
+});
+
+function aggiornaBarra() {
+  const evasi = (stato.ostato || 'da_evadere') === 'evasi';
+  const sel = ordiniEv.filter(o => selO.has(o.id));
+  const bar = $('oBar');
+  if (!sel.length || stato.vista !== 'vOrd') { bar.classList.remove('on'); return; }
+  const tot = sel.reduce((n, o) => n + o.importo - o.rimborsato, 0);
+  $('oBarInfo').innerHTML = `<b>${sel.length}</b> ordini · ${eur2(tot)}`;
+  bar.querySelector('.azioni').innerHTML = evasi
+    ? `<button class="btn" data-oa="csv_solo">⬇️ CSV</button><button class="btn primario" data-oa="annulla">↩︎ Da evadere</button>`
+    : `<button class="btn" data-oa="segna">Segna</button><button class="btn primario" data-oa="csv">⬇️ CSV + segna</button>`;
+  bar.classList.add('on');
+}
+
+function scaricaCsv(csv, nome) {
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+$('oBar').addEventListener('click', async e => {
+  const b = e.target.closest('[data-oa]'); if (!b || oInFlight) return;
+  const azione = b.dataset.oa;
+  const ids = ordiniEv.filter(o => selO.has(o.id)).map(o => o.id);
+  if (!ids.length) return;
+  oInFlight = true;
+  $('oBar').querySelectorAll('button').forEach(x => x.disabled = true);
+  const prima = b.textContent; b.textContent = '…';
+  try {
+    const r = await fetch('/api/c-ordini', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ azione, ids }) });
+    if (r.status === 401) { mostraLogin(); return; }
+    if (!r.ok) throw new Error('Errore ' + r.status);
+    const d = await r.json();
+    if (d.csv) scaricaCsv(d.csv, 'ordini-' + ((stato.ostore && stato.ostore !== 'tutti') ? stato.ostore + '-' : '') + oggi() + '.csv');
+    if (azione === 'csv') toast('✅', `CSV scaricato · ${d.segnati != null ? d.segnati : ids.length} ordini segnati evasi`);
+    else if (azione === 'segna') toast('✅', `${d.segnati != null ? d.segnati : ids.length} ordini segnati come evasi`);
+    else if (azione === 'annulla') toast('↩︎', `${d.annullati != null ? d.annullati : ids.length} ordini rimessi tra quelli da evadere`);
+    else if (azione === 'csv_solo') toast('⬇️', 'CSV scaricato');
+    selO.clear();
+    await caricaOrdini(false);
+  } catch (err) {
+    toast('⚠️', 'Qualcosa non va', err.message);
+  } finally {
+    oInFlight = false; b.textContent = prima;
+    $('oBar').querySelectorAll('button').forEach(x => x.disabled = false);
+  }
+});
 
 /* =========================================================
    PRODOTTI: prezzi, prezzo barrato, visibilità, testi
@@ -1227,10 +1393,11 @@ $('aiTesto').addEventListener('input', e => { e.target.style.height = ''; e.targ
 
 /* ---------- avvio ---------- */
 if (location.hash === '#ufficio') stato.vista = 'vUff';
-vista(['vProd', 'vAi', 'vUff'].includes(stato.vista) ? stato.vista : 'vPan', false);
+vista(['vProd', 'vAi', 'vUff', 'vOrd'].includes(stato.vista) ? stato.vista : 'vPan', false);
 if (stato.vista === 'vUff') caricaUfficio(); else caricaUfficio(true);
 carica();
 if (stato.vista === 'vProd') caricaProdotti();
+if (stato.vista === 'vOrd') caricaOrdini();
 })();
 </script>
 </body>
