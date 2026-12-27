@@ -18,7 +18,8 @@ const DOMINI = [
   'lanella.art', 'www.lanella.art',
   'miciodojo.it', 'www.miciodojo.it',
   'popdisegno.art', 'www.popdisegno.art',
-  'ricciolina.it', 'www.ricciolina.it'
+  'ricciolina.it', 'www.ricciolina.it',
+  'giocabirba-store.vercel.app'
 ];
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
