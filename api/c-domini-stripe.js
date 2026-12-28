@@ -19,7 +19,8 @@ const DOMINI = [
   'miciodojo.it', 'www.miciodojo.it',
   'popdisegno.art', 'www.popdisegno.art',
   'ricciolina.it', 'www.ricciolina.it',
-  'giocabirba-store.vercel.app'
+  'giocabirba-store.vercel.app',
+  'cuoricotto-store.vercel.app'
 ];
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
