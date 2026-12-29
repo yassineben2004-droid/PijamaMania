@@ -216,6 +216,49 @@ details .campo input,details .campo textarea{background:var(--s1)}
 .salva .btn{flex:1;padding:14px;font-size:15.5px}
 .lnk{color:#93c5fd;font-size:13px;text-decoration:none}
 
+/* selettore store unico + schede store + ordini divisi */
+.scegli{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:1px solid var(--bordo);background:var(--s1);border-radius:16px;padding:9px 14px 9px 10px;font-weight:700;font-size:15.5px;min-height:54px}
+.scegli small{display:block;font-weight:500;font-size:12.5px;color:var(--t2)}
+.scegli .fr{margin-left:auto;color:var(--t2);font-size:13px;font-weight:600;white-space:nowrap}
+.seg{--c:var(--serie);flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:color-mix(in srgb,var(--c) 22%,var(--s2));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 60%,transparent)}
+.seg.p{width:26px;height:26px;border-radius:8px;font-size:13px}
+.voce{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;border-radius:14px;padding:10px;min-height:56px;font-weight:700;font-size:15px}
+.voce:hover{background:var(--s2)}.voce.on{background:var(--s2);box-shadow:inset 0 0 0 1.5px var(--serie)}
+.voce .cnt,.cnt{margin-left:auto;background:rgba(251,179,21,.18);color:#ffcf5c;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.dafare{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid rgba(251,179,21,.4);background:rgba(251,179,21,.1);border-radius:var(--r);padding:12px 14px;margin:0 0 10px;font-size:14.5px}
+.dafare b{display:block;font-size:16px}.dafare .fr{margin-left:auto;font-size:20px;color:#ffcf5c}
+.tit2{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:20px 2px 10px}
+.tit2 h2{font-size:18px;margin:0;letter-spacing:-.3px}.tit2 span{color:var(--t2);font-size:12.5px}
+.gstore{display:grid;gap:10px;margin-bottom:18px}
+@media(min-width:640px){.gstore{grid-template-columns:1fr 1fr}}@media(min-width:980px){.gstore{grid-template-columns:repeat(3,1fr)}}
+.sch{--c:var(--serie);background:var(--s1);border:1px solid var(--bordo);border-radius:var(--r);padding:14px;cursor:pointer;min-width:0;transition:border-color .15s}
+.sch:hover,.sch:focus-visible{border-color:var(--c);outline:none}
+.sch .cima{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15.5px}
+.sch .cima .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sch .inc{font-size:26px;font-weight:800;letter-spacing:-.7px;margin:10px 0 8px}
+.sch .quota{height:5px;border-radius:9px;background:var(--s3);overflow:hidden}.sch .quota i{display:block;height:100%;border-radius:9px;background:var(--c)}
+.sch dl{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0 0}
+.sch dt{font-size:12px;color:var(--t2)}.sch dd{margin:0;font-weight:700;font-size:15px}
+.fermi{grid-column:1/-1;margin:0;background:none;border:1px dashed var(--bordo)}
+.fermi summary{color:var(--t2);font-size:13.5px}.fermi .lista{display:flex;flex-wrap:wrap;gap:8px}
+.fermi button{display:flex;align-items:center;gap:8px;border:1px solid var(--bordo);background:var(--s1);border-radius:12px;padding:7px 12px 7px 8px;font-size:13.5px;font-weight:600;min-height:44px}
+.azst{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.azst .btn{text-decoration:none;color:var(--t1);background:var(--s2);border:1px solid var(--bordo);min-height:44px;display:inline-flex;align-items:center}
+.altri-dati{background:var(--s1);border:1px solid var(--bordo);border-radius:var(--r);padding:15px 14px}.altri-dati h3{font-size:14.5px;margin:18px 0 4px}
+.segmenti{display:inline-flex;flex:none;background:var(--s1);border:1px solid var(--bordo);border-radius:13px;padding:3px}
+.segmenti button{border:0;background:none;border-radius:10px;padding:8px 13px;font-size:13.5px;font-weight:600;color:var(--t2);white-space:nowrap}
+.segmenti button.on{background:var(--t1);color:#0b0d12}
+.osub{font-size:14px;color:var(--t2);margin:4px 2px 12px}
+.blocco{--c:var(--serie);background:var(--s1);border:1px solid var(--bordo);border-radius:var(--r);margin:0 0 14px;overflow:hidden}
+.blocco .testa{display:flex;align-items:center;gap:11px;padding:12px 14px;background:color-mix(in srgb,var(--c) 11%,var(--s1));border-bottom:1px solid var(--bordo);cursor:pointer}
+.blocco.chiuso .testa{border-bottom:0}.blocco.chiuso .corpo{display:none}
+.blocco .testa .nm{min-width:0;flex:1;font-weight:800;font-size:16px}.blocco .testa .nm small{display:block;font-weight:500;font-size:12.5px;color:var(--t2)}
+.blocco .testa .sel{flex:none;border:1px solid var(--bordo);background:var(--s2);border-radius:11px;padding:0 13px;min-height:40px;font-size:13px;font-weight:700}
+.blocco .testa .ap{all:unset;color:var(--t2);font-size:13px;padding:8px 2px}
+.blocco .corpo{padding:4px 14px}
+.att{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;margin-left:6px;background:var(--s2);color:var(--t2)}
+.att.tardi{background:rgba(251,179,21,.18);color:#ffcf5c}.att.troppo{background:rgba(240,116,116,.18);color:#ffa3a3}
+.origa .det{flex:none;border:1px solid var(--bordo);background:none;border-radius:10px;width:40px;height:40px;color:var(--t2);font-size:17px}
+
 /* ufficio */
 .uf-tit{display:flex;align-items:center;gap:8px;margin:6px 0 10px;font-size:13px;color:var(--t2);font-weight:700;text-transform:uppercase;letter-spacing:.4px}
 .uf-tit .n{background:var(--rosa);color:#fff;border-radius:999px;padding:1px 8px;font-size:12px}
@@ -302,7 +345,7 @@ nav.barra button.on{color:var(--t1);background:var(--s1)}
 
   <section id="vPan">
     <div class="filtri">
-      <div class="riga" id="fStore"></div>
+      <button class="scegli" id="fStore" aria-haspopup="dialog"></button>
       <div class="riga" id="fPeriodo"></div>
     </div>
     <div id="avvisi"></div>
@@ -318,6 +361,12 @@ nav.barra button.on{color:var(--t1);background:var(--s1)}
     </div>
 
     <div class="premi" id="premi"></div>
+    <button class="dafare nascosto" id="daFare"></button>
+
+    <div id="cStore">
+      <div class="tit2"><h2>I tuoi store</h2><span id="sStore"></span></div>
+      <div class="gstore" id="gStore"></div>
+    </div>
     <section class="kpi" id="kpi"></section>
 
     <div class="card">
@@ -339,18 +388,6 @@ nav.barra button.on{color:var(--t1);background:var(--s1)}
       </div>
     </div>
 
-    <div class="card" id="cStore">
-      <h2>Classifica store</h2>
-      <p class="sub">CR = ordini ÷ sessioni</p>
-      <div class="scroll"><table class="tab" id="tStore"></table></div>
-    </div>
-
-    <div class="card">
-      <h2>Da dove arrivano</h2>
-      <p class="sub">Prima fonte della sessione · ordini e ricavi dell'acquisto tracciato</p>
-      <div class="scroll"><table class="tab" id="tFonti"></table></div>
-    </div>
-
     <div class="card">
       <h2>Prodotti che vendono</h2>
       <p class="sub">Viste, carrelli e pezzi venduti</p>
@@ -368,10 +405,14 @@ nav.barra button.on{color:var(--t1);background:var(--s1)}
       <div id="lOrdini"></div>
     </div>
 
-    <div class="griglia2">
-      <div class="card"><h2>Pagine più visitate</h2><div class="scroll"><table class="tab" id="tPagine"></table></div></div>
-      <div class="card"><h2>Dispositivi</h2><div class="scroll"><table class="tab" id="tDisp"></table></div></div>
-    </div>
+    <details class="altri-dati"><summary>Fonti, pagine e dispositivi</summary>
+      <h3>Da dove arrivano</h3>
+      <div class="scroll"><table class="tab" id="tFonti"></table></div>
+      <h3>Pagine più visitate</h3>
+      <div class="scroll"><table class="tab" id="tPagine"></table></div>
+      <h3>Dispositivi</h3>
+      <div class="scroll"><table class="tab" id="tDisp"></table></div>
+    </details>
   </section>
 
   <section id="vAi" class="nascosto">
@@ -390,22 +431,18 @@ nav.barra button.on{color:var(--t1);background:var(--s1)}
   </section>
 
   <section id="vProd" class="nascosto">
-    <div class="filtri"><div class="riga" id="pStore"></div></div>
+    <div class="filtri"><button class="scegli" id="pStore" aria-haspopup="dialog"></button></div>
     <div id="pAvvisi"></div>
     <div id="pLista"></div>
   </section>
 
   <section id="vOrd" class="nascosto">
     <div class="filtri">
-      <div class="riga" id="oStato"></div>
-      <div class="riga" id="oStore"></div>
-      <div class="riga" id="oGiorni"></div>
+      <button class="scegli" id="oStore" aria-haspopup="dialog"></button>
+      <div class="riga"><span class="segmenti" id="oStato"></span><span class="segmenti" id="oGiorni"></span></div>
     </div>
-    <div class="card">
-      <h2>Ordini per il fornitore</h2>
-      <p class="sub" id="oSub"></p>
-      <div id="oLista"></div>
-    </div>
+    <p class="osub" id="oSub"></p>
+    <div id="oLista"></div>
   </section>
 </div>
 
@@ -413,7 +450,7 @@ nav.barra button.on{color:var(--t1);background:var(--s1)}
 
 <nav class="barra nascosto" id="barra">
   <button class="on" data-v="vPan"><b>📈</b>Panoramica</button>
-  <button data-v="vOrd"><b>📦</b>Ordini</button>
+  <button data-v="vOrd"><b>📦</b>Ordini<i id="oBadge" class="nascosto"></i></button>
   <button data-v="vUff"><b>🧠</b>Ufficio<i id="uBadge" class="nascosto"></i></button>
   <button data-v="vProd"><b>🛍️</b>Prodotti</button>
   <button data-v="vAi"><b>✨</b>Assistente</button>
@@ -469,7 +506,45 @@ function precedente(k, da, a) {
 const vsPrima = k => ({ oggi: 'vs ieri', ieri: 'vs giorno prima', '7g': 'vs 7 gg prima', '30g': 'vs 30 gg prima', mese: 'vs mese scorso', mesescorso: 'vs mese prima', '90g': 'vs 90 gg prima' }[k] || 'vs prima');
 
 let stato = Object.assign({ store: 'tutti', periodo: 'oggi', vista: 'vPan', pstore: 'pijamamania', ostore: 'tutti', ostato: 'da_evadere', ogiorni: '30' }, leggiLS('centrale_filtri', {}));
-let ultimo = null, nomi = {};
+let ultimo = null, nomi = {}, info = {};
+/* ---------- aspetto degli store (colore e simbolo arrivano dal server) ---------- */
+const TINTE = ['#4f8cff', '#14b8a6', '#ff9f43', '#a78bfa', '#ff5ca8', '#3fcf8e', '#38bdf8', '#e8c468'];
+const colore = k => { const c = (info[k] || {}).colore; return /^#[0-9a-f]{6}$/i.test(c || '') ? c : TINTE[[...String(k)].reduce((n, x) => n + x.charCodeAt(0), 0) % TINTE.length]; };
+const segno = (k, p) => k === 'tutti' ? `<span class="seg${p ? ' p' : ''}">🏬</span>` : `<span class="seg${p ? ' p' : ''}" style="--c:${colore(k)}">${esc((info[k] || {}).emoji || (nomi[k] || k).charAt(0))}</span>`;
+let daEv = null;              // ordini da evadere per store, ultimi 90 giorni
+function prendiNomi(d) { nomi = Object.assign({}, nomi, d.store_nomi || {}); info = Object.assign({}, info, d.store_info || {}); }
+const testoScelta = (k, sotto) => `${segno(k)}<span>${esc(k === 'tutti' ? 'Tutti gli store' : nomi[k] || GESTIBILI[k] || k)}${sotto ? `<small>${esc(sotto)}</small>` : ''}</span><span class="fr">Cambia ▾</span>`;
+// un solo selettore per tutte le schede
+function scegliStore(attuale, conTutti, fatto, solo) {
+  const ks = Object.keys(nomi).filter(k => !solo || solo[k]).sort((a, b) => (((daEv || {})[b] || {}).n || 0) - (((daEv || {})[a] || {}).n || 0));
+  const voce = k => { const n = k === 'tutti' ? 0 : ((daEv || {})[k] || {}).n || 0; return `<button class="voce${k === attuale ? ' on' : ''}" data-k="${esc(k)}">${segno(k)}<span>${esc(k === 'tutti' ? 'Tutti gli store' : nomi[k])}</span>${n ? `<span class="cnt">${n} da evadere</span>` : ''}</button>`; };
+  apriFoglio('<div class="maniglia"></div><h3>Scegli lo store</h3><p class="sub">' + (solo ? 'Per cambiare prezzi e testi' : 'Vale per panoramica e ordini') + '</p>' + (conTutti ? voce('tutti') : '') + ks.map(voce).join(''));
+  $('foglio').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { chiudiFoglio(); fatto(b.dataset.k); });
+}
+function impostaStore(k) { scartaRicerca(); stato.store = stato.ostore = k; if (GESTIBILI[k]) stato.pstore = k; selO.clear(); salvaLS('centrale_filtri', stato); }
+let contatoAl = 0;
+async function contaDaEvadere(forza) {   // legge 90 giorni da Stripe: al massimo ogni 3 minuti
+  if (!forza && Date.now() - contatoAl < 180000) return;
+  contatoAl = Date.now();
+  try {
+    const r = await fetch('/api/ordini-csv?' + new URLSearchParams({ vista: 'centrale', stato: 'da_evadere', giorni: '90' }), { credentials: 'same-origin' });
+    if (!r.ok) return; const d = await r.json(); if (d.stripe === false) return;
+    daEv = {}; prendiNomi(d);
+    (d.ordini || []).forEach(o => { const s = daEv[o.store] = daEv[o.store] || { n: 0, v: 0, dal: o.creato }; s.n++; s.v += o.importo - o.rimborsato; s.dal = Math.min(s.dal, o.creato); });
+    disegnaDaFare(); if (ultimo && stato.vista === 'vPan') disegnaStore(ultimo.d);
+  } catch (e) {}
+}
+const giorniDa = t => Math.max(0, diff(FMT.format(new Date(t * 1000)), oggi()));
+const attesa = g => g < 1 ? 'di oggi' : g === 1 ? 'da ieri' : 'da ' + g + ' giorni';
+function disegnaDaFare() {
+  const tot = Object.values(daEv || {}).reduce((n, s) => n + s.n, 0);
+  $('oBadge').textContent = tot > 99 ? '99+' : tot; $('oBadge').classList.toggle('nascosto', !tot);
+  const s = stato.store === 'tutti' ? null : (daEv || {})[stato.store], n = stato.store === 'tutti' ? tot : (s ? s.n : 0);
+  $('daFare').classList.toggle('nascosto', !n);
+  if (!n) return;
+  const lista = s ? [s] : Object.values(daEv), vecchio = Math.min(...lista.map(x => x.dal)), nst = lista.length;
+  $('daFare').innerHTML = `<span style="font-size:24px">📦</span><span><b>${num(n)} ${n === 1 ? 'ordine' : 'ordini'} da evadere</b>${s ? '' : nst === 1 ? 'in uno store, ' : 'in ' + nst + ' store, '}il più vecchio è ${attesa(giorniDa(vecchio))}</span><span class="fr">›</span>`;
+}
 
 /* ---------- api ---------- */
 async function api(q) {
@@ -561,11 +636,11 @@ $('barra').addEventListener('click', e => { const b = e.target.closest('[data-v]
 
 /* ---------- filtri ---------- */
 function disegnaFiltri() {
-  const st = [['tutti', 'Tutti gli store']].concat(Object.entries(nomi));
-  $('fStore').innerHTML = st.map(([k, n]) => `<button class="chip${stato.store === k ? ' on' : ''}" data-s="${k}">${esc(n)}</button>`).join('');
+  $('fStore').innerHTML = testoScelta(stato.store, stato.store === 'tutti' ? Object.keys(nomi).length + ' store' : '');
   $('fPeriodo').innerHTML = PERIODI.map(([k, n]) => `<button class="chip${stato.periodo === k ? ' on' : ''}" data-p="${k}">${n}</button>`).join('');
 }
-$('fStore').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) { scartaRicerca(); stato.store = b.dataset.s; carica(); } });
+$('fStore').addEventListener('click', () => scegliStore(stato.store, true, k => { impostaStore(k); scrollTo({ top: 0 }); carica(); }));
+$('daFare').addEventListener('click', () => { stato.ostore = stato.store; stato.ostato = 'da_evadere'; stato.ogiorni = '90'; vista('vOrd'); });
 $('fPeriodo').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) { scartaRicerca(); stato.periodo = b.dataset.p; carica(); } });
 // azzera lo stato della ricerca senza ridisegnare (ci pensa carica())
 function scartaRicerca() { if (typeof ricercaGiro === 'number') ricercaGiro++; ricercaAttiva = false; clearTimeout(ricercaTimer); const i = $('qOrd'); if (i) { i.value = ''; $('qOrdX').classList.add('nascosto'); } quantiOrdini = 20; }
@@ -583,12 +658,12 @@ async function carica() {
   try {
     const [d, p] = await Promise.all([api({ da, a, store: stato.store }), api({ da: pda, a: pa, store: stato.store }).catch(() => null)]);
     if (mio !== giro) return;
-    nomi = d.store_nomi; disegnaFiltri();
+    prendiNomi(d); disegnaFiltri();
     $('login').classList.add('nascosto'); $('app').classList.remove('nascosto'); $('barra').classList.remove('nascosto');
     ultimo = { d, p, da, a, chiave: P[0], etichetta: P[1] };
     disegna(ultimo);
     if (da === oggi() && a === oggi() && stato.store === 'tutti') controllaNuovi(d.ordini);
-    storia();
+    storia(); contaDaEvadere();
   } catch (e) {
     if (e.login) return mostraLogin();
     $('avvisi').innerHTML = `<div class="avviso"><b>Non riesco a caricare i dati</b>${esc(e.message)} — riprova tra poco.</div>`;
@@ -609,13 +684,14 @@ function controllaNuovi(ordini) {
   if (!nuovi.length) return;
   const tot = nuovi.reduce((s, o) => s + o.importo, 0), n0 = nuovi[nuovi.length - 1];
   chaChing(); coriandoli(nuovi.length > 1 ? 220 : 150);
+  contaDaEvadere(true);
   toast('💸', nuovi.length > 1 ? `${nuovi.length} nuovi ordini! +${eur2(tot)}` : `Nuovo ordine! +${eur2(tot)}`, `${nomi[n0.store] || n0.store} · ${n0.prodotti.join(' + ')}`, 6000);
   nuovi.forEach(o => { const el = document.querySelector(`[data-ord="${o.id}"]`); if (el) el.classList.add('nuovo'); });
 }
 setInterval(async () => {
   if (document.visibilityState !== 'visible' || $('app').classList.contains('nascosto') || ricercaAttiva) return;
   if (stato.vista === 'vPan' && stato.periodo === 'oggi' && stato.store === 'tutti') return carica();
-  try { const d = await api({ da: oggi(), a: oggi(), store: 'tutti' }); nomi = d.store_nomi; controllaNuovi(d.ordini); } catch (e) {}
+  try { const d = await api({ da: oggi(), a: oggi(), store: 'tutti' }); prendiNomi(d); controllaNuovi(d.ordini); } catch (e) {}
 }, 45000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ultimo && stato.vista === 'vPan' && !ricercaAttiva) carica(); });
 
@@ -710,15 +786,7 @@ function disegna({ d, p, da, a, chiave, etichetta }) {
     $('gVisite').innerHTML = `<div style="padding:6px 0"><div style="font-size:34px;font-weight:800" class="num">${num(t.visitatori)}</div><div style="color:var(--t2);font-size:13px">visitatori unici · ${num(t.sessioni)} sessioni</div></div>`;
   } else $('gVisite').innerHTML = '<div class="vuoto">Si attiva col database</div>';
 
-  // classifica store
-  const ps = {}; d.ordini.forEach(o => { const s = ps[o.store] = ps[o.store] || { v: 0, n: 0 }; s.v += o.importo - o.rimborsato; s.n++; });
-  const EST = (d.eventi && d.eventi.store) || {};
-  const righeS = Object.keys(nomi).map(k => ({ k, n: nomi[k], v: (ps[k] || {}).v || 0, o: (ps[k] || {}).n || 0, vis: (EST[k] || {}).visitatori || 0, sess: (EST[k] || {}).sessioni || 0, c: (EST[k] || {}).carrello || 0 }))
-    .sort((x, y) => y.v - x.v || y.vis - x.vis);
-  const medaglia = i => ['🥇 ', '🥈 ', '🥉 '][i] || '';
-  $('cStore').classList.toggle('nascosto', stato.store !== 'tutti');
-  $('tStore').innerHTML = `<tr><th>Store</th><th>Ricavi</th><th>Ordini</th><th>Visit.</th><th class="m">Carr.</th><th>CR</th></tr>` +
-    righeS.map((r, i) => `<tr><td>${r.v > 0 ? medaglia(i) : ''}${esc(r.n)}</td><td class="soldi">${eur(r.v)}</td><td>${num(r.o)}</td><td>${d.database ? num(r.vis) : '—'}</td><td class="m">${d.database ? num(r.c) : '—'}</td><td>${d.database ? pct(r.o, r.sess) : '—'}</td></tr>`).join('');
+  disegnaDaFare(); disegnaStore(d);
 
   $('tFonti').innerHTML = d.fonti.length ? `<tr><th>Fonte</th><th>Sess.</th><th>Carr.</th><th class="m">Check.</th><th>Ord.</th><th>Ricavi</th></tr>` +
     d.fonti.map(f => `<tr><td>${esc(f.fonte)}</td><td>${num(f.sessioni)}</td><td>${num(f.carrello)}</td><td class="m">${num(f.checkout)}</td><td>${num(f.ordini)}</td><td class="soldi">${eur(f.ricavi)}</td></tr>`).join('')
@@ -735,6 +803,39 @@ function disegna({ d, p, da, a, chiave, etichetta }) {
   const D = (d.eventi && d.eventi.dispositivi) || [], totD = D.reduce((s, x) => s + x.sessioni, 0);
   $('tDisp').innerHTML = D.length ? `<tr><th>Dispositivo</th><th>Sessioni</th><th>%</th></tr>` + D.map(x => `<tr><td>${esc(x.nome)}</td><td>${num(x.sessioni)}</td><td>${pct1(x.sessioni, totD)}</td></tr>`).join('') : '<tr><td class="vuoto">—</td></tr>';
 }
+
+/* ---------- una scheda per ogni store ---------- */
+function disegnaStore(d) {
+  const box = $('gStore'), uno = stato.store !== 'tutti', E = (d.eventi && d.eventi.store) || {};
+  if (uno) {
+    const k = stato.store, s = (info[k] || {}).sito || '';
+    $('cStore').querySelector('.tit2').classList.add('nascosto');
+    box.className = 'azst';
+    box.innerHTML = `<button class="btn" data-vai="tutti">‹ Tutti gli store</button><button class="btn" data-ordini="${esc(k)}">📦 Ordini</button>${GESTIBILI[k] ? `<button class="btn" data-prod="${esc(k)}">🛍️ Prodotti</button>` : ''}${/^https:\/\//.test(s) ? `<a class="btn" href="${esc(s)}" target="_blank" rel="noopener">Apri il sito ↗</a>` : ''}`;
+    return;
+  }
+  $('cStore').querySelector('.tit2').classList.remove('nascosto');
+  box.className = 'gstore';
+  const ps = {}; d.ordini.forEach(o => { const s = ps[o.store] = ps[o.store] || { v: 0, n: 0 }; s.v += o.importo - o.rimborsato; s.n++; });
+  const righe = Object.keys(nomi).map(k => ({ k, v: (ps[k] || {}).v || 0, o: (ps[k] || {}).n || 0, vis: (E[k] || {}).visitatori || 0, sess: (E[k] || {}).sessioni || 0, ev: ((daEv || {})[k] || {}).n || 0 }))
+    .sort((x, y) => y.v - x.v || y.ev - x.ev || y.vis - x.vis);
+  const vivi = righe.filter(r => r.v || r.o || r.vis || r.ev), fermi = righe.filter(r => !vivi.includes(r)), tot = righe.reduce((n, r) => n + Math.max(0, r.v), 0);
+  $('sStore').textContent = vivi.length ? 'tocca uno store per aprirlo' : '';
+  const aperti = !!box.querySelector('.fermi[open]');
+  box.innerHTML = vivi.map(r => `<div class="sch" role="button" tabindex="0" data-vai="${esc(r.k)}" style="--c:${colore(r.k)}">
+      <div class="cima">${segno(r.k)}<span class="nm">${esc(nomi[r.k])}</span>${r.ev ? `<button class="cnt" style="border:0" data-ordini="${esc(r.k)}">${r.ev} da evadere</button>` : ''}</div>
+      <div class="inc num">${eur2(r.v)}</div>
+      <div class="quota"><i style="width:${tot ? Math.max(0, r.v) / tot * 100 : 0}%"></i></div>
+      <dl class="num"><div><dt>Ordini</dt><dd>${num(r.o)}</dd></div><div><dt>Visitatori</dt><dd>${d.database ? num(r.vis) : '—'}</dd></div><div><dt>Conversione</dt><dd>${d.database ? pct(r.o, r.sess) : '—'}</dd></div></dl>
+    </div>`).join('') + (fermi.length ? `<details class="fermi"${aperti || !vivi.length ? ' open' : ''}><summary>${fermi.length} store senza visite né ordini nel periodo</summary><div class="lista">${fermi.map(r => `<button data-vai="${esc(r.k)}">${segno(r.k, true)}${esc(nomi[r.k])}</button>`).join('')}</div></details>` : '');
+}
+$('gStore').addEventListener('click', e => {
+  const o = e.target.closest('[data-ordini]'), p = e.target.closest('[data-prod]'), v = e.target.closest('[data-vai]');
+  if (o) { stato.ostore = o.dataset.ordini; stato.ostato = 'da_evadere'; return vista('vOrd'); }
+  if (p) { stato.pstore = p.dataset.prod; return vista('vProd'); }
+  if (v) { impostaStore(v.dataset.vai); scrollTo({ top: 0 }); carica(); }
+});
+$('gStore').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.sch')) e.target.click(); });
 
 /* ---------- serie di vendite e record (ultimi 60 giorni) ---------- */
 let storiaCache = {};
@@ -775,7 +876,7 @@ function rigaOrdine(x) {
   const n8 = x.id.slice(-8).toUpperCase();
   const data = x.giorno === oggi() ? 'oggi ' + oraRoma(x.creato) : etG(x.giorno) + ' ' + oraRoma(x.creato);
   const b = x.rimborsato ? `<span class="badge rimb">${x.rimborsato >= x.importo ? 'rimborsato' : 'rimborso parziale'}</span>` : (x.fornitore ? '<span class="badge ok">al fornitore</span>' : '');
-  return `<div class="ord" data-ord="${esc(x.id)}"><div class="sx"><b>${esc(nomi[x.store] || x.store)}</b> <span style="color:var(--t3);font-size:12px">#${n8}</span>${b}<div class="pr">${esc(x.prodotti.join(' + '))}</div><div class="pr">${esc([x.cliente, x.citta].filter(Boolean).join(' · '))}</div></div><div class="dx">+${eur2(x.importo)}<small>${data}</small></div></div>`;
+  return `<div class="ord" data-ord="${esc(x.id)}">${segno(x.store, true)}<div class="sx"><b>${esc(nomi[x.store] || x.store)}</b> <span style="color:var(--t3);font-size:12px">#${n8}</span>${b}<div class="pr">${esc(x.prodotti.join(' + '))}</div><div class="pr">${esc([x.cliente, x.citta].filter(Boolean).join(' · '))}</div></div><div class="dx">+${eur2(x.importo)}<small>${data}</small></div></div>`;
 }
 function ordini(d) {
   if (ricercaAttiva) return;   // non sovrascrivere i risultati di ricerca con quelli del periodo
@@ -914,20 +1015,21 @@ let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() 
 let ordiniEv = [];            // ordini dell'elenco corrente
 let selO = new Set();         // id selezionati
 let oInFlight = false;
-const O_GIORNI = [['7', '7 giorni'], ['30', '30 giorni'], ['90', '90 giorni']];
+const O_GIORNI = [['7', '7 gg'], ['30', '30 gg'], ['90', '90 gg']];
 
 function disegnaOFiltri() {
-  const st = [['tutti', 'Tutti']].concat(Object.entries(nomi));
-  $('oStato').innerHTML = [['da_evadere', '📦 Da evadere'], ['evasi', '✅ Evasi']]
-    .map(([k, n]) => `<button class="chip${(stato.ostato || 'da_evadere') === k ? ' on' : ''}" data-ost="${k}">${n}</button>`).join('');
-  $('oStore').innerHTML = st.map(([k, n]) => `<button class="chip${(stato.ostore || 'tutti') === k ? ' on' : ''}" data-os="${k}">${esc(n)}</button>`).join('');
-  $('oGiorni').innerHTML = O_GIORNI.map(([k, n]) => `<button class="chip${String(stato.ogiorni || '30') === k ? ' on' : ''}" data-og="${k}">${n}</button>`).join('');
+  $('oStore').innerHTML = testoScelta(stato.ostore || 'tutti', (stato.ostore || 'tutti') === 'tutti' ? 'Ordini divisi per store' : '');
+  $('oStato').innerHTML = [['da_evadere', 'Da evadere'], ['evasi', 'Evasi']]
+    .map(([k, n]) => `<button class="${(stato.ostato || 'da_evadere') === k ? 'on' : ''}" data-ost="${k}">${n}</button>`).join('');
+  $('oGiorni').innerHTML = O_GIORNI.map(([k, n]) => `<button class="${String(stato.ogiorni || '30') === k ? 'on' : ''}" data-og="${k}">${n}</button>`).join('');
 }
 $('oStato').addEventListener('click', e => { const b = e.target.closest('[data-ost]'); if (b) { stato.ostato = b.dataset.ost; salvaLS('centrale_filtri', stato); selO.clear(); caricaOrdini(true); } });
-$('oStore').addEventListener('click', e => { const b = e.target.closest('[data-os]'); if (b) { stato.ostore = b.dataset.os; salvaLS('centrale_filtri', stato); selO.clear(); caricaOrdini(true); } });
+$('oStore').addEventListener('click', () => scegliStore(stato.ostore || 'tutti', true, k => { impostaStore(k); caricaOrdini(true); carica(); }));
 $('oGiorni').addEventListener('click', e => { const b = e.target.closest('[data-og]'); if (b) { stato.ogiorni = b.dataset.og; salvaLS('centrale_filtri', stato); selO.clear(); caricaOrdini(true); } });
 
+let giroO = 0;
 async function caricaOrdini(forza) {
+  const mio = ++giroO;
   disegnaOFiltri();
   $('ricarica').classList.add('gira');
   if (forza) { ordiniEv = []; $('oLista').innerHTML = '<div class="vuoto">Carico gli ordini…</div>'; }
@@ -941,8 +1043,9 @@ async function caricaOrdini(forza) {
     if (r.status === 401) return mostraLogin();
     if (!r.ok) throw new Error('Errore ' + r.status);
     const d = await r.json();
+    if (mio !== giroO) return;
     ordiniEv = d.ordini || [];
-    nomi = Object.assign({}, d.store_nomi || {}, nomi);
+    registra(ordiniEv); prendiNomi(d);
     disegnaOFiltri();   // ora che ho i nomi degli store, ridisegno i chip
     const ids = new Set(ordiniEv.map(o => o.id));
     selO.forEach(id => { if (!ids.has(id)) selO.delete(id); });
@@ -953,42 +1056,60 @@ async function caricaOrdini(forza) {
 }
 
 function rigaEv(o) {
-  const n8 = o.id.slice(-8).toUpperCase();
+  const n8 = o.id.slice(-8).toUpperCase(), g = giorniDa(o.creato);
   const data = o.giorno === oggi() ? 'oggi ' + oraRoma(o.creato) : etG(o.giorno) + ' ' + oraRoma(o.creato);
-  const extra = o.evaso && o.evaso_il ? `<span class="badge ok">evaso ${etG(o.evaso_il)}</span>`
-    : (o.rimborsato ? `<span class="badge rimb">${o.rimborsato >= o.importo ? 'rimborsato' : 'rimborso parziale'}</span>`
-      : (o.fornitore ? '<span class="badge ok">al fornitore</span>' : ''));
+  const extra = o.evaso ? (o.evaso_il ? `<span class="badge ok">evaso ${etG(o.evaso_il)}</span>` : '')
+    : (g >= 2 ? `<span class="att${g >= 7 ? ' troppo' : g >= 3 ? ' tardi' : ''}">${attesa(g)}</span>` : '') + (o.rimborsato ? '<span class="badge rimb">rimborso parziale</span>' : o.fornitore ? '<span class="badge ok">al fornitore</span>' : '');
   const sel = selO.has(o.id);
   return `<div class="origa${sel ? ' sel' : ''}" data-oid="${esc(o.id)}">
     <div class="ck">${sel ? '✓' : ''}</div>
-    <div class="mid"><b>${esc(nomi[o.store] || o.store)}</b> <span style="color:var(--t3);font-size:12px">#${n8}</span>${extra}
+    <div class="mid"><b>${esc(o.cliente || 'Cliente')}</b>${extra}
       <div class="pr">${esc(o.prodotti.join(' + '))}</div>
-      <div class="pr">${esc([o.cliente, o.citta].filter(Boolean).join(' · '))}</div></div>
-    <div class="amt">${eur2(o.importo - o.rimborsato)}<small>${data}</small></div></div>`;
+      <div class="pr">${esc([o.citta, '#' + n8].filter(Boolean).join(' · '))}</div></div>
+    <div class="amt">${eur2(o.importo - o.rimborsato)}<small>${data}</small></div>
+    <button class="det" data-det="${esc(o.id)}" aria-label="Dettagli ordine">›</button></div>`;
 }
 
+let chiusi = new Set(leggiLS('centrale_blocchi_chiusi', []));
+function gruppiOrdini() {   // un gruppo per store: prima chi aspetta da più tempo
+  const g = {}; ordiniEv.forEach(o => (g[o.store] = g[o.store] || []).push(o));
+  const evasi = stato.ostato === 'evasi', min = l => Math.min(...l.map(o => o.creato)), max = l => Math.max(...l.map(o => o.creato));
+  return Object.entries(g).sort((a, b) => evasi ? max(b[1]) - max(a[1]) : min(a[1]) - min(b[1]));
+}
 function disegnaOrdini(d) {
-  const evasi = (stato.ostato || 'da_evadere') === 'evasi';
+  const evasi = (stato.ostato || 'da_evadere') === 'evasi', G = gruppiOrdini();
+  const tot = ordiniEv.reduce((n, o) => n + o.importo - o.rimborsato, 0);
   $('oSub').textContent = d && d.stripe === false ? 'Stripe non risponde, riprova tra poco.'
-    : (ordiniEv.length ? `${num(ordiniEv.length)} ordini · ${eur2((d && d.totale_cent) || 0)} ${evasi ? 'già evasi' : 'da evadere'}` : '');
-  if (!ordiniEv.length) {
-    $('oLista').innerHTML = `<div class="vuoto">${evasi ? 'Nessun ordine evaso nel periodo.' : 'Niente da evadere qui 🎉 Sei in pari con il fornitore.'}</div>`;
-  } else {
-    const tuttiSel = ordiniEv.every(o => selO.has(o.id));
-    $('oLista').innerHTML = `<div class="osel"><button id="oTutti">${tuttiSel ? 'Deseleziona tutti' : 'Seleziona tutti'}</button><span style="color:var(--t3);font-size:12.5px">tocca un ordine per selezionarlo</span></div>` + ordiniEv.map(rigaEv).join('');
-    $('oTutti').onclick = () => { if (tuttiSel) selO.clear(); else ordiniEv.forEach(o => selO.add(o.id)); disegnaOrdini(d); };
-  }
+    : ordiniEv.length ? `${num(ordiniEv.length)} ${ordiniEv.length === 1 ? 'ordine' : 'ordini'}${G.length > 1 ? ' in ' + G.length + ' store' : ''}, ${eur2(tot)}` : '';
+  $('oLista').innerHTML = !ordiniEv.length ? (d && d.stripe === false ? '' : `<div class="vuoto">${evasi ? 'Nessun ordine evaso nel periodo.' : 'Niente da evadere qui. Sei in pari con il fornitore 🎉'}</div>`)
+    : G.map(([k, l]) => {
+      const tutti = l.every(o => selO.has(o.id)), t = l.reduce((n, o) => n + o.importo - o.rimborsato, 0), ch = G.length > 1 && chiusi.has(k);
+      return `<section class="blocco${ch ? ' chiuso' : ''}" data-blocco="${esc(k)}" style="--c:${colore(k)}">
+        <div class="testa">${segno(k)}<div class="nm">${esc(nomi[k] || k)}<small class="num">${num(l.length)} ${l.length === 1 ? 'ordine' : 'ordini'}, ${eur2(t)}</small></div>
+          <button class="sel" data-sel="${esc(k)}">${tutti ? 'Deseleziona' : 'Seleziona tutti'}</button>${G.length > 1 ? `<button class="ap" aria-expanded="${!ch}" aria-label="Apri o chiudi ${esc(nomi[k] || k)}">${ch ? '▸' : '▾'}</button>` : ''}</div>
+        <div class="corpo">${l.map(rigaEv).join('')}</div></section>`;
+    }).join('');
   aggiornaBarra();
 }
 
 $('oLista').addEventListener('click', e => {
+  const det = e.target.closest('[data-det]');
+  if (det) { const o = ordiniMap[det.dataset.det]; if (o) dettaglioOrdine(o); return; }
+  const s = e.target.closest('[data-sel]');
+  if (s) {
+    const l = ordiniEv.filter(o => o.store === s.dataset.sel), tutti = l.every(o => selO.has(o.id));
+    l.forEach(o => tutti ? selO.delete(o.id) : selO.add(o.id));
+    return disegnaOrdini();
+  }
+  const testa = e.target.closest('.testa');
+  if (testa) {
+    const k = testa.parentNode.dataset.blocco; if (gruppiOrdini().length < 2) return;
+    chiusi.has(k) ? chiusi.delete(k) : chiusi.add(k); salvaLS('centrale_blocchi_chiusi', [...chiusi]);
+    return disegnaOrdini();
+  }
   const r = e.target.closest('[data-oid]'); if (!r) return;
-  const id = r.dataset.oid;
-  if (selO.has(id)) selO.delete(id); else selO.add(id);
-  r.classList.toggle('sel', selO.has(id));
-  const ck = r.querySelector('.ck'); if (ck) ck.textContent = selO.has(id) ? '✓' : '';
-  const t = $('oTutti'); if (t) t.textContent = ordiniEv.every(o => selO.has(o.id)) ? 'Deseleziona tutti' : 'Seleziona tutti';
-  aggiornaBarra();
+  const id = r.dataset.oid; selO.has(id) ? selO.delete(id) : selO.add(id);
+  disegnaOrdini();
 });
 
 function aggiornaBarra() {
@@ -997,7 +1118,8 @@ function aggiornaBarra() {
   const bar = $('oBar');
   if (!sel.length || stato.vista !== 'vOrd') { bar.classList.remove('on'); return; }
   const tot = sel.reduce((n, o) => n + o.importo - o.rimborsato, 0);
-  $('oBarInfo').innerHTML = `<b>${sel.length}</b> ordini · ${eur2(tot)}`;
+  const st = [...new Set(sel.map(o => o.store))];
+  $('oBarInfo').innerHTML = `<b>${sel.length} ${sel.length === 1 ? 'ordine' : 'ordini'}</b><br>${esc(st.length === 1 ? nomi[st[0]] || st[0] : st.length + ' store insieme')} · ${eur2(tot)}`;
   bar.querySelector('.azioni').innerHTML = evasi
     ? `<button class="btn" data-oa="csv_solo">⬇️ CSV</button><button class="btn primario" data-oa="annulla">↩︎ Da evadere</button>`
     : `<button class="btn" data-oa="segna">Segna</button><button class="btn primario" data-oa="csv">⬇️ CSV + segna</button>`;
@@ -1014,6 +1136,7 @@ $('oBar').addEventListener('click', async e => {
   const b = e.target.closest('[data-oa]'); if (!b || oInFlight) return;
   const azione = b.dataset.oa;
   const ids = ordiniEv.filter(o => selO.has(o.id)).map(o => o.id);
+  const nst = [...new Set(ordiniEv.filter(o => selO.has(o.id)).map(o => o.store))];
   if (!ids.length) return;
   oInFlight = true;
   $('oBar').querySelectorAll('button').forEach(x => x.disabled = true);
@@ -1023,13 +1146,13 @@ $('oBar').addEventListener('click', async e => {
     if (r.status === 401) { mostraLogin(); return; }
     if (!r.ok) throw new Error('Errore ' + r.status);
     const d = await r.json();
-    if (d.csv) scaricaCsv(d.csv, 'ordini-' + ((stato.ostore && stato.ostore !== 'tutti') ? stato.ostore + '-' : '') + oggi() + '.csv');
+    if (d.csv) scaricaCsv(d.csv, 'ordini-' + (nst.length === 1 ? nst[0] + '-' : '') + oggi() + '.csv');
     if (azione === 'csv') toast('✅', `CSV scaricato · ${d.segnati != null ? d.segnati : ids.length} ordini segnati evasi`);
     else if (azione === 'segna') toast('✅', `${d.segnati != null ? d.segnati : ids.length} ordini segnati come evasi`);
     else if (azione === 'annulla') toast('↩︎', `${d.annullati != null ? d.annullati : ids.length} ordini rimessi tra quelli da evadere`);
     else if (azione === 'csv_solo') toast('⬇️', 'CSV scaricato');
     selO.clear();
-    await caricaOrdini(false);
+    await caricaOrdini(false); contaDaEvadere(true);
   } catch (err) {
     toast('⚠️', 'Qualcosa non va', err.message);
   } finally {
@@ -1041,17 +1164,14 @@ $('oBar').addEventListener('click', async e => {
 /* =========================================================
    PRODOTTI: prezzi, prezzo barrato, visibilità, testi
    ========================================================= */
-const GESTIBILI = { pijamamania: 'PijamaMania', donidinatale: 'Doni di Natale', aftershift: 'AfterShift', soleo: 'Soleo', lanella: 'Lanella', lucedifede: 'Luce di Fede', miciodojo: 'MicioDojo', popdisegno: 'PopDisegno', ricciolina: 'Ricciolina', giocabirba: 'GiocaBirba', cuoricotto: 'CuoriCotto', comodea: 'Comodea' };
+const GESTIBILI = { pijamamania: 'PijamaMania', donidinatale: 'Doni di Natale', aftershift: 'AfterShift', soleo: 'Soleo', lanella: 'Lanella', lucedifede: 'Luce di Fede', miciodojo: 'MicioDojo', popdisegno: 'PopDisegno', ricciolina: 'Ricciolina', giocabirba: 'GiocaBirba', cuoricotto: 'CuoriCotto', comodea: 'Comodea', mestolina: 'Mestolina' };
 let prodCache = {};
 const centesimi = v => { const s = String(v || '').replace(/[€\s]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'); const n = parseFloat(s); return isFinite(n) && n > 0 ? Math.round(n * 100) : null; };
 const inEuro = c => c ? (c / 100).toFixed(2).replace('.', ',') : '';
 const sconto = (p, pp) => pp > p ? Math.round((1 - p / pp) * 100) : 0;
 
-function disegnaPStore() {
-  const tutti = Object.assign({}, GESTIBILI, Object.fromEntries(Object.entries(nomi).filter(([k]) => !GESTIBILI[k])));
-  $('pStore').innerHTML = Object.entries(tutti).map(([k, n]) => `<button class="chip${stato.pstore === k ? ' on' : ''}" data-ps="${k}" ${GESTIBILI[k] ? '' : 'disabled'}>${esc(n)}${GESTIBILI[k] ? '' : ' · su Shopify'}</button>`).join('');
-}
-$('pStore').addEventListener('click', e => { const b = e.target.closest('[data-ps]'); if (b && !b.disabled) { stato.pstore = b.dataset.ps; salvaLS('centrale_filtri', stato); caricaProdotti(); } });
+function disegnaPStore() { $('pStore').innerHTML = testoScelta(stato.pstore, 'Prezzi e testi'); }
+$('pStore').addEventListener('click', () => scegliStore(stato.pstore, false, k => { stato.pstore = k; salvaLS('centrale_filtri', stato); caricaProdotti(); }, GESTIBILI));
 
 async function caricaProdotti(forza) {
   if (!GESTIBILI[stato.pstore]) stato.pstore = 'pijamamania';

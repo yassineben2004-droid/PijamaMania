@@ -21,7 +21,8 @@ const DOMINI = [
   'ricciolina.it', 'www.ricciolina.it',
   'giocabirba-store.vercel.app',
   'cuoricotto-store.vercel.app',
-  'comodea-store.vercel.app'
+  'comodea-store.vercel.app',
+  'mestolina-store.vercel.app'
 ];
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

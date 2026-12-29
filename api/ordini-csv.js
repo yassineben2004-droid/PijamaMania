@@ -60,7 +60,8 @@ function ordineDa(pi, s, rimborsato) {
     id: pi.id, store: s, creato: pi.created, giorno: C.giornoRoma(new Date(pi.created * 1000)),
     importo: pi.amount_received || pi.amount, rimborsato: rimborsato || 0,
     prodotti: O.articoli(pi).map(a => a.testo),
-    cliente: sp.nome, citta: sp.citta, paese: sp.paese,
+    cliente: sp.nome, email: pi.receipt_email || '', tel: sp.telefono,
+    via: sp.via, cap: sp.cap, citta: sp.citta, prov: sp.provincia, paese: sp.paese,
     evaso: eEvaso(pi), evaso_il: (pi.metadata || {}).evaso_il || '',
     fornitore: (pi.metadata || {}).fornitore_inviato === 'si'
   };
@@ -150,10 +151,10 @@ module.exports = async (req, res) => {
       const ordini = await elenco(stato, st, q.giorni);
       const totale_cent = ordini.reduce((n, o) => n + o.importo - o.rimborsato, 0);
       return res.status(200).json({ stato, store: st || 'tutti', giorni: Math.min(Math.max(parseInt(q.giorni, 10) || 30, 1), 120),
-        ordini, totale: ordini.length, totale_cent, store_nomi, stripe: true });
+        ordini, totale: ordini.length, totale_cent, store_nomi, store_info: C.infoStore(), stripe: true });
     } catch (err) {
       console.error('ordini-csv elenco:', err.message);
-      return res.status(200).json({ stato, store: st || 'tutti', ordini: [], totale: 0, totale_cent: 0, store_nomi, stripe: false, errore: 'Stripe non risponde' });
+      return res.status(200).json({ stato, store: st || 'tutti', ordini: [], totale: 0, totale_cent: 0, store_nomi, store_info: C.infoStore(), stripe: false, errore: 'Stripe non risponde' });
     }
   }
 

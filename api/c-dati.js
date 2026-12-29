@@ -123,7 +123,8 @@ module.exports = async (req, res) => {
     await C.pronto().catch(() => {});   // carica anche gli store dell'agente, se il DB c'è
     const st = C.STORE[q.store] ? q.store : '';
     const base = { cerca, store: st || 'tutti',
-      store_nomi: Object.fromEntries(Object.entries(C.STORE).map(([k, s]) => [k, s.nome])) };
+      store_info: C.infoStore(),
+    store_nomi: Object.fromEntries(Object.entries(C.STORE).map(([k, s]) => [k, s.nome])) };
     if (cerca.length < 2) return res.status(200).json({ ...base, risultati: [] });
     try {
       return res.status(200).json({ ...base, risultati: await cercaOrdini(cerca, st) });
@@ -164,6 +165,7 @@ module.exports = async (req, res) => {
   return res.status(200).json({
     da, a, store: st || 'tutti', oggi,
     database: !!eventi, stripe: or.status === 'fulfilled',
+    store_info: C.infoStore(),
     store_nomi: Object.fromEntries(Object.entries(C.STORE).map(([k, s]) => [k, s.nome])),
     eventi: eventi && { totale: eventi.totale, giorni: eventi.giorni, store: eventi.store,
       pagine: eventi.pagine, dispositivi: eventi.dispositivi, live: eventi.live },
